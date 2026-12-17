@@ -1,6 +1,6 @@
 # Design
 
-**Status:** drawn, waiting for approval. The screens are on the design canvas. Their source is [`design/canvas`](../design/canvas), drawn by `build.py`.
+**Status:** approved. Home is built. The screens are on the design canvas. Their source is [`design/canvas`](../design/canvas), drawn by `build.py`.
 
 ## The idea: show the tokens
 
@@ -35,7 +35,7 @@ Models read and write tokens. So the design shows text as tokens wherever it hel
 
 - The rest of the page is calm: a plain background and dark text.
 - A label, shape or position always repeats the meaning, so color is never the only signal.
-- Light and dark themes follow the device setting.
+- The theme follows the device setting. A button at the top switches it, and the choice is saved on that device.
 
 ## Type
 
@@ -78,4 +78,9 @@ Robots, glowing brains, purple gradients, chat screens as the main layout, walls
 - Tablet
 - Dark theme for five screens, as a reference for the rest
 
+## Changed while building
 
+- The logo has the name "Learn AI" beside it.
+- The main button says "Start lesson 1", because that is where it goes.
+- The whole lesson row opens and closes its topics, not only the small arrow. It is easier to tap. Lesson 1 starts open.
+- "Free, with no login" is gone from the header. Nothing on the page suggests otherwise.

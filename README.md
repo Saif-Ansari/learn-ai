@@ -5,7 +5,7 @@
 A free, interactive web app that teaches developers how AI works and how to use it in real apps.
 You learn by playing with things. Basic programming is enough to start.
 
-**Status (2026-12-17):** the project is set up. Home and lesson 1 are next.
+**Status (2026-12-17):** Home is built. Lesson 1 is next.
 
 | Doc | What is in it |
 |---|---|
@@ -26,5 +26,5 @@ npm run dev      # http://localhost:5174
 npm test
 npm run lint
 npm run build    # checks types, then writes the site to build/client
-npm run preview  # opens the built site
+npm run preview  # built site at http://localhost:4174
 ```

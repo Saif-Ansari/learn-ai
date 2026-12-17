@@ -13,14 +13,16 @@
 ## Rules
 
 - **Fixed IDs.** Every lesson and topic has an ID that never changes, even if its title does. Saved progress depends on it.
-- **One place for progress.** All code that reads or saves progress lives in one file, so an account could be added later without touching the lessons.
+- **One place for progress.** All code that reads or saves progress lives in `app/progress.ts`, so an account could be added later without touching the lessons.
 - **Colors come from `app/app.css`.** Components use names such as `bg-given` and `bg-written`, never hex values.
 - **First render must match.** Pages are first rendered at build time, where there is no browser. Read `window` or saved progress only after the page has loaded.
 
-## Folders
+## Where things are
 
-| Folder | What is in it |
+| Place | What is in it |
 |---|---|
+| `app/curriculum.ts` | Every module, lesson and topic. Home and the build both read it |
+| `app/progress.ts` | Saved progress |
 | `app/routes` | One file for each page |
 | `app/components` | Shared parts and playgrounds |
 | `app/content` | Lessons, written in MDX |

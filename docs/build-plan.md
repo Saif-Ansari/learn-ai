@@ -8,6 +8,10 @@ One step at a time. Each step ends with something to look at and a yes before th
   - [x] Name: **Learn AI**. It is simple and covers both parts of the curriculum. Planned address: `learn-ai-inside-out.vercel.app`, because the shorter ones are taken.
   - [x] Tech stack: see [tech-stack.md](tech-stack.md). The empty project is set up.
 - [ ] **4. Build Home and lesson 1.** Home shows the full curriculum. Only lesson 1 is written in full, and everything else says "Planned".
+  - [x] Home, with the full curriculum and "Continue".
+  - [ ] Lesson screens: topic steps, "All topics", back and continue.
+  - [ ] Lesson 1 content and its playground.
+
   *Done when:* it works on a real phone, tablet and laptop, and by keyboard.
 - [ ] **5. Try it.** Two or three people use it without help. Fix what confused them.
 - [ ] **6. Put it online.**
