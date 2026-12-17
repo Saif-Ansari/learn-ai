@@ -3,6 +3,7 @@
  *
  * IDs are used in links and in saved progress, so never change one after it is online.
  */
+/** Its text is in app/content/<lesson id>/<topic id>.mdx. */
 export type Topic = { id: string; title: string };
 
 type PlannedLesson = { title: string };
@@ -118,10 +119,12 @@ export const readyLessons = part1.flatMap((module) => module.lessons).filter(isR
 
 export const topicPath = (lessonId: string, topicId: string) => `/lessons/${lessonId}/${topicId}`;
 
-/** Finds a topic by the IDs in a link. Returns undefined if either ID is unknown. */
-export function findTopic(lessonId?: string, topicId?: string) {
-  const lesson = readyLessons.find((l) => l.id === lessonId);
-  const index = lesson?.topics.findIndex((t) => t.id === topicId) ?? -1;
-  const topic = lesson?.topics[index];
-  return lesson && topic ? { lesson, topic, number: index + 1 } : undefined;
-}
+/** A topic, with everything needed to show where the reader is. */
+export type Place = { path: string; lesson: ReadyLesson; topic: Topic; number: number };
+
+export const places: Place[] = readyLessons.flatMap((lesson) =>
+  lesson.topics.map((topic, i) => ({ path: topicPath(lesson.id, topic.id), lesson, topic, number: i + 1 })),
+);
+
+/** Finds the topic for a link. Returns undefined if the link is unknown. */
+export const findPlace = (path: string | null) => places.find((place) => place.path === path?.replace(/\/$/, ""));

@@ -1,0 +1,194 @@
+import { CodeTabs } from "~/components/code-tabs";
+import { Sources } from "~/components/sources";
+import { LearningLab } from "./parts/learning-lab";
+import { LimitLab } from "./parts/limit-lab";
+import { TwoDirections } from "./parts/pictures";
+import { WordWeights } from "./parts/word-weights";
+
+You could not write perfect spam rules. But you do have something else: thousands of old messages that people already marked as spam or not spam. **Machine learning** turns the problem around. Instead of writing the rules, you show the program examples with the correct answers, and it works out the rules.
+
+<TwoDirections />
+
+Four words describe everything in that picture:
+
+- **Training data** is the set of examples.
+- A **label** is the correct answer for one example. Here it is “spam” or “good”.
+- **Training** is the step that looks at the examples and works out numbers from them.
+- The **model** is the result: those numbers, and the way to use them.
+
+Training happens first and can take long. Using the model happens later, once for each new message, and is fast. This second step is called **inference**. Keep the two apart in your mind: when you use a trained model, it is not learning from you.
+
+## How a spam filter learns
+
+Our filter learns in the simplest way there is: it counts.
+
+1. Split every training message into words.
+2. Count how often each word appears in spam, and how often in good messages.
+3. Give each word a **weight**. If it is more common in spam, the weight is above 0. If it is more common in good messages, the weight is below 0.
+
+To check a new message, add the weights of its words. If the total is above 0, block it.
+
+We use a scale where each step of 1 means “twice as common”. A weight of +1 means a word is twice as common in spam, +2 means four times, and +3 means eight times. The minus side works the same way for good messages. This scale is a logarithm, and it lets us add weights instead of multiplying many tiny numbers.
+
+This method is called **naive Bayes**. “Naive” because it treats each word alone, as if the other words did not matter. That is not true of real language, and it still works surprisingly well.
+
+<WordWeights />
+
+Look at “Lunch”. The word “free” points to spam with +3.5, but “lunch” and “friday” pull the other way, and the message gets through. Nobody wrote an exception for lunch. The rule filter needed one.
+
+Now choose “Changed spelling”. The filter has never seen these words, so they count nothing and the spam gets through. “A parcel scam” gets through as well. The messages in this dataset are from before 2012, and this kind of scam is not in them. **A model knows only what its data showed it.**
+
+## Does it work on new messages?
+
+A model that only remembers its examples is useless. What you want is **generalization**: being right about messages it has never seen. There is only one honest way to check. Keep some examples away from training, and test on those. This is the **test set**. Ours has 1,000 messages.
+
+Move the slider to give the filter more examples.
+
+<LearningLab />
+
+Three things are worth noticing.
+
+**Being right on its own examples proves nothing.** With 10 messages it gets all 10 right, then catches only 24 of 122 spam messages in the test. It remembered, but it did not learn much. When a model fits its training data well but fails on new data, this is called **overfitting**.
+
+**More examples help a lot, and then less and less.** From 100 to 1,000 messages it goes from 54 to 112 caught. Four times more data after that adds only 6.
+
+**One number can hide the truth.** With 10 examples it already decides 876 of the 1,000 messages correctly. 87.6% sounds good. But a filter that never blocks anything would be right 878 times, because most messages are good. Always ask what kinds of mistakes are behind the number.
+
+With all 4,159 examples it catches 118 of 122 and blocks 13 good messages. Our nine rules caught 106 and blocked 43. The learned filter is better on both.
+
+## You still decide
+
+The model gives a total. Where you draw the line is a product decision, not something it learned.
+
+<LimitLab />
+
+At a limit of 5 it still catches 118, and blocks only 2 good messages. Push it higher and spam starts to get through. This is the same trade between false positives and false negatives as before, but now you control it with one number.
+
+In a real project, do not choose the limit on the test set as we just did. If you tune on it, it is no longer new to your system, and the result looks better than it is. Use a third part of the data for tuning, called the **validation set**, and touch the test set once, at the end.
+
+## The same idea in code
+
+This is the whole method, with six messages instead of 4,159.
+
+<CodeTabs>
+
+```ts
+const examples = [
+  { text: "claim your free prize now", spam: true },
+  { text: "win cash text now", spam: true },
+  { text: "free prize call now", spam: true },
+  { text: "are you free for lunch", spam: false },
+  { text: "call me when the build is green", spam: false },
+  { text: "see you at lunch", spam: false },
+];
+
+function train(messages: typeof examples) {
+  const wordsIn = (spam: boolean) =>
+    messages.filter((m) => m.spam === spam).flatMap((m) => m.text.split(" "));
+  const spam = wordsIn(true);
+  const good = wordsIn(false);
+  const vocabulary = new Set([...spam, ...good]);
+
+  // How common a word is. The + 1 avoids a chance of zero.
+  const share = (word: string, words: string[]) =>
+    (words.filter((w) => w === word).length + 1) / (words.length + vocabulary.size);
+
+  return new Map(
+    [...vocabulary].map((w) => [w, Math.log2(share(w, spam) / share(w, good))]),
+  );
+}
+
+const weights = train(examples);
+const score = (text: string) =>
+  text.split(" ").reduce((sum, word) => sum + (weights.get(word) ?? 0), 0);
+
+for (const word of ["now", "prize", "free", "lunch"])
+  console.log(word, weights.get(word)!.toFixed(1));
+console.log("free lunch:", score("free lunch") > 0 ? "spam" : "good");
+console.log("free cash prize:", score("free cash prize") > 0 ? "spam" : "good");
+```
+
+```python
+from math import log2
+
+examples = [
+    ("claim your free prize now", True),
+    ("win cash text now", True),
+    ("free prize call now", True),
+    ("are you free for lunch", False),
+    ("call me when the build is green", False),
+    ("see you at lunch", False),
+]
+
+def train(messages):
+    def words_in(spam):
+        return [w for text, label in messages if label == spam for w in text.split()]
+
+    spam, good = words_in(True), words_in(False)
+    vocabulary = set(spam + good)
+
+    # How common a word is. The + 1 avoids a chance of zero.
+    def share(word, words):
+        return (words.count(word) + 1) / (len(words) + len(vocabulary))
+
+    return {w: log2(share(w, spam) / share(w, good)) for w in vocabulary}
+
+weights = train(examples)
+
+def score(text):
+    return sum(weights.get(word, 0) for word in text.split())
+
+for word in ["now", "prize", "free", "lunch"]:
+    print(word, f"{weights[word]:.1f}")
+print("free lunch:", "spam" if score("free lunch") > 0 else "good")
+print("free cash prize:", "spam" if score("free cash prize") > 0 else "good")
+```
+
+```text
+now 2.1
+prize 1.7
+free 0.7
+lunch -1.5
+free lunch: good
+free cash prize: spam
+```
+
+</CodeTabs>
+
+There is no spam rule anywhere in this code. Give it messages labeled “urgent” and “not urgent”, and the same function learns a different job. **The behavior comes from the data, not from the code.**
+
+Our full filter has one more number, the “start” you saw above. It is below 0 because most messages are good, so a message must show some sign of spam before it is blocked.
+
+## When the data teaches the wrong thing
+
+While preparing this lesson we almost fooled ourselves. “Contains a long number” looked like a perfect rule: it caught 98 of the 122 spam messages and blocked no good ones. But the people who collected the good messages had replaced many of their numbers with a placeholder, for privacy. In spam, the numbers were still there. The rule was detecting how the data was prepared, not spam. So we removed long numbers from both sides.
+
+A model would have learned this trick too, and it would have looked excellent in the test and failed in real use. Most problems in machine learning are problems with the data:
+
+- **The data is unlike real life.** Our messages are old. Today’s spam looks different.
+- **The labels are wrong.** The model copies the mistakes of the people who labeled.
+- **A clue is there by accident,** like the numbers.
+- **The world changes.** Spammers read their own blocked messages and adapt. A model gets worse over time unless you train it again.
+
+## Other ways to learn
+
+Learning from labeled examples is called **supervised learning**. It is the most common kind in products, and it is not the only one.
+
+| Kind | What it learns from | Example |
+|---|---|---|
+| Supervised | Examples with correct answers | Is this message spam? |
+| Unsupervised | Examples without answers. It finds groups by itself. | Which customers behave alike? |
+| Reinforcement | Trying actions, and getting a reward or a penalty | Playing a game, moving a robot |
+
+LLMs use a clever form of the first kind, where the labels cost nothing. You will see how in topic 5.
+
+One thing has not changed. A person still decided *what the model looks at*: the words of a message. For text messages that works. For a photo it does not, and that is where deep learning comes in.
+
+<Sources checked="2026-12-17">
+
+- Messages: [SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/sms+spam+collection), by Tiago Almeida and José María Gómez Hidalgo, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). 5,159 messages after we removed repeated ones. All results on this page come from our own filter.
+- [Google: What is machine learning?](https://developers.google.com/machine-learning/intro-to-ml/what-is-ml): models, and the kinds of learning
+- [Google: Overfitting](https://developers.google.com/machine-learning/crash-course/overfitting/overfitting)
+- [Paul Graham: A plan for spam, 2002](https://www.paulgraham.com/spam.html): a well-known filter that learned from word counts
+
+</Sources>

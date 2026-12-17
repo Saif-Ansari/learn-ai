@@ -15,13 +15,15 @@ Read `docs/requirements.md` before changing behavior, `docs/curriculum.md` and `
 
 - **Easy words, real depth.** Simplify the language, never the subject. The reader is a working developer.
 - Use real technical names in titles, and software examples. Nothing childish.
+- **Never thin.** A topic explains how it works, shows a real example, says where it fails and when to use it. A few lines are not a topic.
 - No jumps: use only what earlier lessons taught.
 - Check every fact about models, prices and APIs in official docs or original papers. Do not write facts from memory.
+- Prefer real data and results that run in the browser over invented examples.
 - Run every code example. Never show a made-up number as a real result.
 
 ## Screens
 
-- One idea on each screen. Predict first, then reveal.
+- A topic is one page that scrolls, with Previous and Next at the bottom. Let the reader try something before the text explains it.
 - Phone first, from 360 px. Nothing scrolls sideways. Touch targets are at least 44 px.
 - Full keyboard use, visible focus, reduced motion respected, light and dark themes.
 

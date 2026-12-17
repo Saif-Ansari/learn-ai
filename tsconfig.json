@@ -6,14 +6,16 @@
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
     "types": ["vite/client", "node", "mdx"],
+    "paths": { "~/*": ["./app/*"] },
     "rootDirs": [".", "./.react-router/types"],
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["app", ".react-router/types/**/*", "vite.config.ts", "react-router.config.ts"]
+  "include": ["app", "scripts", ".react-router/types/**/*", "vite.config.ts", "react-router.config.ts"]
 }

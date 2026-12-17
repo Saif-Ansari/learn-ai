@@ -8,7 +8,7 @@ const icon = "size-6 fill-none stroke-current stroke-2";
  */
 export function ThemeButton() {
   return (
-    <button type="button" onClick={toggleTheme} className="-mr-2.5 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg">
+    <button type="button" onClick={toggleTheme} className="icon-button">
       <span className="dark:hidden">
         <svg viewBox="0 0 24 24" className={icon} strokeLinejoin="round" aria-hidden="true">
           <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" />

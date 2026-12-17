@@ -1,0 +1,76 @@
+import { Sources } from "~/components/sources";
+import { MovingDigit } from "./parts/moving-digit";
+import { ImageNetBars, Layers } from "./parts/pictures";
+
+The spam filter learned how much each word counts. But it never decided to look at words. We did that. In machine learning, a clue that you give to the model is called a **feature**, and choosing good features used to be most of the work.
+
+For a table of customers this is natural: age of the account, number of orders, country. Each feature already means something. Now try it with a photo.
+
+## Why pixels are bad clues
+
+To a program, a photo is a long list of numbers: how bright each pixel is. A small color photo of 200 by 200 pixels is already 120,000 numbers. Which of them tells you there is a cat?
+
+None of them. One pixel means nothing alone, and the same thing can give completely different pixels.
+
+<MovingDigit />
+
+For you it is still a 7. For a model that gives each pixel a weight, as our filter did for words, most of the clues are now in the wrong place. And this is only movement. A real photo also changes with light, size and angle, and something may stand in front of the cat.
+
+For many years, people solved this by hand. Experts wrote code that turned pixels into better features, such as edges and corners, and a normal machine learning model learned from those. It took a lot of time, and the work for photos did not help with sound or text.
+
+## Let the model find the features
+
+**Deep learning** removes that step. You give it the raw data and the labels, and it learns the features too.
+
+It does this with a **neural network**: a large calculation made of simple steps, arranged in **layers**. The first layer gets the raw numbers and produces new numbers. The next layer works with those, not with the pixels. “Deep” means only that there are many layers.
+
+<Layers />
+
+Follow the idea from the top. An edge is easy to find from pixels. A corner is hard to find from pixels but easy from edges. An eye is easy from curves. No layer has to solve the whole problem. Each one makes it a little easier for the next.
+
+You already work this way. A request handler does not read electrical signals. It stands on HTTP, which stands on TCP, and each level gives the next one something simpler to use. The difference is that people designed those levels, and here they are learned.
+
+How does the network know that edges are useful? Nobody tells it. Training starts with random numbers in every layer, so the first answers are nonsense. After each wrong answer, every number is changed a little in the direction that makes the error smaller. After many examples, the first layers have become edge detectors, because that helped to reduce the error. These numbers are called **parameters**. Our spam filter had one for each word, a few thousand. Large neural networks have millions or billions.
+
+Lessons 2 and 3 open this up completely: what one step calculates, and how the error reaches every number. For now, keep the main point: **machine learning learns how much each clue counts. Deep learning also learns the clues.**
+
+## Why everyone noticed in 2012
+
+The ideas were not new. Neural networks had existed for decades, and other methods often did better. Then came a yearly competition called ImageNet: name the main object in a photo, with 1,000 possible answers.
+
+<ImageNetBars />
+
+A gap this large was unusual. The winning entry combined several networks of a design now known as AlexNet. One of them has 60 million parameters. Three things came together:
+
+- **Data.** They trained on more than a million labeled photos.
+- **Hardware.** The calculation is the same simple step, repeated a huge number of times, and graphics cards (GPUs) do that very well. Training one network took five to six days on two of them.
+- **Better methods** for training large networks, and for stopping them from overfitting.
+
+The authors wrote that their results could improve simply by waiting for faster GPUs and bigger datasets. That turned out to be a good description of the years that followed, and it leads directly to LLMs.
+
+## What it costs you
+
+Deep learning is not simply “better machine learning”. You pay for what it can do.
+
+| Question | Simpler machine learning | Deep learning |
+|---|---|---|
+| Who finds the features? | You choose them | It learns them |
+| What is it best with? | Tables with clear columns | Images, sound, text |
+| How many examples? | Often hundreds or thousands | Often many more, unless you start from a trained model |
+| What hardware? | A normal computer | Usually GPUs |
+| Can you see why it decided? | Often, as with our word weights | Rarely. Millions of numbers do not explain themselves. |
+
+**A common mistake** is to use deep learning because it sounds stronger. A 2022 study compared methods on 45 datasets in table form. On medium-sized ones, with about 10,000 examples, models built from decision trees still did better than deep learning, and they were faster as well. If your data is a table, start simple.
+
+You can also avoid most of the cost by starting from a network that someone else has trained and adapting it. Few teams train a large network from nothing.
+
+So far, every model in this lesson gives a short answer: spam or good, cat or dog. The next step is a model that *writes*.
+
+<Sources checked="2026-12-17">
+
+- [Deep Learning, by Goodfellow, Bengio and Courville, chapter 1](https://www.deeplearningbook.org/contents/intro.html): features, layers and figure 1.2
+- [AlexNet: ImageNet classification with deep convolutional neural networks, 2012](https://proceedings.neurips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html): error rates, size, training time
+- [Visualizing and understanding convolutional networks, 2013](https://arxiv.org/abs/1311.2901): what the layers of a real network react to
+- [Why do tree-based models still outperform deep learning on tabular data?, 2022](https://arxiv.org/abs/2207.08815)
+
+</Sources>

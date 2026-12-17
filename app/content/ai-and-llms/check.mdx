@@ -1,0 +1,65 @@
+import { Question } from "~/components/question";
+
+Six questions about understanding, not memory. Each answer explains itself, so open the wrong ones too. Nothing is scored.
+
+<Question
+  number={1}
+  question="Your shop must stop every order above the customer’s credit limit. What do you build?"
+  options={[
+    { text: "A model trained on past orders", why: "It would learn something close to the limit, and sometimes be wrong. You already know the exact rule, so there is nothing to learn." },
+    { text: "An LLM that reads the order", why: "It would be slower, cost more, and could be talked into a wrong answer. Keep exact decisions in code." },
+    { text: "A rule in normal code", right: true, why: "You can write the whole decision in one line, and it must be exact. Rules are right every time here, and you can test them." },
+  ]}
+/>
+
+<Question
+  number={2}
+  question="A fraud filter is right for 99% of payments. Is it good?"
+  options={[
+    { text: "You cannot know from that number", right: true, why: "When one answer is rare, you have to look at the two mistakes separately: how much fraud gets through, and how many good payments are blocked." },
+    { text: "Yes, 99% is excellent", why: "If only 1 payment in 100 is fraud, a filter that never blocks anything is also right 99% of the time. It would catch no fraud at all." },
+    { text: "No, it should be 100%", why: "Almost no learned model is right every time. The question is which mistakes it makes, and what each one costs." },
+  ]}
+/>
+
+<Question
+  number={3}
+  question="Your model is right on all its training examples, but does badly with real users. What is the most likely reason?"
+  options={[
+    { text: "It needs more layers", why: "More layers can make this worse. A bigger model can remember its examples even more easily." },
+    { text: "It remembered the examples, or real data looks different", right: true, why: "The first is overfitting. The second means the training data was not like real life. A test on separate, realistic data would have shown either one." },
+    { text: "There is a bug in the code that uses it", why: "That is possible and worth checking, but this pattern usually comes from the data and the way the model was tested." },
+  ]}
+/>
+
+<Question
+  number={4}
+  question="What does deep learning do that our word-counting spam filter did not?"
+  options={[
+    { text: "It learns from examples", why: "Our filter did that too. Learning from examples is what makes both of them machine learning." },
+    { text: "It explains its decisions", why: "It is the other way around. We could see the weight of every word, but millions of parameters are very hard to read." },
+    { text: "It learns which features to look at", right: true, why: "We told the filter to look at words. A deep network gets raw data, such as pixels, and its layers learn useful features themselves." },
+  ]}
+/>
+
+<Question
+  number={5}
+  question="An LLM suggests a library function that does not exist. Why does it look so convincing?"
+  options={[
+    { text: "It writes likely text, and nothing in that checks if it is true", right: true, why: "The name fits the style of the library, so it is a likely continuation. Run the code or open the documentation to check." },
+    { text: "It found the function on a wrong web page", why: "Without a search tool, a model looks nothing up. It writes token by token from what it learned." },
+    { text: "It does this only when the request is unclear", why: "A clear request helps, but it does not remove the problem. Even good models do this with clear requests." },
+  ]}
+/>
+
+<Question
+  number={6}
+  question="You want to sort 50 million support tickets a month into 5 groups. You have 200,000 tickets that are already labeled. Where do you start?"
+  options={[
+    { text: "An LLM, because it needs no training", why: "It is a quick way to try the idea, and it may be good enough. But at 50 million a month the cost adds up, and you already have the labels that a small model needs." },
+    { text: "A small trained model, then compare", right: true, why: "One clear decision, many times, with good labels: this is where simple machine learning is strong. Test it on separate tickets, and use something bigger only if the result is not good enough." },
+    { text: "Rules with typical words for each group", why: "It can be a useful first comparison, as with our spam words. But people describe problems in many ways, so the rules will soon need endless exceptions." },
+  ]}
+/>
+
+If one of these surprised you, go back to that topic before you continue. Lesson 2 builds on features, weights and layers.

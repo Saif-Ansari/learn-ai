@@ -1,14 +1,13 @@
 import { Link } from "react-router";
-import { findTopic, topicPath } from "../curriculum";
-import { useLastPlace } from "../progress";
+import { findPlace } from "../curriculum";
+import { useProgress } from "../progress";
 
 /** Takes a returning reader back to the same topic. A first visit shows nothing. */
 export function ContinueCard() {
-  const place = useLastPlace();
-  const found = findTopic(place?.lessonId, place?.topicId);
-  if (!found) return null;
+  const place = findPlace(useProgress().last);
+  if (!place) return null;
 
-  const { lesson, topic, number } = found;
+  const { lesson, topic, number, path } = place;
   return (
     <section
       aria-labelledby="continue-title"
@@ -19,20 +18,12 @@ export function ContinueCard() {
         <h2 id="continue-title" className="text-[22px] leading-tight font-extrabold">
           {lesson.title}
         </h2>
-      </div>
-      <div className="space-y-2 lg:w-[300px]">
-        <div className="flex gap-1" aria-hidden="true">
-          {lesson.topics.map((t, i) => (
-            <span key={t.id} className={`h-2 flex-1 rounded-[3px] ${i < number ? "bg-given" : "bg-line"}`} />
-          ))}
-        </div>
-        <p className="text-quiet">
+        <p>
           Topic {number} of {lesson.topics.length}: {topic.title}
         </p>
       </div>
       <Link
-        to={topicPath(lesson.id, topic.id)}
-        className="flex min-h-[52px] items-center justify-center rounded-xl bg-ink px-6 text-lg font-semibold text-page"
+        to={path} className="button-main"
       >
         Continue
       </Link>

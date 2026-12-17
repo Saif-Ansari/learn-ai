@@ -1,45 +1,82 @@
-import { useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 
 /**
- * The only file that reads or saves progress. It stays on this device.
+ * The only file that reads or saves progress and reading choices. They stay on this device.
  * If accounts are added later, only this file should need to change.
  */
-export type Place = { lessonId: string; topicId: string };
+export type Progress = {
+  /** The link of the last topic the reader opened. */
+  last: string | null;
+  /** The links of the topics the reader marked as finished. */
+  finished: string[];
+};
 
-const KEY = "learn-ai:last-place";
+export type Language = "ts" | "python";
+
+const KEY = "learn-ai:progress";
+const LANGUAGE_KEY = "learn-ai:language";
+const listeners = new Set<() => void>();
 
 // Storage can be blocked, for example in a private window. The app must still work.
-function read(): string | null {
+function read(key: string): string | null {
   try {
-    return localStorage.getItem(KEY);
+    return localStorage.getItem(key);
   } catch {
     return null;
   }
 }
 
-export function savePlace(place: Place) {
+function parse(saved: string | null): Progress {
+  let value: Partial<Record<keyof Progress, unknown>> | null = null;
   try {
-    localStorage.setItem(KEY, JSON.stringify(place));
+    value = JSON.parse(saved ?? "null");
   } catch {
-    // Nothing to do: the reader only loses "Continue".
+    // Broken data counts as no data.
   }
+  return {
+    last: typeof value?.last === "string" ? value.last : null,
+    finished: Array.isArray(value?.finished) ? value.finished.filter((id) => typeof id === "string") : [],
+  };
 }
 
-function parse(saved: string | null): Place | null {
+function write(key: string, value: string) {
   try {
-    const value = JSON.parse(saved ?? "null");
-    return typeof value?.lessonId === "string" && typeof value?.topicId === "string" ? value : null;
+    localStorage.setItem(key, value);
   } catch {
-    return null;
+    // Nothing to do: the reader can go on, but the place is not saved.
   }
+  for (const listener of listeners) listener();
 }
 
+const save = (change: (old: Progress) => Progress) => write(KEY, JSON.stringify(change(parse(read(KEY)))));
+
+export const savePlace = (path: string) => save((old) => ({ ...old, last: path }));
+
+/** Only the reader decides what is finished, so this is used by checkboxes and buttons, never by moving on. */
+export const setFinished = (topicPath: string, isFinished: boolean) =>
+  save((old) => {
+    const others = old.finished.filter((path) => path !== topicPath);
+    return { ...old, finished: isFinished ? [...others, topicPath] : others };
+  });
+
+// "storage" tells us about other tabs only, so changes in this tab use the listeners.
 function subscribe(onChange: () => void) {
+  listeners.add(onChange);
   window.addEventListener("storage", onChange);
-  return () => window.removeEventListener("storage", onChange);
+  return () => {
+    listeners.delete(onChange);
+    window.removeEventListener("storage", onChange);
+  };
 }
 
-/** The last topic the reader opened. It is null at build time and on a first visit. */
-export function useLastPlace(): Place | null {
-  return parse(useSyncExternalStore(subscribe, read, () => null));
+/** The saved progress. It is empty at build time and on a first visit. */
+export function useProgress(): Progress {
+  const saved = useSyncExternalStore(subscribe, () => read(KEY), () => null);
+  return useMemo(() => parse(saved), [saved]);
 }
+
+export const setLanguage = (language: Language) => write(LANGUAGE_KEY, language);
+
+/** The language for code examples. */
+export const useLanguage = (): Language =>
+  useSyncExternalStore(subscribe, () => (read(LANGUAGE_KEY) === "python" ? "python" : "ts"), () => "ts");

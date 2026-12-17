@@ -1,0 +1,104 @@
+import { CodeTabs } from "~/components/code-tabs";
+import { Sources } from "~/components/sources";
+import { RulesLab } from "./parts/rules-lab";
+
+The oldest way to make a program act intelligently is direct: ask a person how they decide, then write it down as rules.
+
+Take spam. You look at a few spam messages and notice that many say “claim” or “prize”. So you write a rule: if a message contains one of these words, block it. The program now does something that used to need a person.
+
+## Try it on real messages
+
+Below is a filter like that, running on 1,000 real text messages. Turn the words on and off. Try to catch as much spam as you can without blocking good messages.
+
+<RulesLab />
+
+You will notice that the two bars move together. “Claim” and “prize” are safe but catch only 28 of the 122 spam messages. Add “call” and “free” and you catch many more, but now you also block people who write “call me later” or “I’m free on Friday”.
+
+These two kinds of mistake have names, and you will use them for every AI system you ever test:
+
+- A **false negative** is spam that gets through. The filter said “good” and was wrong.
+- A **false positive** is a good message that gets blocked. The filter said “spam” and was wrong.
+
+With all nine words on, the filter catches 106 of the 122 spam messages and blocks 43 good ones. No choice of these words gets rid of both mistakes.
+
+Which mistake is worse depends on the product. For spam, a blocked message from your bank is much worse than one more advertisement. For a smoke alarm, it is the other way around.
+
+## The same filter in code
+
+<CodeTabs>
+
+```ts
+const spamWords = ["claim", "prize", "free"];
+
+function check(message: string) {
+  const words = message.toLowerCase().match(/[a-z]+/g) ?? [];
+  const found = spamWords.filter((word) => words.includes(word));
+  return found.length > 0 ? `spam, because of: ${found.join(", ")}` : "good";
+}
+
+console.log(check("Claim your free prize now"));
+console.log(check("Are you free for lunch?"));
+console.log(check("Cl4im your pr1ze"));
+```
+
+```python
+import re
+
+spam_words = ["claim", "prize", "free"]
+
+def check(message):
+    words = re.findall(r"[a-z]+", message.lower())
+    found = [word for word in spam_words if word in words]
+    return f"spam, because of: {', '.join(found)}" if found else "good"
+
+print(check("Claim your free prize now"))
+print(check("Are you free for lunch?"))
+print(check("Cl4im your pr1ze"))
+```
+
+```text
+spam, because of: claim, prize, free
+spam, because of: free
+good
+```
+
+</CodeTabs>
+
+This small program already shows what is good and bad about rules.
+
+**What is good.** It can tell you exactly why it blocked a message. The same message always gets the same answer. You can write a normal unit test for it, and if a rule is wrong you can fix it in a minute.
+
+**What is bad.** The second message is a false positive, and the third is a false negative. You could patch both: allow “free” when “lunch” is near it, and treat `4` as `a`. But tomorrow someone writes “free this evening?” and a spammer writes “c-l-a-i-m”. Every patch adds an exception, and the exceptions begin to affect each other. With 300 rules, nobody can say what a small change will break.
+
+The programmer Paul Graham described the same experience in 2002. The single word “click” caught 79.7% of the spam he had collected, and wrongly blocked only 1.2% of good emails. Then he spent about six months writing more rules. The last few percent got very hard to catch, and stricter filters blocked more good email.
+
+## Rules went a long way
+
+Rules are not only for small filters. From the 1960s, researchers built **expert systems**: programs with many rules collected from specialists, for example to help identify an infection. The chess computer Deep Blue also depended on people. It searched about 200 million positions a second, and scored them with a formula that its team had designed with chess experts.
+
+The hard part was never the `if` statement. It was getting the knowledge out of people’s heads. You recognize your friend’s face at once, but try to write down how. “Two eyes, a nose” fits everyone. You know it, but you cannot say it as rules. Faces, speech, handwriting and the meaning of a sentence are all like this.
+
+## When rules are the right choice
+
+Here is a simple test. Could you write the instructions so completely that a new colleague, following only your text, would be right every time?
+
+| Yes, use rules | No, rules will break |
+|---|---|
+| Stop an order above the credit limit | Is this message spam? |
+| Who may delete a project? | What is in this photo? |
+| Calculate the tax on an invoice | Is this customer angry? |
+| Is this a valid date? | What did the speaker say? |
+
+**A common mistake** is to think that rules are old, so a model must be better. For everything in the left column, a model would be slower, cost more and sometimes be wrong. Good AI products also use many rules *around* the model: who may use it, how much it may spend, and what it may never do.
+
+So what do you do with the right column? If people cannot write the rules, maybe the program can find them. That is the next topic.
+
+<Sources checked="2026-12-17">
+
+- Messages: [SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/sms+spam+collection), by Tiago Almeida and José María Gómez Hidalgo, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We removed repeated messages and long numbers, and kept only the words.
+- [Paul Graham: A plan for spam, 2002](https://www.paulgraham.com/spam.html)
+- [Deep Learning, by Goodfellow, Bengio and Courville, chapter 1](https://www.deeplearningbook.org/contents/intro.html): why knowledge written by hand was not enough
+- [IBM: Deep Blue](https://www.ibm.com/history/deep-blue)
+- [Expert systems](https://en.wikipedia.org/wiki/Expert_system)
+
+</Sources>

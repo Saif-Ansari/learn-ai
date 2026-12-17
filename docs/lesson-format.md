@@ -4,24 +4,23 @@ How every lesson is written. The goal is **real depth in easy words**. Make the 
 
 ## A lesson is a set of topics
 
-A lesson covers one subject. Each topic teaches one part of it, and has a clear name.
+A lesson covers one subject. Each topic teaches one part of it, has a clear name, and is **one page that scrolls**, like a page of good documentation.
 
-- **The subject decides the length, not the clock.** A topic can take 1 minute or 10.
-- **Never leave out something that matters to save time.** Give it more screens, or its own topic.
-- A longer topic has several screens, with one idea on each. The reader moves on when ready and can stop anywhere.
+- **The subject decides the length, not the clock.** Most topics need 600 to 1,500 words, plus pictures and something to try.
+- **Never leave out something that matters to save space.**
+- Headings split a topic into parts, with one idea in each.
 - More than about ten topics means the lesson covers two subjects. Split it.
-- Show how many topics there are, not minutes. Minutes can be added later, from real readers.
+- Show how many topics there are, not minutes.
 
-| Topic | What it does |
-|---|---|
-| **The question** | Opens with a real question a developer would ask |
-| **The idea** | One or more topics. On each screen, one picture and about 80 words at most. Example first, then the technical name. |
-| **Try it** | The playground. The reader predicts first, then sees the result. |
-| **How it really works** | The true mechanism, one level deeper, in small parts |
-| **In code** or **In a real app** | A short example that runs |
-| **Common mistake** | One thing people often get wrong, and why |
-| **Check yourself** | Two to four questions about understanding, not memory. Every answer explains why. |
-| **Explain it in one minute** | A short spoken-style summary, the new terms, and the next lesson |
+Every topic that teaches something answers these questions:
+
+1. What problem does this solve?
+2. How does it really work, one level deeper than the name?
+3. What does it look like in practice? Use a real example, code that runs, or a playground with real data.
+4. Where does it fail, and what do people often get wrong?
+5. When should I use it, and when not?
+
+A lesson ends with **Try it**, **Check yourself** (four to six questions, where every answer explains why) and **Explain it in one minute** (a summary in spoken style, the new words, and what comes next).
 
 "Go deeper" is an optional, closed section for math, papers and edge cases. A lesson must make sense without it.
 
@@ -35,7 +34,7 @@ The last topic may end with **one to three** resources. The lesson must be compl
 - If nothing adds real value, leave the section out.
 - No videos for now. Later, a lesson may link to one when movement or a long explanation helps more than our own picture. Link to it, do not embed it: embedded players are heavy and can track readers.
 
-"Sources" is separate: it lists what we checked the facts against.
+"Sources" is separate: it closes each topic and lists what we checked the facts against, with the date.
 
 ## Writing rules
 
@@ -45,7 +44,7 @@ The last topic may end with **one to three** resources. The lesson must be compl
 - Never skip the part that makes the idea work. If a reader would ask "but how?", answer it.
 - Say when something is simplified, and what the full version adds.
 - Compare with something developers already know when the comparison is accurate.
-- New terms per lesson: about five at most.
+- Explain every new term where it first appears, in bold. List them all in the last topic.
 
 ## Good and bad
 
@@ -61,6 +60,8 @@ The last topic may end with **one to three** resources. The lesson must be compl
 - [ ] Every fact was checked against an official source or original paper. Links and the date are shown.
 - [ ] Every code example was run.
 - [ ] Every playground says whether its result is real, calculated in the browser, or simplified.
+- [ ] Every topic answers the five questions above.
+- [ ] In "Check yourself", the right answer is not always in the same position.
 - [ ] "Needed first" is complete, and no topic uses something not yet explained.
 - [ ] An experienced developer finds it correct, and a newcomer can explain the main idea.
 - [ ] Every "Learn more" link opens and is still worth reading.

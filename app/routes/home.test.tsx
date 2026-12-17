@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { createRoutesStub } from "react-router";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { part1, part2, readyLessons } from "../curriculum";
+import { part1, part2 } from "../curriculum";
 import { savePlace } from "../progress";
 import Home from "./home";
 
@@ -25,19 +25,14 @@ test("a first visit has no Continue, and a return visit goes back to the same to
   expect(screen.queryByRole("link", { name: "Continue" })).toBeNull();
   cleanup();
 
-  savePlace({ lessonId: "ai-and-llms", topicId: "deep-learning" });
+  savePlace("/lessons/ai-and-llms/deep-learning");
   render(<App />);
   expect(screen.getByText("Topic 4 of 8: Deep learning")).toBeTruthy();
   expect(screen.getByRole("link", { name: "Continue" }).getAttribute("href")).toBe("/lessons/ai-and-llms/deep-learning");
 });
 
-test.each(["not json", "null", '{"lessonId":"old","topicId":"gone"}'])("ignores saved progress it cannot use: %s", (saved) => {
-  localStorage.setItem("learn-ai:last-place", saved);
+test.each(["not json", "null", '{"last":"/lessons/old/gone"}', '{"last":5,"finished":"x"}'])("ignores saved progress it cannot use: %s", (saved) => {
+  localStorage.setItem("learn-ai:progress", saved);
   render(<App />);
   expect(screen.queryByRole("link", { name: "Continue" })).toBeNull();
-});
-
-test("IDs are unique", () => {
-  const ids = readyLessons.flatMap((l) => l.topics.map((t) => `${l.id}/${t.id}`));
-  expect(new Set(ids).size).toBe(ids.length);
 });

@@ -1,6 +1,7 @@
-import { Link } from "react-router";
-import { isReady, part1, part2, topicPath, type Lesson, type ReadyLesson } from "../curriculum";
+import { isReady, part1, part2, type Lesson, type ReadyLesson } from "../curriculum";
+import { Icon } from "./icons";
 import { Tokens } from "./tokens";
+import { TopicList } from "./topic-list";
 
 const lessonCount = part1.reduce((sum, m) => sum + m.lessons.length, 0);
 const laterCount = part2.reduce((sum, m) => sum + m.lessonCount, 0);
@@ -66,31 +67,11 @@ function OpenLesson({ lesson, number }: { lesson: ReadyLesson; number: number })
         <LessonNumber>{number}</LessonNumber>
         <span className="flex-1 text-lg leading-snug font-semibold">{lesson.title}</span>
         <span className="shrink-0">{lesson.topics.length} topics</span>
-        <svg
-          viewBox="0 0 24 24"
-          className="size-5 shrink-0 fill-none stroke-current stroke-[2.6] transition-transform group-open:rotate-180 motion-reduce:transition-none"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M5 9l7 7 7-7" />
-        </svg>
+        <Icon name="down" className="size-5 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
       </summary>
-      <ol className="pb-4 sm:pl-[26px]">
-        {lesson.topics.map((topic, i) => (
-          <li key={topic.id}>
-            <Link
-              to={topicPath(lesson.id, topic.id)}
-              className="flex min-h-12 items-center gap-3.5 rounded-[10px] px-3 py-1 text-[17px] leading-snug hover:bg-playground"
-            >
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-md border-2 border-line text-[15px] font-semibold text-quiet">
-                {i + 1}
-              </span>
-              {topic.title}
-            </Link>
-          </li>
-        ))}
-      </ol>
+      <div className="pb-4 sm:pl-[26px]">
+        <TopicList lesson={lesson} />
+      </div>
     </details>
   );
 }

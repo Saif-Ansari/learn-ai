@@ -12,7 +12,7 @@ Any developer who wants to understand AI and add it to apps. Readers know basic 
 |---|---|
 | Module | A group of lessons on one subject |
 | Lesson | A set of topics that teaches one subject |
-| Topic | One named part of a lesson, with one or more screens |
+| Topic | One named part of a lesson, on its own page |
 | Playground | The interactive part of a lesson |
 | Source | An official page or original paper that a lesson was checked against |
 
@@ -26,13 +26,13 @@ Any developer who wants to understand AI and add it to apps. Readers know basic 
 - A returning reader sees "Continue" with the exact lesson and topic.
 
 ### Lesson
-- A lesson is a set of named topics. A topic has one or more screens, with one idea on each. The full format is in [lesson-format.md](lesson-format.md).
-- The reader always sees the current topic and how many there are, and can go back or jump to any topic.
+- A lesson is a set of named topics. Each topic is one page that scrolls. The full format is in [lesson-format.md](lesson-format.md).
+- A list of all topics is beside the page on a laptop, and behind "Topics" on a phone. Previous and Next are at the bottom.
 - Each topic has its own link and works with the browser's back button.
-- The app remembers the exact screen and marks finished topics, on that device only.
-- Underlined terms open a one-line meaning without leaving the screen.
+- The app remembers the last topic. The reader marks topics as finished, and can undo it. Moving on never marks anything. All of this stays on that device.
+- New terms are explained where they first appear, and listed in the last topic.
 - The last topic may have "Learn more", with one to three good resources.
-- Sources and a "Last checked" date are on the last topic.
+- Sources and a "last checked" date are at the end of each topic.
 
 ### Before you start
 - If a module or lesson needs other knowledge, such as Python, HTTP or databases, it says so before the first topic.

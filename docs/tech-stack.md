@@ -5,6 +5,7 @@
 | Base | Vite, React 19, TypeScript, Tailwind 4 | Small, fast and well known |
 | Pages | React Router, with every page turned into HTML when we build | Lessons open fast on a phone, and search engines can read them |
 | Lessons | MDX | Lesson text stays easy to write, and a playground can sit inside it |
+| Code colors | Shiki, when we build | The reader downloads no highlighter |
 | Checks | TypeScript, oxlint, Vitest | Find mistakes before they reach a reader |
 | Hosting | Vercel (planned) | Serves the built files. A small server function can be added later for live AI calls |
 
@@ -25,4 +26,17 @@
 | `app/progress.ts` | Saved progress |
 | `app/routes` | One file for each page |
 | `app/components` | Shared parts and playgrounds |
-| `app/content` | Lessons, written in MDX |
+| `app/content` | Lessons, written in MDX: `<lesson>/<topic>.mdx` |
+
+## Add a topic
+
+1. Add its ID and title to `app/curriculum.ts`.
+2. Write the page in `app/content/<lesson>/<topic>.mdx`. A test fails if one of the two is missing.
+3. Put pictures and playgrounds in `parts`, next to it.
+4. Close with `<Sources>`.
+
+Code examples go inside `<CodeTabs>`: TypeScript, then Python, then the output. A test runs both and compares the results with the output, so it needs `node` and `python3`.
+
+## Data
+
+`public/data/sms.json` is made by `scripts/build-sms-data.ts` from the SMS Spam Collection (CC BY 4.0). The script explains what was removed, and why.

@@ -1,6 +1,7 @@
-import { index, route, type RouteConfig } from "@react-router/dev/routes";
+import { index, layout, route, type RouteConfig } from "@react-router/dev/routes";
+import { places } from "./curriculum";
 
-export default [
-  index("routes/home.tsx"),
-  route("lessons/:lessonId/:topicId", "routes/topic.tsx"),
-] satisfies RouteConfig;
+// Every topic is its own page, so a reader downloads only the topic they open.
+const topics = places.map(({ path, lesson, topic }) => route(path, `content/${lesson.id}/${topic.id}.mdx`));
+
+export default [index("routes/home.tsx"), layout("routes/lesson.tsx", topics)] satisfies RouteConfig;

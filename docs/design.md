@@ -8,12 +8,11 @@ Models read and write tokens. So the design shows text as tokens wherever it hel
 
 ## How a lesson works
 
-- One idea on each screen, with one clear button to go on. The lesson is never a long page.
-- The reader predicts first, then sees the answer.
-- The picture explains, and the text beside it is short.
-- Progress, "All topics" and "Close" are always in the same place.
-- Closing a lesson loses nothing. Home shows "Continue" at the same place.
-- A dotted underline marks a term. Tapping it opens its meaning over the same screen.
+- A topic is one calm page with a comfortable line length, like good documentation.
+- Pictures and playgrounds sit between the paragraphs, where the text needs them.
+- Laptop: the topic list stays on the left. Phone: "Topics" opens the same list.
+- Each topic in the list has a checkbox, and only the reader ticks it.
+- Previous and Next, with the topic names, are at the bottom.
 
 ## Color has a meaning
 
@@ -45,9 +44,9 @@ Atkinson Hyperlegible Next, made to be easy to read. Weight 800 for titles, 400 
 
 | Screen | Layout |
 |---|---|
-| Phone, from 360 px | One column. The picture comes first. "Continue" stays at the bottom, near the thumb. |
-| Tablet | The same, with more space and larger tokens. |
-| Laptop | Text on the left, picture on the right. Progress and buttons along the bottom. |
+| Phone, from 360 px | One column. |
+| Tablet | The same, with more space. |
+| Laptop | Topic list on the left, the page beside it. |
 
 - Touch targets are at least 44 px.
 - Text is at least 16 px, with about 60 to 70 characters per line on large screens.
@@ -84,3 +83,5 @@ Robots, glowing brains, purple gradients, chat screens as the main layout, walls
 - The main button says "Start lesson 1", because that is where it goes.
 - The whole lesson row opens and closes its topics, not only the small arrow. It is easier to tap. Lesson 1 starts open.
 - "Free, with no login" is gone from the header. Nothing on the page suggests otherwise.
+- Every lesson screen has the theme button too.
+- Lessons first had one small screen for each idea, with a progress bar. The content was too thin and the bar did not help, so a topic is now one page. The lesson screens on the canvas are the old version.

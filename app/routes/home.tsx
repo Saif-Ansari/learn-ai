@@ -14,14 +14,16 @@ export default function Home() {
       <header className="on-header bg-header text-white">
         <nav aria-label="Main" className="page-width flex items-center justify-between py-2">
           <span className="flex items-center gap-3 text-lg font-extrabold">
-            <Logo />
+            <Logo onBlue />
             Learn AI
           </span>
           <div className="flex items-center gap-2 sm:gap-4">
             <a href="#path" className="flex min-h-11 items-center text-[17px] font-semibold underline underline-offset-4">
               Learning path
             </a>
-            <ThemeButton />
+            <div className="-mr-2.5">
+              <ThemeButton />
+            </div>
           </div>
         </nav>
         <div className="page-width flex flex-col gap-9 pt-7 pb-10 lg:flex-row lg:items-center lg:gap-18 lg:pt-14 lg:pb-20">

@@ -1,0 +1,60 @@
+import { Sources } from "~/components/sources";
+import { AiGroups, WhoDecides } from "./parts/pictures";
+import { WhichAreAi } from "./parts/which-are-ai";
+
+A colleague says, “Let’s add AI to the app.” What are they asking for?
+
+It could be a few `if` statements. It could be a filter trained on old messages. It could be a call to a **large language model (LLM)**, the kind of model behind ChatGPT. People call all of these AI, but for you as a developer they are very different jobs:
+
+- **They need different things from you.** One needs rules, one needs examples, and one needs a clear request.
+- **They fail in different ways.** One has no rule for a case. One meets data unlike its examples. One gives a wrong answer that sounds right.
+- **You test and fix them in different ways.** You can correct a rule in a minute. You cannot open a trained model and correct one line.
+
+So the useful question is not “Is it AI?” but “Which kind is it?”. Start with your own idea of the word.
+
+<WhichAreAi />
+
+## “AI” names a goal, not a method
+
+The name comes from a research project at Dartmouth College in 1956. Its proposal said that every feature of intelligence could, in principle, be described so precisely that a machine could simulate it.
+
+That is a goal. It does not say how to reach it, and people have tried very different ways since then. This is why one word covers a chess computer, a spam filter and a chatbot.
+
+**Artificial intelligence (AI)** is the wide name for programs that do tasks we connect with human intelligence, such as understanding text or planning a move. The other names you hear are more exact, because they tell you the method:
+
+- **Machine learning** is one way to build AI. The program learns from data instead of following rules that a person wrote.
+- **Deep learning** is one kind of machine learning. It uses neural networks with many layers.
+- **LLMs** are one kind of deep learning model. They are trained on huge amounts of text.
+
+<AiGroups />
+
+Read the picture from the inside out. Every LLM is deep learning, every deep learning model is machine learning, and all machine learning is AI. It does not work the other way: Deep Blue is AI, but it is not an LLM.
+
+You will also meet people who say “AI” when they mean only LLMs, or who use “AI” and “machine learning” as the same word. When it matters, ask which one they mean.
+
+## One question sorts them all
+
+What did people write, and what did the program work out by itself?
+
+<WhoDecides />
+
+Go down the list and people provide less of the logic, while the program learns more of it. That is a trade, and it comes back in every topic of this lesson.
+
+**What you gain:** you can solve problems that nobody knows how to write rules for, such as recognizing a face.
+
+**What you pay:** the logic is harder to see, test and correct. When a rule is wrong, you edit it. When something learned is wrong, there is no line to edit. You change the data or the request, and then you test again.
+
+## What you will do in this lesson
+
+You will build a spam filter twice and test both on 1,000 real messages: first with rules, then by learning from examples. Next you will see why images and language needed deep learning, and what an LLM adds. At the end you will be able to look at a product, say which kind of AI it uses, and know how it can fail.
+
+You need basic programming for this lesson, and no math beyond counting and dividing.
+
+<Sources checked="2026-12-17">
+
+- [Dartmouth College: the 1956 project and its proposal](https://home.dartmouth.edu/about/artificial-intelligence-ai-coined-dartmouth)
+- [Deep Learning, by Goodfellow, Bengio and Courville, figure 1.4](https://www.deeplearningbook.org/contents/intro.html): how AI, machine learning and deep learning fit inside each other
+- [Google machine learning glossary](https://developers.google.com/machine-learning/glossary): artificial intelligence, large language model
+- [IBM: Deep Blue](https://www.ibm.com/history/deep-blue)
+
+</Sources>

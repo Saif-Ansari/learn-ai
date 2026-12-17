@@ -22,12 +22,12 @@ export function Tokens({ tokens }: { tokens: Token[] }) {
 }
 
 /** Two tokens and an empty place for the next one. */
-export function Logo() {
+export function Logo({ onBlue = false }: { onBlue?: boolean }) {
   return (
-    <svg width="62" height="18" viewBox="0 0 62 18" aria-hidden="true">
-      <rect width="24" height="18" rx="4" fill="#fff" />
+    <svg width="62" height="18" viewBox="0 0 62 18" className={onBlue ? "" : "text-quiet"} aria-hidden="true">
+      <rect width="24" height="18" rx="4" className={onBlue ? "fill-white" : "fill-given"} />
       <rect x="27" width="14" height="18" rx="4" fill="#ff9348" />
-      <rect x="45" y="1" width="16" height="16" rx="3" fill="none" stroke="#fff" strokeWidth="2" strokeDasharray="4 3" />
+      <rect x="45" y="1" width="16" height="16" rx="3" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="4 3" />
     </svg>
   );
 }

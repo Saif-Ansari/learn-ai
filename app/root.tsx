@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from "react";
-import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+import { isRouteErrorResponse, Link, Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
 import "@fontsource-variable/atkinson-hyperlegible-next";
 import "./app.css";
 import { followOtherTabs, themeScript } from "./theme";
@@ -29,4 +29,19 @@ export function Layout({ children }: { children: ReactNode }) {
 export default function App() {
   useEffect(followOtherTabs, []);
   return <Outlet />;
+}
+
+/** Shown for an unknown link, or if a page breaks. */
+export function ErrorBoundary({ error }: { error: unknown }) {
+  const isMissing = isRouteErrorResponse(error) && error.status === 404;
+  return (
+    <main className="page-width space-y-5 py-12 text-lg">
+      <title>{isMissing ? "Page not found | Learn AI" : "Something went wrong | Learn AI"}</title>
+      <h1 className="text-4xl font-extrabold tracking-tight">{isMissing ? "Page not found" : "Something went wrong"}</h1>
+      <p>{isMissing ? "This page does not exist. The link may be old." : "Reload the page to try again."}</p>
+      <Link to="/" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+        Go to the learning path
+      </Link>
+    </main>
+  );
 }

@@ -1,0 +1,82 @@
+import { Sources } from "~/components/sources";
+import { NextToken } from "./parts/next-token";
+import { CompareKinds, FreeLabels, ProductStack } from "./parts/pictures";
+
+Give a message to our spam filter and you get one of two answers. Give the same message to ChatGPT and you can get a reply that nobody has ever written before. What changed?
+
+## Sorting or creating
+
+For a long time, most models in products could only **sort or measure**. They choose from answers that were fixed in advance, or give a number: spam or good, which of 1,000 objects, tomorrow’s temperature.
+
+**Generative AI** is the name for models that **create** content: text, code, images, sound or video. The answer is not on a list. It is built piece by piece.
+
+Two things people often mix up:
+
+- **Not all generative AI is an LLM.** Stable Diffusion makes images, and it is not a language model.
+- **You can use an LLM to sort.** Ask it “Is this message spam? Answer yes or no.” It can do the job of our filter, but with far more calculation for each message.
+
+## How a program can write
+
+A **large language model** does one small thing: it reads some text and gives every possible next piece a chance. The pieces are called **tokens**. A token is often a word or part of a word.
+
+To write, the program picks a token, adds it to the text, and asks again.
+
+<NextToken />
+
+This loop is all there is. There is no finished sentence hidden inside, and no list of ready answers. The first token of an answer is written before the last one is decided.
+
+It sounds too simple to be useful. But think about what it takes to predict well. To continue “The capital of Japan is”, it helps to know geography. To continue a function, it helps to know the language and what the code is for. To continue a question with an answer, it helps to know the answer. **Predicting the next token well pulls in a lot of other abilities.** How far that goes is still debated, and it is the reason these models surprised even people in the field.
+
+## Where the labels come from
+
+In topic 3, people had to label every message. Nobody could label billions of sentences. LLMs do not need it, because the text already contains the answers: hide the next word, let the model guess, then look.
+
+<FreeLabels />
+
+This is called **self-supervised learning**, and it changed what was possible. Suddenly a huge part of everything people have written could be training data. Add the layers and GPUs from topic 4 and you get the “large” in the name: GPT-3, from 2020, has 175 billion parameters. AlexNet had 60 million.
+
+## From predicting to helping
+
+A model trained only this way continues text. It does not try to help you. Ask it “How do I undo a commit?” and it may continue with three more questions, as if it were writing a list of questions.
+
+So there is a second stage. People write examples of good answers, and compare answers to say which one is better. The model is trained further on that. The paper that described this for GPT-3 found something important: making a model bigger does not by itself make it better at doing what people ask. Module 3 covers both stages.
+
+## The model is not the product
+
+When you use ChatGPT, you use a product. The model is one part of it.
+
+<ProductStack />
+
+This matters as soon as you build something. When you call a model through an API, you get only the blue box. It does not remember your last call, it cannot look anything up, and it does not know who the user is. If your app needs those things, your code has to provide them.
+
+It also helps when something goes wrong. “The AI forgot what I said” is usually not a problem in the model. It is about which text the app sent to it.
+
+## What can go wrong
+
+An LLM is trained to write text that is *likely*. Likely and true are often the same, but not always. When it does not know, it can still write a sentence that looks exactly like a correct one: a function that does not exist, or a source that was never written. This is called a **hallucination**.
+
+Our spam filter was also wrong sometimes. The difference is that an LLM’s mistakes are well written. They have no error message and no lower quality to warn you.
+
+So check what matters. Run the code, look up the source, and keep exact decisions, such as prices and permissions, in normal code.
+
+## The whole lesson in one view
+
+<CompareKinds />
+
+The biggest change for developers is in the LLM box: **you can use it without training anything.** Our spam filter needed thousands of labeled messages for one job. With an LLM you describe the job in a sentence and try it in a minute. That is why so many products added AI in such a short time.
+
+But being fast to try does not mean it is finished. Testing is still needed, and it is harder when the output is free text. Part 2 of this course is about exactly that.
+
+**A good habit:** start with the simplest kind that does the job. Use rules if you can write them. Use a small trained model if you have labels and one clear decision. Use an LLM when the job is about language and changes often.
+
+<Sources checked="2026-12-17">
+
+- [Google: What is machine learning?](https://developers.google.com/machine-learning/intro-to-ml/what-is-ml): generative AI
+- [Google: Introduction to large language models](https://developers.google.com/machine-learning/crash-course/llm): language models and tokens
+- [Hugging Face LLM course, chapter 1](https://huggingface.co/learn/llm-course/chapter1/4): self-supervised learning
+- [Language models are few-shot learners (GPT-3), 2020](https://arxiv.org/abs/2005.14165): 175 billion parameters, and doing tasks from a description
+- [Training language models to follow instructions (InstructGPT), 2022](https://arxiv.org/abs/2203.02155)
+- [Why language models hallucinate, 2025](https://arxiv.org/abs/2509.04664)
+- [High-resolution image synthesis with latent diffusion models, 2021](https://arxiv.org/abs/2112.10752): the method behind Stable Diffusion
+
+</Sources>
