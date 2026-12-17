@@ -5,7 +5,7 @@
 A free, interactive web app that teaches developers how AI works and how to use it in real apps.
 You learn by playing with things. Basic programming is enough to start.
 
-**Status (2026-12-17):** planning. No code yet.
+**Status (2026-12-17):** the project is set up. Home and lesson 1 are next.
 
 | Doc | What is in it |
 |---|---|
@@ -13,4 +13,18 @@ You learn by playing with things. Basic programming is enough to start.
 | [Curriculum](docs/curriculum.md) | Modules, lessons and sources |
 | [Lesson format](docs/lesson-format.md) | How every lesson is written |
 | [Design](docs/design.md) | Look, layout and motion |
+| [Tech stack](docs/tech-stack.md) | What it is built with, and why |
 | [Build plan](docs/build-plan.md) | The steps, in order |
+
+## Run it
+
+Needs Node 22.22 or newer.
+
+```sh
+npm install
+npm run dev      # http://localhost:5174
+npm test
+npm run lint
+npm run build    # checks types, then writes the site to build/client
+npm run preview  # opens the built site
+```

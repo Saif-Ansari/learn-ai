@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+/* Colors from docs/design.md. light-dark() picks one by the device setting. */
+@theme {
+  --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --color-page: light-dark(#ffffff, #121730);
+  --color-playground: light-dark(#eaeefa, #1b2244);
+  --color-header: light-dark(#2a4bdc, #2339ad);
+  --color-ink: light-dark(#141c42, #f0f2fb);
+  --color-quiet: light-dark(#525b80, #b0b8d8);
+  --color-given: light-dark(#2a4bdc, #8ea4ff);
+  --color-on-given: light-dark(#ffffff, #121730);
+  --color-written: light-dark(#ff9348, #ff9d59);
+  --color-on-written: #141c42;
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+
+  body {
+    background: var(--color-page);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-given);
+    outline-offset: 3px;
+  }
+}
