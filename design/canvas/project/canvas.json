@@ -1,0 +1,201 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-17T02:00:00Z"
+ },
+ "title": "AI lessons app design",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1366,
+   "h": 3509,
+   "title": "Home, laptop"
+  },
+  "LaptopIdea.dc.html": {
+   "x": 1446,
+   "y": 0,
+   "w": 1366,
+   "h": 768,
+   "title": "Lesson 4, the idea"
+  },
+  "LaptopTry.dc.html": {
+   "x": 2892,
+   "y": 0,
+   "w": 1366,
+   "h": 768,
+   "title": "Lesson 4, try it"
+  },
+  "LaptopCode.dc.html": {
+   "x": 4338,
+   "y": 0,
+   "w": 1366,
+   "h": 768,
+   "title": "Lesson 4, in code"
+  },
+  "LaptopAttention.dc.html": {
+   "x": 5784,
+   "y": 0,
+   "w": 1366,
+   "h": 768,
+   "title": "Lesson 7, attention"
+  },
+  "LaptopDark.dc.html": {
+   "x": 7230,
+   "y": 0,
+   "w": 1366,
+   "h": 768,
+   "title": "Lesson 7, dark"
+  },
+  "HomeLaptopDark.dc.html": {
+   "x": 8676,
+   "y": 0,
+   "w": 1366,
+   "h": 3509,
+   "title": "Home, dark"
+  },
+  "LaptopTryDark.dc.html": {
+   "x": 10122,
+   "y": 0,
+   "w": 1366,
+   "h": 768,
+   "title": "Lesson 4, try it, dark"
+  },
+  "LaptopTopics.dc.html": {
+   "x": 11568,
+   "y": 0,
+   "w": 1366,
+   "h": 768,
+   "title": "All topics, laptop"
+  },
+  "HomePhone.dc.html": {
+   "x": 0,
+   "y": 3929,
+   "w": 390,
+   "h": 5001,
+   "title": "Home, phone"
+  },
+  "PhoneQuestion.dc.html": {
+   "x": 470,
+   "y": 3929,
+   "w": 390,
+   "h": 844,
+   "title": "The question"
+  },
+  "PhoneIdea.dc.html": {
+   "x": 940,
+   "y": 3929,
+   "w": 390,
+   "h": 844,
+   "title": "The idea"
+  },
+  "PhoneTerm.dc.html": {
+   "x": 1410,
+   "y": 3929,
+   "w": 390,
+   "h": 844,
+   "title": "Tap a term"
+  },
+  "PhoneTry.dc.html": {
+   "x": 1880,
+   "y": 3929,
+   "w": 390,
+   "h": 844,
+   "title": "Try it: predict"
+  },
+  "PhoneAnswer.dc.html": {
+   "x": 2350,
+   "y": 3929,
+   "w": 390,
+   "h": 844,
+   "title": "Try it: reveal"
+  },
+  "PhoneQuiz.dc.html": {
+   "x": 2820,
+   "y": 3929,
+   "w": 390,
+   "h": 844,
+   "title": "Check yourself"
+  },
+  "PhoneSummary.dc.html": {
+   "x": 3290,
+   "y": 3929,
+   "w": 390,
+   "h": 844,
+   "title": "Explain it in one minute"
+  },
+  "PhoneDark.dc.html": {
+   "x": 3760,
+   "y": 3929,
+   "w": 390,
+   "h": 844,
+   "title": "Attention, dark"
+  },
+  "Tablet.dc.html": {
+   "x": 4230,
+   "y": 3929,
+   "w": 820,
+   "h": 1180,
+   "title": "Lesson 4, tablet"
+  },
+  "PhoneAnswerDark.dc.html": {
+   "x": 5130,
+   "y": 3929,
+   "w": 390,
+   "h": 844,
+   "title": "Try it: reveal, dark"
+  },
+  "PhoneTopics.dc.html": {
+   "x": 5600,
+   "y": 3929,
+   "w": 390,
+   "h": 844,
+   "title": "All topics, phone"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "LaptopIdea.dc.html",
+  "LaptopTry.dc.html",
+  "LaptopCode.dc.html",
+  "LaptopAttention.dc.html",
+  "LaptopDark.dc.html",
+  "HomeLaptopDark.dc.html",
+  "LaptopTryDark.dc.html",
+  "LaptopTopics.dc.html",
+  "HomePhone.dc.html",
+  "PhoneQuestion.dc.html",
+  "PhoneIdea.dc.html",
+  "PhoneTerm.dc.html",
+  "PhoneTry.dc.html",
+  "PhoneAnswer.dc.html",
+  "PhoneQuiz.dc.html",
+  "PhoneSummary.dc.html",
+  "PhoneDark.dc.html",
+  "Tablet.dc.html",
+  "PhoneAnswerDark.dc.html",
+  "PhoneTopics.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": -260,
+   "text": "Laptop",
+   "kind": "title1",
+   "maxW": 1366
+  },
+  "t2": {
+   "x": 0,
+   "y": 3669,
+   "text": "Phone and tablet",
+   "kind": "title1",
+   "maxW": 1800
+  }
+ },
+ "designSystems": []
+}

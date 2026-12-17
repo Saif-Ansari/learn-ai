@@ -1,0 +1,15 @@
+# Build plan
+
+One step at a time. Each step ends with something to look at and a yes before the next one starts.
+
+- [x] **1. Docs.** Requirements, curriculum and design direction agreed.
+- [x] **2. Draw the app.** Home and lesson screens for phone, tablet and laptop, with colors and fonts.
+- [ ] **3. Name and tech stack.** Chosen, with the reasons written down.
+  - [x] Name: **Learn AI**. It is simple and covers both parts of the curriculum. Planned address: `learn-ai-inside-out.vercel.app`, because the shorter ones are taken.
+  - [ ] Tech stack.
+- [ ] **4. Build Home and lesson 1.** Home shows the full curriculum. Only lesson 1 is written in full, and everything else says "Planned".
+  *Done when:* it works on a real phone, tablet and laptop, and by keyboard.
+- [ ] **5. Try it.** Two or three people use it without help. Fix what confused them.
+- [ ] **6. Put it online.**
+- [ ] **7. Lessons 2, 3 and 4.** One at a time: draw, build, check.
+- [ ] **8. Review Module 1.** Decide whether to continue, and what to change, before planning Module 2.
