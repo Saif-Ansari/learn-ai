@@ -7,7 +7,7 @@
 | Lessons | MDX | Lesson text stays easy to write, and a playground can sit inside it |
 | Code colors | Shiki, when we build | The reader downloads no highlighter |
 | Checks | TypeScript, oxlint, Vitest | Find mistakes before they reach a reader |
-| Hosting | Vercel (planned) | Serves the built files. A small server function can be added later for live AI calls |
+| Hosting | Vercel | Serves the built files from `build/client`, set in `vercel.json`. A small server function can be added later for live AI calls |
 
 **Why not Next.js?** Its main strength is running code on a server, and the first version has no server.
 
@@ -17,6 +17,10 @@
 - **One place for progress.** All code that reads or saves progress lives in `app/progress.ts`, so an account could be added later without touching the lessons.
 - **Colors come from `app/app.css`.** Components use names such as `bg-given` and `bg-written`, never hex values.
 - **First render must match.** Pages are first rendered at build time, where there is no browser. Read `window` or saved progress only after the page has loaded.
+
+## Unknown links
+
+`app/routes/not-found.tsx` catches every link that has no page. The build saves it once as `build/client/404.html`, and Vercel serves that file, with status 404, for any address it does not have. The browser then finds the same route, so the page matches the HTML it received.
 
 ## Where things are
 

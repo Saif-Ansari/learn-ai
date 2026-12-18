@@ -20,6 +20,9 @@ Read `docs/requirements.md` before changing behavior, `docs/curriculum.md` and `
 - Check every fact about models, prices and APIs in official docs or original papers. Do not write facts from memory.
 - Prefer real data and results that run in the browser over invented examples.
 - Run every code example. Never show a made-up number as a real result.
+- Avoid the mistakes listed in "Mistakes we made before" in `docs/lesson-format.md` while writing, not only in review.
+- Never choose anything (words, sizes, settings) using test data.
+- Before a lesson is done, a separate reviewer reads it as a newcomer and as an expert.
 
 ## Screens
 

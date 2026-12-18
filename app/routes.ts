@@ -4,4 +4,8 @@ import { places } from "./curriculum";
 // Every topic is its own page, so a reader downloads only the topic they open.
 const topics = places.map(({ path, lesson, topic }) => route(path, `content/${lesson.id}/${topic.id}.mdx`));
 
-export default [index("routes/home.tsx"), layout("routes/lesson.tsx", topics)] satisfies RouteConfig;
+export default [
+  index("routes/home.tsx"),
+  layout("routes/lesson.tsx", topics),
+  route("*", "routes/not-found.tsx"),
+] satisfies RouteConfig;

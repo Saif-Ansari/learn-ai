@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "react-router dev",
     "typecheck": "react-router typegen && tsc --noEmit",
-    "build": "npm run typecheck && react-router build",
+    "build": "npm run typecheck && react-router build && cp build/client/404/index.html build/client/404.html",
     "preview": "sirv build/client --port 4174 --single __spa-fallback.html",
     "lint": "oxlint --deny-warnings app",
     "test": "vitest run"

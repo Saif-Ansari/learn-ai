@@ -54,6 +54,39 @@ The last topic may end with **one to three** resources. The lesson must be compl
 | Too hard | "The model parameterizes a categorical distribution over the vocabulary conditioned on the prefix." |
 | Right | "A language model gives every token in its vocabulary a chance of coming next. All the chances add up to 100%. Then one token is picked." |
 
+## Mistakes we made before
+
+The 2026-12-18 review of Module 1 found the same kinds of mistakes in every lesson. Check for each one while writing, not only at the end.
+
+**Words**
+- **A term used before it is explained.** Examples: "hidden layer" one topic before layers, "sparsity" never defined, "accuracy" used but never named. Before using a word, check that this lesson or an earlier one explained it.
+- **A bold term missing from the word list.** When you bold a word, add it to the last topic's list at the same time.
+- **A skipped step.** Examples: a slope formula with no reason, a logarithm with no "why", "it multiplies" never said before "the log turns multiplying into adding". If a reader would ask "but why?", answer it in one or two plain lines.
+- **A vague pointer.** Write "a later lesson about transformers", not "Module 2". Write "(Lesson 3)" when you mention something taught later.
+
+**Claims**
+- **Words like "always", "never", "cannot", "completely" or "the worst".** Each one was wrong at least once. Use one only after checking it against the data. Otherwise write "usually", "in our runs" or "for settings that train well".
+- **A number not checked against the data or the code.** Examples: "three of each kind" when the counts were 1 to 5, "19 tokens" when there were 20, "after three tokens" when it was four. Count it or run it. Never write a number from memory.
+- **Noise read as a result.** One wobbling accuracy number is not overfitting. Look at the smooth measure (the loss), and say honestly when a run shows nothing clear.
+- **A hidden trade-off.** When something improves, also say what it costs. Example: more data caught more spam but also blocked more good messages.
+- **An example that does not show the claim.** "One neuron cannot do AND" was false, because it can; XOR is the real case. Check that the example really proves the point.
+- **Out-of-date facts about products and APIs.** Example: "an API call never remembers anything", when providers now offer optional memory and tools. Check the official docs on the day you write, and date the Sources.
+- **Missing history.** Do not jump from one famous date to another. Name the step in between (for example, recurrent networks and attention before the transformer), with correct names and dates.
+- **Too-sure statements about how models think.** Say what is known. Example: "no stored draft", not "no plan at all".
+
+**Data**
+- **Test data used to choose something.** The word list was built from all messages, sizes were compared on the test set, and the best random network was graded on the same digits that picked it. Choose everything (words, sizes, settings, winners) with training or validation data only. If a number is flattering for this reason, say so.
+
+**Playgrounds and code**
+- **A playground that does not match the text.** The guessing game could not offer the right answer, and a hidden third neuron was never mentioned. Read the playground code, and describe every fixed value the reader cannot see.
+- **An exercise with no visible result.** Run every exercise you suggest. Check that its hint also works at the edges (the first item, an empty list).
+
+**Quizzes**
+- **A wrong answer that might be right, or a false premise in an option.** Every wrong answer must be clearly wrong in the question's own story. Two wrong answers must not test the same idea.
+
+**Across lessons**
+- **A word that means something different in another lesson.** Example: "parameter, weight" listed as the same thing, when a bias is a parameter but not a weight. Check the word lists of earlier lessons.
+
 ## Before a lesson is published
 
 - [ ] The topic list was agreed first, and nothing important is missing.
@@ -65,4 +98,6 @@ The last topic may end with **one to three** resources. The lesson must be compl
 - [ ] "Needed first" is complete, and no topic uses something not yet explained.
 - [ ] An experienced developer finds it correct, and a newcomer can explain the main idea.
 - [ ] Every "Learn more" link opens and is still worth reading.
+- [ ] It was checked against "Mistakes we made before".
+- [ ] A separate reviewer, not the writer, read the whole lesson as a newcomer and as an expert. Every finding was fixed, and every changed number was measured again.
 - [ ] It was tried on a real phone and by keyboard.

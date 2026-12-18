@@ -13,10 +13,14 @@ One step at a time. Each step ends with something to look at and a yes before th
   - [x] Lesson 1, all 8 topics.
 
   *Done when:* it works on a real phone, tablet and laptop, and by keyboard.
-- [ ] **5. Try it.** Two or three people use it without help. Fix what confused them.
-- [ ] **6. Put it online.** Includes a real "Page not found" page: today an unknown link works, but logs a React warning.
+- [ ] **5. Try it.** The owner reads it, and one more person uses it once without help, after it is online. Fix what confused them.
+- [ ] **6. Put it online.** Lessons not written yet stay "Planned" and can be added after launch.
+  - [x] A real "Page not found" page, served with status 404 and with no React warning.
+  - [x] Vercel settings in `vercel.json`, and the steps in the README.
+  - [ ] Connect the repository on Vercel and check the live site.
 - [ ] **7. Lessons 2, 3 and 4.** One at a time: draw, build, check.
-  - [x] Lesson 2, all 10 topics. Waiting for review.
-  - [x] Lesson 3, all 10 topics. Waiting for review.
-  - [x] Lesson 4, all 9 topics. Waiting for review.
+  - [x] Lesson 2, all 10 topics.
+  - [x] Lesson 3, all 10 topics.
+  - [x] Lesson 4, all 9 topics.
+  - [x] All four lessons reviewed once (2026-12-18). What the review found is now in "Mistakes we made before" in [lesson-format.md](lesson-format.md).
 - [ ] **8. Review Module 1.** Decide whether to continue, and what to change, before planning Module 2.

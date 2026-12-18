@@ -28,3 +28,13 @@ npm run lint
 npm run build    # checks types, then writes the site to build/client
 npm run preview  # built site at http://localhost:4174
 ```
+
+## Put it online
+
+The site is static files, so it needs no server. `vercel.json` holds the settings.
+
+1. On vercel.com, choose **Add New → Project** and import this GitHub repository.
+2. Keep the settings Vercel reads from `vercel.json`, and choose **Deploy**.
+3. Open the address it gives, and try a lesson and a wrong link such as `/nothing`. The wrong link should show "Page not found".
+
+After that, every push to `main` puts the new version online.
