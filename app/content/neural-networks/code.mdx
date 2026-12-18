@@ -1,0 +1,132 @@
+import { CodeTabs } from "~/components/code-tabs";
+import { Sources } from "~/components/sources";
+
+Here is a complete neural network with no library. It is the one from topic 4: it raises an alarm when a service answers too fast or too slowly. The weights are written by hand, so you can check every number.
+
+<CodeTabs>
+
+```ts
+type Layer = { weights: number[][]; biases: number[] };
+
+const relu = (n: number) => Math.max(0, n);
+
+// Each row of weights belongs to one neuron.
+const runLayer = (layer: Layer, inputs: number[]) =>
+  layer.weights.map((row, n) =>
+    row.reduce((sum, weight, i) => sum + weight * inputs[i], layer.biases[n]),
+  );
+
+const hidden: Layer = {
+  weights: [[-1], [1]], // neuron 1: too fast, neuron 2: too slow
+  biases: [100, -400],
+};
+const output: Layer = { weights: [[1, 1]], biases: [-20] };
+
+function network(inputs: number[], activation: (n: number) => number) {
+  const inside = runLayer(hidden, inputs).map(activation);
+  return { inside, score: runLayer(output, inside)[0] };
+}
+
+console.log("with ReLU");
+for (const time of [40, 200, 700]) {
+  const { inside, score } = network([time], relu);
+  console.log(`${time} ms, inside ${inside.join(" and ")}, score ${score}, ${score > 0 ? "alarm" : "ok"}`);
+}
+
+console.log("without ReLU");
+for (const time of [40, 200, 700]) {
+  const { inside, score } = network([time], (n) => n);
+  console.log(`${time} ms, inside ${inside.join(" and ")}, score ${score}, ${score > 0 ? "alarm" : "ok"}`);
+}
+
+const count = [hidden, output].reduce((n, l) => n + l.weights.flat().length + l.biases.length, 0);
+console.log("parameters:", count);
+```
+
+```python
+def relu(n):
+    return max(0, n)
+
+# Each row of weights belongs to one neuron.
+def run_layer(layer, inputs):
+    return [
+        sum(w * x for w, x in zip(row, inputs)) + bias
+        for row, bias in zip(layer["weights"], layer["biases"])
+    ]
+
+hidden = {
+    "weights": [[-1], [1]],  # neuron 1: too fast, neuron 2: too slow
+    "biases": [100, -400],
+}
+output = {"weights": [[1, 1]], "biases": [-20]}
+
+def network(inputs, activation):
+    inside = [activation(n) for n in run_layer(hidden, inputs)]
+    return inside, run_layer(output, inside)[0]
+
+def show(activation):
+    for time in [40, 200, 700]:
+        inside, score = network([time], activation)
+        result = "alarm" if score > 0 else "ok"
+        print(f"{time} ms, inside {inside[0]} and {inside[1]}, score {score}, {result}")
+
+print("with ReLU")
+show(relu)
+print("without ReLU")
+show(lambda n: n)
+
+count = sum(len(row) for l in (hidden, output) for row in l["weights"])
+count += sum(len(l["biases"]) for l in (hidden, output))
+print("parameters:", count)
+```
+
+```text
+with ReLU
+40 ms, inside 60 and 0, score 40, alarm
+200 ms, inside 0 and 0, score -20, ok
+700 ms, inside 0 and 300, score 280, alarm
+without ReLU
+40 ms, inside 60 and -360, score -320, ok
+200 ms, inside -100 and -200, score -320, ok
+700 ms, inside -600 and 300, score -320, ok
+parameters: 7
+```
+
+</CodeTabs>
+
+## Read the output
+
+Take the first line. The time is 40, and neuron 1 calculates 40 × −1 + 100 = 60. Neuron 2 calculates 40 × 1 − 400 = −360, and ReLU makes it 0. The output neuron adds 60 + 0 − 20 = 40. That is above 0, so it is an alarm.
+
+Without ReLU, the score is −320 for **every** time. This is the flat line that you saw in topic 4, now as numbers.
+
+## The digit network is the same code
+
+`runLayer` does not know how many neurons or inputs there are. Give it a hidden layer with 16 rows of 64 weights and an output layer with 10 rows of 16, and it reads handwritten digits. The digit playgrounds in this lesson use this same calculation, in about ten lines of TypeScript.
+
+Nothing about digits is in the code. Nothing about response times was in it either, except the weights. **The code is the general part. The weights are the program.** That is why you can download a new version of a model and run it with the same code.
+
+## What real libraries add
+
+You would not write this for a real project. A library such as PyTorch gives you:
+
+- **Speed.** It calculates a whole layer, and many inputs together, as one matrix multiplication on a GPU. Our version does one multiplication after another.
+- **Training.** It works out automatically how each weight should change. That is the hardest part to write by hand, and Lesson 3 shows what happens inside.
+- **Ready parts.** Many kinds of layers, tested and fast, and files of trained weights.
+
+But the idea does not change. In PyTorch, our hidden layer is `nn.Linear(1, 2)`: one input, two outputs. Inside are the same four numbers.
+
+## Try to change it
+
+If you run the code yourself, these small changes teach a lot:
+
+1. Change the bias −400 to −600. None of the three printed times changes its result. Now add 500 to the list of times and run it with both biases. Which times between 400 and 700 ms change their result, and why?
+2. Add a third hidden neuron that reacts only above 900 ms, with a larger weight in the output layer, so that very slow answers get a much higher score.
+3. Add a second input for the error rate. Which tables get a new column, and which stay the same?
+
+<Sources checked="2026-12-18">
+
+- [PyTorch: Linear](https://docs.pytorch.org/docs/stable/generated/torch.nn.Linear.html)
+- Both versions were run, and their output was compared with the text on this page.
+
+</Sources>

@@ -7,8 +7,8 @@ import { useMemo, useSyncExternalStore } from "react";
 export type Progress = {
   /** The link of the last topic the reader opened. */
   last: string | null;
-  /** The links of the topics the reader marked as finished. */
-  finished: string[];
+  /** The IDs of the lessons the reader marked as read. */
+  read: string[];
 };
 
 export type Language = "ts" | "python";
@@ -35,7 +35,7 @@ function parse(saved: string | null): Progress {
   }
   return {
     last: typeof value?.last === "string" ? value.last : null,
-    finished: Array.isArray(value?.finished) ? value.finished.filter((id) => typeof id === "string") : [],
+    read: Array.isArray(value?.read) ? value.read.filter((id) => typeof id === "string") : [],
   };
 }
 
@@ -52,11 +52,11 @@ const save = (change: (old: Progress) => Progress) => write(KEY, JSON.stringify(
 
 export const savePlace = (path: string) => save((old) => ({ ...old, last: path }));
 
-/** Only the reader decides what is finished, so this is used by checkboxes and buttons, never by moving on. */
-export const setFinished = (topicPath: string, isFinished: boolean) =>
+/** Only the reader decides what is read, so a button uses this, never moving on. */
+export const setRead = (lessonId: string, isRead: boolean) =>
   save((old) => {
-    const others = old.finished.filter((path) => path !== topicPath);
-    return { ...old, finished: isFinished ? [...others, topicPath] : others };
+    const others = old.read.filter((id) => id !== lessonId);
+    return { ...old, read: isRead ? [...others, lessonId] : others };
   });
 
 // "storage" tells us about other tabs only, so changes in this tab use the listeners.

@@ -1,0 +1,63 @@
+import { Sources } from "~/components/sources";
+import { MemoryLab } from "./parts/memory-lab";
+
+Model names often contain a size: Mistral **7B**, or a **70B** model. The B means billion, and it counts **parameters**. You can now say exactly what that is.
+
+## Count them yourself
+
+A parameter is one learned number: a weight or a bias. Nothing else. For our digit network:
+
+| Layer | Weights | Biases | Total |
+|---|---|---|---|
+| Hidden: 16 neurons, 64 inputs each | 16 × 64 = 1,024 | 16 | 1,040 |
+| Output: 10 neurons, 16 inputs each | 10 × 16 = 160 | 10 | 170 |
+| **Whole network** | | | **1,210** |
+
+The pixels are not parameters. They are different for every picture. The 16 hidden values are not parameters either, because they are calculated again each time. **Parameters stay the same from one use to the next.** They are what training produced, and they are what you download when you download a model.
+
+Mistral 7B has exactly 7,241,732,096 of them. That is about six million times our network. But each one is the same kind of thing: a number that something is multiplied by or that is added.
+
+Choices such as “16 neurons” or “two layers” are not parameters. People make them before training. They are called **hyperparameters**.
+
+## From parameters to memory
+
+This is the most useful calculation in this lesson. To run a model, its parameters must be in memory, and quickly reachable, so usually in the memory of the GPU. The size is simple:
+
+**memory = parameters × bytes for each parameter**
+
+<MemoryLab />
+
+Models are often published with 16 bits, or 2 bytes, for each parameter. So a quick rule is: **billions of parameters × 2 = gigabytes**. A 7B model needs about 14 GB, and it does not fit on a graphics card with 8 GB.
+
+You also need memory for the values that are calculated along the way, and for the text that the model is working on. So treat the result as the minimum.
+
+## Make it smaller
+
+Choose 4 bits in the calculator, and the 7B model becomes 3.5 GB. Storing parameters with fewer bits is called **quantization**. With 4 bits, a number can have only 16 different values, so every weight is rounded.
+
+That sounds terrible, but networks tolerate it surprisingly well. One weight is only one of many that are added up, and small errors partly cancel. In the next topic you can try it on our network. The quality does drop at some point, and it can drop more for some tasks than for others. So test a quantized model on your own task before you use it.
+
+This is the reason why you can run some LLMs on a laptop. Names like “Q4” or “int8” in a list of downloads tell you how many bits are used.
+
+## What the number does not tell you
+
+**It does not say where the knowledge is.** No parameter means “Paris”. What a network can do is spread over many weights, and one weight helps with many things. You cannot open the file and correct one fact like a row in a database.
+
+**It does not say how good the model is.** Parameters are the *room* to learn. What fills that room depends on the data and the training. In 2022, researchers trained a model called Chinchilla with 70 billion parameters. It used the same amount of computing as an older model with 280 billion, but four times more data. The smaller one was clearly better. In 2023, Mistral 7B was better than the 13-billion Llama 2 in all tests that its authors reported.
+
+**It is not always public.** Many companies do not say how large their models are. Numbers on the internet for those models are guesses.
+
+## Bigger or smaller?
+
+More parameters usually help when the data and training grow too. But every parameter costs memory, time and money on **each** request. There is one exception to know. Some large models, called **mixture-of-experts** models, use only part of their parameters for each token. Mixtral 8x7B, for example, has 47 billion parameters and uses about 13 billion for each token. That saves time, but all 47 billion must still be in memory. For a narrow task, such as sorting tickets into groups, a small model is often enough. Find the smallest model that passes your own tests, not the largest one that you can pay for.
+
+<Sources checked="2026-12-18">
+
+- [Mistral 7B files](https://huggingface.co/mistralai/Mistral-7B-v0.1): exact number of parameters, stored with 16 bits each
+- [Mistral 7B, 2023](https://arxiv.org/abs/2310.06825): comparison with Llama 2 13B
+- [GPT-2 small](https://huggingface.co/openai-community/gpt2): 124 million parameters
+- [Training compute-optimal large language models, 2022](https://arxiv.org/abs/2203.15556): Chinchilla, with the sizes of Gopher and GPT-3
+- [Mixtral of Experts, 2024](https://arxiv.org/abs/2401.04088): 47 billion parameters, of which 13 billion are used for each token
+- [Hugging Face: Quantization with bitsandbytes](https://huggingface.co/docs/transformers/main/en/quantization/bitsandbytes): what 8 and 4 bits save
+
+</Sources>

@@ -1,0 +1,79 @@
+import { Sources } from "~/components/sources";
+import { TrainingLab } from "./parts/training-lab";
+
+You now know the whole training step. Before you can run it, three practical questions need an answer: how many examples to use for each step, how many times to go through the data, and how large each step should be. These settings are not learned. People choose them, so they are **hyperparameters**.
+
+## Batches
+
+The true slope would use all 3,000 training digits: run them all, average the losses, then take one step. That is accurate but slow. You go through all the data for a single step.
+
+The opposite is one digit per step. Each step is cheap, but the slope from a single digit is noisy. One badly written 7 can pull the weights in a strange direction.
+
+The usual answer is in between. A **batch** is a small group of examples, often 16 to a few hundred. You average their slopes and take one step. The slope is not exact, but it points roughly the right way, and you get many steps out of the data. Taking steps with batches like this is called **stochastic gradient descent**, or SGD. “Stochastic” means “with some randomness”, because each batch is a random group.
+
+GPUs add a second reason. A batch of 64 takes hardly longer than a batch of 1, because all 64 go through the matrix multiplications together.
+
+## Epochs
+
+One **epoch** means every training example was used once. With 3,000 digits and a batch size of 16, one epoch is 188 steps. Before each epoch, the examples are mixed in a new random order, so the batches are always different.
+
+Our network needs a few epochs to learn the digits well. Large language models are different: their data is so large that they often see most of it only about once.
+
+## The learning rate
+
+You met it in gradient descent with one weight: too small is slow, and too large fails completely. With 1,210 parameters it is the same. Try it.
+
+<TrainingLab
+  title="Train with different settings"
+  start={{ examples: 3000, neurons: 16, batch: 16, rate: 0.1, epochs: 20 }}
+  choices={["rate", "batch"]}
+/>
+
+These are the results after 20 epochs, on the 823 validation digits:
+
+| Learning rate | After 1 epoch | After 20 epochs |
+|---|---|---|
+| 0.001 | 13.5% | 49.2% |
+| 0.01 | 30.5% | 94.7% |
+| 0.1 | 87.5% | 97.9% |
+| 1 | 42.3% | 92.7% |
+| 3 | 8.4% | 10.8% |
+
+With 0.001, it learns, but so slowly that 20 epochs are not enough. With 0.1, it is good after the first epoch. With 1, the loss first goes **up**, from 2.31 to 3.27, because the steps jump too far, and it never gets as good as with 0.1. With 3, it learns nothing at all: it stays at the level of guessing.
+
+Why does 3 fail so completely? The first huge steps push the weights of every hidden neuron so far that its sum is below 0 for every digit. ReLU then gives 0 for every input, so every hidden neuron is a dead ReLU, which you met in Lesson 2 and in topic 5. A dead neuron gets no slope, so nothing ever moves it back. We counted: 15 of the 16 hidden neurons are still active after the first step, 3 after the fourth step, and none after step 33. From then on, the output layer can only learn which digits are common in general, so for all 20 epochs the loss stays between 2.31 and 2.49, at or just above the guessing level of 2.30.
+
+There is no universal good value. 0.1 is right for this network, with this batch size. A different network needs a different value, which is why people try several and compare them on validation data.
+
+## Batch size and learning rate belong together
+
+| Batch size | Steps in 20 epochs | After 20 epochs |
+|---|---|---|
+| 1 | 60,000 | 95.0% |
+| 16 | 3,760 | 97.9% |
+| 128 | 480 | 95.1% |
+| All 3,000 | 20 | 31.6% |
+
+With all 3,000 digits in one batch, 20 epochs are only 20 steps. Each step is accurate, but there are far too few of them. With 128 digits per batch, the result is fine but not the best, because there are fewer steps with the same learning rate. With a batch of 1, two things change, not one. Every step is noisier, because it follows one digit. And there are 16 times as many full-size steps. The code averages the slopes in a batch (it divides by the batch length), so one step has about the same size whatever the batch size. With the same learning rate, a batch of 1 moves the weights 16 times per batch of 16 digits, where a batch of 16 moves them once. So in each epoch, it moves the weights much more, and more wildly. It ends lower than with 16.
+
+So when you change the batch size, the best learning rate usually changes too. Larger batches can often take larger steps.
+
+## What to try when training goes wrong
+
+| What you see | Likely cause | Try |
+|---|---|---|
+| The loss stays near the guessing level (2.30 with ten choices) | Learning rate far too high, or a bug | A learning rate ten times smaller. Check the labels. |
+| The loss jumps up and down, or goes up | Learning rate too high | A smaller learning rate |
+| The loss falls very slowly | Learning rate too low, or too few steps | A larger learning rate, or more epochs |
+| The loss suddenly becomes “NaN” | The numbers became too large | A smaller learning rate, or a limit on the gradient |
+
+**NaN** means “not a number”. It is what JavaScript and Python give for calculations such as infinity minus infinity. Once one weight is NaN, everything after it is NaN.
+
+Many real training runs also **change** the learning rate while they run. This plan is called a **learning rate schedule**. Large models often use a short **warm-up** from a small rate, then a rate that gets slowly smaller, because careful steps help more near the end. Our small network keeps the same learning rate all the time, to keep the code short.
+
+<Sources checked="2026-12-18">
+
+- [Google: Hyperparameters](https://developers.google.com/machine-learning/crash-course/linear-regression/hyperparameters): learning rate, batch size and epochs
+- All results on this page were measured with the playground above, which gives the same result for the same settings.
+
+</Sources>

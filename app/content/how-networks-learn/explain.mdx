@@ -1,0 +1,52 @@
+The best test is to explain it to a colleague without notes. Try it first, then compare with this version.
+
+> A network starts with random weights. Training changes them, a little at a time, until the answers are good.
+>
+> Each example has a **target**: the answer it should give. The **loss** measures how far the network is from it. For choices, it is the cross-entropy: minus the logarithm of the chance the network gave to the right answer.
+>
+> **Gradient descent** changes each weight against its slope: a step downhill on the loss. The **learning rate** decides the size of the step. Too small is slow, and too large fails.
+>
+> **Backpropagation** finds the slope of every weight in one pass backward. It starts at the loss and multiplies the effects layer by layer.
+>
+> Training uses small **batches** of examples for each step, and goes through all the data several times, in **epochs**.
+>
+> A network can remember its examples instead of learning. That is **overfitting**. So the data is split: training to learn, validation to choose settings, and a test set used once at the end. If the test data comes from new people or new places, expect a lower result than on validation.
+
+## Words you now know
+
+| Word | Meaning |
+|---|---|
+| Target | The answer an example should get |
+| Training, validation and test set | Data to learn from, to choose settings with, and to report once |
+| Loss | One number for how wrong the network is |
+| Softmax | Turns scores into chances that add up to 1 |
+| Cross-entropy loss | −ln of the chance given to the right answer |
+| Squared error | The difference between prediction and target, times itself |
+| Slope, derivative | How fast the loss changes when one value grows |
+| Checking by trying | Move one value by a tiny amount and see how the loss changes. Slow, but good for testing slopes |
+| Chain rule | When one value moves another, which moves a third, multiply the effects along the chain |
+| Gradient | The slopes of all weights together |
+| Gradient descent | Change each weight a step against its slope |
+| Learning rate | The size of each step |
+| Adam | An improved gradient descent that adapts the step for each weight, from its recent slopes |
+| Backpropagation | Finding every slope in one pass backward, with the chain rule |
+| Automatic differentiation | A library records the forward pass and does backpropagation for you |
+| Vanishing and exploding gradients | Slopes that become tiny or enormous after being multiplied through many layers |
+| Hyperparameters | Settings that people choose and training does not learn, such as the learning rate |
+| Batch, epoch | The examples for one step, and one pass through all data |
+| Stochastic gradient descent (SGD) | Gradient descent with small random batches |
+| Learning rate schedule, warm-up | Changing the learning rate during training, often starting with a short rise from a small rate |
+| NaN | “Not a number”: what a calculation gives when the numbers break, for example infinity minus infinity |
+| Underfitting | Poor even on its own training data |
+| Data augmentation, early stopping, dropout, weight decay | Ways to reduce overfitting |
+
+## What comes next
+
+You can now build a network and train it. Everything so far answered one question with one choice: which digit is this? Lesson 4 turns the same idea into writing. A language model answers the question *which token comes next?*, and the targets are free: every text already contains its own answers.
+
+## Learn more
+
+These are optional. The lesson is complete without them.
+
+- [Neural Networks and Deep Learning, chapter 2](http://neuralnetworksanddeeplearning.com/chap2.html) by Michael Nielsen explains backpropagation with the full mathematics, step by step.
+- [Andrej Karpathy: micrograd](https://github.com/karpathy/micrograd) is code. About 100 lines of Python do automatic differentiation and train a small network. It is the clearest way to see backpropagation in real code.

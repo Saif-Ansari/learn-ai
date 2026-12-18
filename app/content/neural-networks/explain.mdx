@@ -1,0 +1,56 @@
+The best test is to explain it to a colleague without notes. Try it first, then compare with this version.
+
+> A neural network is a function. Numbers go in, and numbers come out. Pictures, categories and text must first be turned into numbers.
+>
+> It is made of **neurons**. Each one multiplies its inputs by its **weights**, adds everything up and adds a **bias**.
+>
+> Sums of sums are still sums, so stacking neurons alone gives nothing new. Between the layers there is an **activation function**, such as ReLU, which turns negative sums into 0. That small bend lets layers build on each other.
+>
+> A **layer** is a group of neurons with the same inputs. Hidden layers turn the input into values that are more useful for the next layer. The last layer gives the answer.
+>
+> All weights and biases together are the **parameters**. “7B” means seven billion of them. Multiply by the bytes for each one, and you know how much memory the model needs at least.
+>
+> The code stays the same. The weights decide what the network does. It has no idea when an input makes no sense, so you have to test it on data that looks like real use.
+
+## Words you now know
+
+| Word | Meaning |
+|---|---|
+| Vector | A list of numbers |
+| Scaling | Bringing inputs to a similar range |
+| One-hot encoding | One input for each category, with a single 1 |
+| Embeddings | Short learned vectors for tokens, where similar tokens get similar vectors |
+| Data leakage | An input gives away the answer, or is not available in real use |
+| Neuron | A weighted sum plus a bias |
+| Weight | A learned number that says how much one input counts |
+| Bias | A number added to the sum, whatever the inputs are |
+| Sigmoid | A function that squeezes any sum into a chance between 0 and 1 |
+| Logistic regression | One neuron followed by sigmoid, a simple and popular model |
+| Activation function | A small function that bends the result, so layers can build on each other |
+| ReLU | Negative becomes 0, positive stays |
+| Dead ReLU | A neuron whose sum is negative for every input, so it always gives 0 |
+| Layer | A group of neurons that all get the same inputs |
+| Hidden layer | A layer between the input and the output |
+| Fully connected | Every neuron of a layer gets every input |
+| Wider, deeper | More neurons in a layer, or more layers |
+| Forward pass | Calculating once from input to output |
+| Softmax | Turns scores into chances that add up to 100% |
+| Matrix | A table of numbers, such as all weights of a layer |
+| Matrix multiplication | Calculating all neurons of a layer in one step, which GPUs do very fast |
+| Validation data | Examples kept apart from training and from the test set, used to choose settings |
+| Parameter | One learned number: a weight or a bias |
+| Hyperparameter | A choice people make before training, such as the number of neurons |
+| Quantization | Storing parameters with fewer bits |
+| Mixture of experts | A model that uses only part of its parameters for each token, but keeps all of them in memory |
+| Pruning | Removing parts that hardly matter |
+
+## What comes next
+
+One big question is still open. You set four numbers by hand, and it took some time. Our digit network has 1,210, and an LLM has billions. Nobody sets those by hand. Lesson 3 shows how a network finds them itself: how it measures its error, how it knows which weights caused it, and how it changes them.
+
+## Learn more
+
+These are optional. The lesson is complete without them.
+
+- [Neural Networks and Deep Learning, chapter 1](http://neuralnetworksanddeeplearning.com/chap1.html) by Michael Nielsen is a free online book. It also reads handwritten digits, and adds more of the mathematics.
+- [TensorFlow Playground](https://playground.tensorflow.org/) is a tool in the browser. You can add neurons and layers and watch what each one learns.

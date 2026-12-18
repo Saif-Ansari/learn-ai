@@ -1,0 +1,82 @@
+import { Sources } from "~/components/sources";
+import { TrainingLab } from "./parts/training-lab";
+
+You met overfitting in Lesson 1: a model that is excellent on its examples and poor on new ones. Now you can watch it happen, and see why.
+
+## See it
+
+The same network, with 32 hidden neurons, trained for 100 epochs. Only the number of training digits changes.
+
+<TrainingLab
+  title="Fewer examples, same network"
+  start={{ examples: 30, neurons: 32, batch: 16, rate: 0.1, epochs: 100 }}
+  choices={["examples"]}
+/>
+
+After 100 epochs:
+
+| Training digits | Right on its training digits | Right on 823 new digits |
+|---|---|---|
+| 30 | 100% | 65.9% |
+| 100 | 100% | 83.7% |
+| 300 | 100% | 90.8% |
+| 1,000 | 100% | 95.3% |
+| 3,000 | 99.7% | 98.5% |
+
+With 30 digits, between 1 and 5 of each kind, the network gets every one of them right. It has 2,410 parameters for 30 examples, so it can fit each example almost on its own. But on new digits, it is wrong one time in three. It did not learn “what a 7 looks like”. It learned “these four pictures are 7s”.
+
+With 3,000 digits, the same network cannot remember them all one by one, so it has to find what they have in common. The result on new digits is far better, even though it is no longer perfect on its own examples.
+
+## Watch the two lines
+
+The playground draws two lines. The blue one is the loss on the training digits, the orange one on validation digits. With 30 digits, the blue line falls nearly to 0, and the orange one stays high above it. **The gap between the lines is overfitting.**
+
+Now choose 100. The training loss falls to 0.04, and the validation loss stops near 0.54, more than ten times higher. On its own digits the network is perfect, and on new ones it is wrong about one time in six. That is clear overfitting, like 30.
+
+Then choose 1,000, and do not read too much into it. The training result reaches 100%, and the validation result moves up and down between about 93% and 96% from epoch to epoch. But the validation loss stays low: it falls from 0.21 at epoch 10 to about 0.16 by epoch 40, and ends at 0.17. A gap of about 5 points remains, but the validation loss does not climb much. So with 1,000 digits there is only a little overfitting. The clear cases are 30 and 100 digits.
+
+A useful habit follows: watch the validation loss, not only the share of right answers. The share of right answers on 823 digits jumps around by up to 3 points from one epoch to the next, just from small changes in the weights. The loss is smoother, so it shows the trend more clearly.
+
+## How to reduce it
+
+**More data.** The strongest cure, as the table shows. Often the most useful thing to work on is the data, not the model.
+
+**Make more data from the data you have.** Move, turn or scale the training pictures a little, and add them as new examples. This is called **data augmentation**. Remember from Lesson 2 that our network dropped from 1,709 to 897 right answers when the pictures moved by one pixel. Training on moved pictures would teach it that position does not matter.
+
+**Stop early.** Watch the validation result during training, and keep the weights from its best epoch. This is called **early stopping**, and it is very common.
+
+**Make the model smaller.** Fewer parameters leave less room to remember examples one by one. But a model that is too small cannot learn the task well, as you saw with 2 hidden neurons.
+
+**Make remembering harder.** Two methods are used everywhere:
+
+- **Weight decay** adds a small cost for large weights to the loss. The network then prefers many small weights to a few large ones, which tends to give smoother answers.
+- **Dropout** switches off a random part of the neurons in each training step. No neuron can depend on one exact other neuron, so the network has to spread what it learns. It is used only in training. When the model is used, all neurons are on.
+
+## The opposite problem
+
+A model can also be too weak. If it is bad on its **own** training data, it is **underfitting**, and more data will not help. It needs more parameters, more training, or better inputs. With 2 hidden neurons and 20 epochs, our network reached only 72.4% even on its own training digits.
+
+So look at both numbers:
+
+| What you see | Problem | Try |
+|---|---|---|
+| Poor on training and on validation | Underfitting | A larger model, more training, better inputs |
+| Very good on training, much worse on validation | Overfitting | More data, augmentation, early stopping, dropout |
+| Good on both, and close together | None | Test once on the test set |
+
+## Where people go wrong
+
+**Trusting a perfect training result.** 100% on the training data is not good news. It can only be judged next to a validation result.
+
+**Fixing the model when the data is the problem.** If new data is different from the training data, as with the new writers of our test digits, no setting fixes that. You need data like the new data.
+
+**Using the test set for early stopping.** Then the test set took part in a decision. Use validation data for every choice, including when to stop.
+
+<Sources checked="2026-12-18">
+
+- [Google: Overfitting](https://developers.google.com/machine-learning/crash-course/overfitting/overfitting)
+- [Dropout: A simple way to prevent neural networks from overfitting, 2014](https://jmlr.org/papers/v15/srivastava14a.html)
+- [Deep Learning, chapter 7](https://www.deeplearningbook.org/contents/regularization.html): weight decay, data augmentation and early stopping
+- All results on this page were measured with the playground above.
+
+</Sources>

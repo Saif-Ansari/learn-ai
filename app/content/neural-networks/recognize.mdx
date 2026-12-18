@@ -1,0 +1,69 @@
+import { Sources } from "~/components/sources";
+import { DigitReader } from "./parts/digit-reader";
+
+Lesson 1 said that a neural network is a large calculation made of simple steps. This lesson opens it. You will use one real, small network from start to end. It reads digits that people wrote by hand.
+
+Start by using it. Nobody wrote a rule for any digit. Change the picture and see what happens to the scores.
+
+<DigitReader />
+
+## It is only a function
+
+From the outside, the whole network is one function:
+
+```ts
+function readDigit(pixels: number[]): number[] {
+  // 64 numbers in, 10 scores out
+}
+```
+
+It gets 64 numbers, one for each pixel. It returns 10 numbers, one for each digit. **The highest score is the answer.** There is no list of saved pictures inside, and no step that searches for a similar one. There are only multiplications, additions and one very small trick that you will meet in topic 4.
+
+So how can arithmetic recognize a 7? Think of the spam filter from Lesson 1. Each word had a weight, and the weights were added up. A network starts the same way: ink in some places makes “7” more likely, and ink in other places makes it less likely. Then it repeats the idea. The results of the first sums become the inputs of the next sums.
+
+That gives three questions, and each one is a topic in this lesson:
+
+1. How does a picture, or anything else, become numbers?
+2. What does one small unit, a neuron, calculate?
+3. Why do many of them together do more than one?
+
+Where the right weights come from is the subject of Lesson 3. Here we use weights that are already trained.
+
+## What it gets right
+
+The digits come from a public dataset: 43 people wrote them on forms. We trained the network on 3,823 digits by 30 of those people. Then we tested it on 1,797 digits by the **other 13 people**, whose writing it had never seen.
+
+| Answers | Result |
+|---|---|
+| Right | 1,709 of 1,797, or 95.1% |
+| Wrong | 88 |
+| Guessing without looking | About 10% |
+
+It has 1,210 numbers inside. Stored with 4 bytes each, that is less than 5 KB, smaller than most icons on a website.
+
+## What it does not know
+
+Now look at the failures. They tell you more than the 95%.
+
+**One pixel to the right.** The same 1,797 digits, moved by one pixel, give only 897 right answers. To you nothing changed. To the network, many inputs have a different value. All its training digits were placed in the middle, so it never learned that position does not matter.
+
+**Dark and light swapped.** It gets 0 of 1,797 right. That is worse than guessing. The ink is now exactly where it should not be, so each weight pushes the wrong way.
+
+**An empty picture.** It still answers, and says 4. The network has ten outputs and one of them is always the highest. There is no output for “this is not a digit”, so it cannot say that.
+
+These are not bugs in the code. The function does what its weights say. They are limits of what it was trained on and how its output was designed. You will meet the same problems in much bigger systems:
+
+- A model can be excellent on its test and poor on slightly different input.
+- A model answers even when the question makes no sense, unless somebody planned for that case.
+
+**In a real product**, you would check the input first, train on moved and noisy pictures too, and send unclear cases to a person.
+
+## When a network is the right tool
+
+Use one when the input is raw, such as pixels or sound, and nobody can write down the rule. Do not use one to read a digit from a JSON file, to add up an invoice or to check a date. When you can write the rule in a few lines, write it. It will be right every time.
+
+<Sources checked="2026-12-18">
+
+- Digits: [Optical Recognition of Handwritten Digits](https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits), by Ethem Alpaydin and Cenk Kaynak, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). All results in this lesson come from our own networks.
+
+</Sources>

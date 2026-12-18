@@ -1,0 +1,55 @@
+import { Sources } from "~/components/sources";
+import { CountsLab } from "./parts/counts-lab";
+
+Before neural networks, language models were built by **counting**. It is worth understanding them properly, for two reasons. They show exactly what a language model has to do. And their failure explains why LLMs are built the way they are.
+
+## Count what came next
+
+To find the chances after “i have no”, look for every place in the text where those three words appear, and count what followed:
+
+<CountsLab />
+
+“i have no” appears 22 times in the book. 14 times the next word was “doubt”, which gives 64%. That is the whole method: **the chance of a token is how often it followed these words, divided by how often these words appeared.**
+
+A group of n tokens in a row is called an **n-gram**. A model that looks at the last word and predicts the next one counts pairs, so it is a 2-gram or **bigram** model. Looking at two words means counting groups of three, a **trigram** model.
+
+## How many words to look at?
+
+Choose “1 word” for “my dear”, and the model only knows “dear”. Choose “2 words”, and it knows “my dear”, which gives “fellow”, “holmes” and “watson”: the language of the book.
+
+So more context is better? Try “the build failed”. With 1 word, the model looks at “failed” and finds an answer. With 2 or more, the words were never in the book, and the model has **nothing**. Not a bad guess: no answer at all.
+
+This is the central problem. Looking at more words makes each guess better, but the groups get rarer very quickly, and most of them have never been seen. This is called **sparsity**: the data is “sparse”, because the groups you have seen are a tiny part of all possible groups.
+
+## Most groups are never seen
+
+The book has 7,619 different tokens. That makes 58 million possible pairs. The book contains 44,838 different pairs, less than 0.1% of the possible ones. With groups of three, four and five, the share gets far smaller.
+
+You might think more text solves this. In 2006 Google counted 1 trillion words of web text and published every five-word group that appeared at least 40 times: 1.2 billion of them. Even with that much text, normal new sentences contain groups that were never seen. Language has too many possible combinations for any amount of counting.
+
+The next topics measure this on a story that the model has not seen.
+
+## The fixes people used
+
+For decades, people improved n-gram models with clever rules:
+
+- **Smoothing** gives every unseen group a small chance, so nothing is impossible. A simple form is to add 1 to every count.
+- **Backoff** uses a shorter context when the long one was never seen: if “the build failed” is unknown, look at “build failed”, then at “failed”.
+
+These helped, and n-gram models were used in speech recognition, spelling correction and machine translation for many years. But they do not fix the main problem: **for counting, every group of words is a separate thing.** Seeing “the build failed” teaches the model nothing about “the deploy failed”, because “build” and “deploy” are just different strings.
+
+## The assumption inside
+
+An n-gram model assumes that only the last few words matter. This is called the **Markov assumption**. It is clearly false for real text: who “she” is may have been said three sentences earlier. You saw in the last topic that GPT-2 uses words far back in the text. An n-gram model cannot, however much it counts.
+
+## When counting is still the right tool
+
+Counting is fast, needs no GPU, and you can explain every number. It is still useful for autocomplete in a small, fixed domain, for finding unusual log lines, or as a baseline that a better model must beat. If your text is narrow, such as commands in a terminal, a small n-gram model can be good enough.
+
+<Sources checked="2026-12-18">
+
+- [Speech and Language Processing, chapter 3](https://web.stanford.edu/~jurafsky/slp3/3.pdf), by Jurafsky and Martin: n-grams, the Markov assumption, smoothing and backoff
+- [Google Research: All our n-gram are belong to you, 2006](https://research.google/blog/all-our-n-gram-are-belong-to-you/)
+- Text: [The Adventures of Sherlock Holmes](https://www.gutenberg.org/ebooks/1661), public domain in the United States. All counts on this page are our own.
+
+</Sources>

@@ -1,0 +1,47 @@
+The best test is to explain it to a colleague without notes. Try it first, then compare with this version.
+
+> A **language model** gives chances for the next **token**, given the text before it, the **context**. To write, you pick one token, add it to the text, and ask again.
+>
+> It learns from text alone, because every next token is a free target. The loss is cross-entropy, as for any choice between answers.
+>
+> The oldest way to get the chances is to count: how often did each token follow these words? These are **n-gram** models. They break because most groups of words have never been seen. This is **sparsity**. With plain counting, looking at more words makes it worse, not better. Backoff recovers some of the loss, but it still cannot handle groups it never saw.
+>
+> Neural language models fix two things. **Embeddings** give similar words similar numbers, so what the model learns about one word helps with others. **Attention** lets the model use the whole context. With those, and a very large scale, you get an LLM.
+>
+> How you pick the next token matters. Always the likeliest one gives repetition. Picking by chance, with limits, gives better text, and different text each time.
+>
+> An LLM gives text that is likely. Likely is often true, but not always, and nothing in the method checks it.
+
+## Words you now know
+
+| Word | Meaning |
+|---|---|
+| Language model | A model that gives chances for the next token |
+| Token | A piece of text, the unit the model predicts |
+| Context, context window | The text before the next token, and how much of it the model can use |
+| N-gram, bigram, trigram | A group of n tokens in a row, of 2 and of 3 |
+| Markov assumption | Only the last few tokens matter |
+| Sparsity | Most possible groups of words never appear in the training text |
+| Smoothing, backoff | Fixes for groups that were never seen |
+| Decoding | Turning chances into one chosen token |
+| Greedy decoding | Always taking the likeliest token |
+| Sampling | Picking a token by its chance |
+| Temperature, top-k, top-p | Settings that make the chances sharper or flatter, or cut off unlikely tokens |
+| End-of-text token | A special token that marks the end of a text; when it is picked, the program stops |
+| End-of-turn token, stop sequence | What chat models mostly stop on: a learned token, or a text the app sets |
+| Embedding | A learned vector for a token, close to similar tokens |
+| Recurrent neural network (RNN) | A network that reads text one token at a time and keeps a running summary |
+| Perplexity | A form of the average cross-entropy on held-out text; lower is better |
+| Scaling laws | The finding that the loss falls predictably as model, data and computing grow |
+| Transformer, attention | The design of modern LLMs, and how it uses the whole context |
+
+## What comes next
+
+That is the end of Module 1. You know what a network computes, how it learns, and what a language model predicts. Module 2 opens a real LLM, the transformer, in order: how text becomes tokens, how tokens become embeddings, how attention lets every token use the whole context, and how it all fits together.
+
+## Learn more
+
+These are optional. The lesson is complete without them.
+
+- [Speech and Language Processing, chapter 3](https://web.stanford.edu/~jurafsky/slp3/3.pdf) by Jurafsky and Martin is a free textbook chapter on n-gram language models, with the mathematics of smoothing and how models are evaluated.
+- [Andrej Karpathy: makemore](https://github.com/karpathy/makemore) is code. It builds language models from a bigram counter up to a transformer, in small steps, in Python.

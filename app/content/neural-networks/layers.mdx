@@ -1,0 +1,84 @@
+import { Sources } from "~/components/sources";
+import { LayerSteps } from "./parts/layer-steps";
+import { SizeBars } from "./parts/pictures";
+
+You have all the pieces: numbers, neurons and the bend. Now put them together. As the last topic said in short, a **layer** is a group of neurons that all get the same inputs. Each one has its own weights, so each one looks for something different.
+
+## The whole network
+
+The data passes three stages. Only the last two are layers of neurons:
+
+1. **Input:** 64 pixels. Nothing is calculated here.
+2. **Hidden layer:** 16 neurons. Each one gets all 64 pixels, adds them up with its own weights, and applies ReLU. This gives 16 numbers.
+3. **Output layer:** 10 neurons. Each one gets those 16 numbers, and gives the score for one digit.
+
+A layer between the input and the output is called **hidden**, because you normally see only what goes in and what comes out. Here you can look inside.
+
+<LayerSteps />
+
+The output neurons never see a pixel. They see only the 16 values. So the hidden layer has to turn 64 pixels into 16 numbers that are *useful for telling digits apart*. Nobody decided what those 16 numbers mean. Training did.
+
+## From scores to chances
+
+The ten scores can be any numbers. For the first test digit, a written 0, the score for “0” is 16.4 and the score for “7” is −9.5. “The highest score wins” is enough to pick an answer, but it does not say how sure the network is. For that, the scores are turned into chances with a function called **softmax**. It makes every score positive, with higher scores getting much larger values, and then divides by the total. The result is ten chances that add up to 100%, in the same order as the scores.
+
+A real example from the test digits: one written 2 gets the scores 10.5 for “1”, 8.2 for “2” and 7.4 for “8”. Softmax turns them into 86.6%, 9.2% and 4.0%, and the other seven digits share the last 0.2%. So the network is quite sure, and it is wrong. A high chance tells you what the network thinks, not what is true.
+
+An LLM ends in the same way. It gives a score to every possible next piece of text, and softmax turns all of them into chances that add up to 100%. Lesson 3 shows exactly how softmax is calculated, and why training needs it.
+
+Try to say what one hidden neuron looks for. Sometimes you can guess: ink on the left, or a gap in the middle. Often you cannot. It may react to parts of several digits at once. This is the real reason why people say that neural networks are hard to explain. Nothing is secret, and you can print every number. But the numbers were not chosen to be understood.
+
+## Going through it once
+
+Using the network from input to output is called a **forward pass**. In code it is two lines:
+
+```ts
+const inside = layer(pixels, hidden).map(relu); // 64 numbers -> 16 numbers
+const scores = layer(inside, output); // 16 numbers -> 10 numbers
+```
+
+There is no loop that waits for something, and no branch that depends on the input. The same calculation runs for every picture, so it always takes about the same time.
+
+## Why GPUs are good at this
+
+One layer is a table of weights with one row for each neuron. Ours has 16 rows and 64 columns. Such a table is called a **matrix**, and calculating all neurons of a layer is a **matrix multiplication**.
+
+This matters for a practical reason. The 16 neurons do not need each other’s results, so they can all be calculated at the same time. A GPU has thousands of small units that do exactly this. Most of the work in an LLM is also matrix multiplication, only with far larger tables.
+
+The sizes must fit: a layer that gives 16 numbers needs a next layer that takes 16. When you use a library, the most common error you will see is about this. A message like “shapes cannot be multiplied (1×64 and 32×16)” means that one layer gives 64 numbers and the next one expects 32. To read it, know that libraries usually show the weight table turned around: one row for each input and one column for each neuron, so inputs × outputs. In “32×16”, the first number is how many inputs the next layer expects, and the second is how many neurons it has. The “1×64” is the data: one example with 64 numbers.
+
+## More neurons, or more layers?
+
+Both make a network able to learn more complicated things. A **wider** layer has more neurons. A **deeper** network has more layers, and later layers can build on what earlier ones found, as you saw in Lesson 1 with edges, corners and parts.
+
+Is bigger always better? We measured it with our digits:
+
+<SizeBars />
+
+Our network has 16 hidden neurons. That size was chosen before we looked at any test result. The bars only show what other sizes would have scored. Picking the size from the best test bar would make the test score look better than it really is, because the test would then have helped to make the choice.
+
+There is a lot to read in these bars:
+
+- **Too narrow is worse than no hidden layer at all.** With 2 hidden neurons, everything about the picture must fit into two numbers. Information is lost, and the output layer cannot get it back.
+- **Then each step helps less.** From 16 to 32 neurons, the size doubles for a gain of 0.6 points. From 32 to 64, there is nothing to see.
+- **The simple version is close behind.** For this task, the hidden layer is worth very little.
+
+The last point depends on the task. Our digits are small, clean and centered. For photos, speech or language, the distance between a shallow and a deep network is very large.
+
+## How do you choose the size?
+
+There is no formula. People start with a size that worked for a similar problem, check it on **validation data**, and change it. Validation data are examples that training does not use, kept apart from the test set too. You may look at them as often as you like while you choose. The test set is used once, at the end, so it stays a fair check. Lesson 3 shows this split in practice. Start small: a small network trains faster, and you find mistakes in the data sooner. Make it bigger only when it cannot even learn its training examples well.
+
+**A common mistake** is to add layers when the result is bad. Look at the data first. If pictures are cut off or labels are wrong, a bigger network only learns the mistakes better.
+
+## What the picture leaves out
+
+In our network, every neuron is connected to every input. That is called a **fully connected** layer. Other networks connect layers in other ways. Networks for images often slide the same small set of weights over the whole picture, so a 7 is found wherever it is. LLMs use attention, where each token chooses which other tokens to look at. You will meet that in a later lesson about transformers, and it still contains layers like the ones on this page.
+
+<Sources checked="2026-12-18">
+
+- [PyTorch: Linear](https://docs.pytorch.org/docs/stable/generated/torch.nn.Linear.html): a fully connected layer, and the sizes of its weights and bias
+- [Deep Learning, chapter 6](https://www.deeplearningbook.org/contents/mlp.html): hidden layers, width and depth
+- Digits: [Optical Recognition of Handwritten Digits](https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+</Sources>

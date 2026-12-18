@@ -1,0 +1,62 @@
+import { Sources } from "~/components/sources";
+import { Writer } from "./parts/writer";
+
+A language model gives chances. To write, you must turn chances into one token, again and again. This step is called **decoding**, and the choice of method changes the text a lot.
+
+## Two simple ways to choose
+
+**Always take the likeliest token.** This is called **greedy decoding**. It is simple, and in theory it gives the same text every time. On real APIs it usually gives nearly the same text, because of small math differences on the servers.
+
+**Pick by chance.** A token with 20% is picked 20 times in 100. This is called **sampling**. The text is different each time.
+
+Try both, with different amounts of context:
+
+<Writer title="Write with the book, your way" start={{ n: 3, mode: "top" }} />
+
+## What you should see
+
+**Always the likeliest, with 1 or 2 words: loops.** With 1 word, from “it was a very”, the model writes “much. i have been a little, and the matter. i have been a little, and the matter.” and repeats it until the playground’s 40-token limit. Once the text reaches a place it has been before, the same choices come again.
+
+**Always the likeliest, with 3 or 4 words: copying.** With longer context, most groups of words were seen only once, so there is only one possible next token. The model starts to copy whole passages of the book. The playground counts the longest part copied word for word. With 4 words, from “it was a very”, 19 tokens in a row come straight from the book.
+
+**By chance, with 1 word: new, but nonsense.** Every pair of words is fine, but the sentence has no direction.
+
+**By chance, with 2 or 3 words: the best of these.** Phrases sound like the book, and the sentences are new. Still, it has no idea what it is writing about.
+
+## Real models repeat too
+
+This is not only a problem of counting. We gave GPT-2 the start “The best way to learn programming is” and let it always take the likeliest token:
+
+> The best way to learn programming is to learn how to use the language. The best way to learn programming is to learn how to use the language. The best way to learn programming is to learn how
+
+Then the same start, picking by chance:
+
+> The best way to learn programming is to apply it into your life. The most important thing is to avoid the clichés and avoid the nonsense. Learn something new.
+
+A 2019 paper studied this and found that always choosing very likely text gives output that is “bland and strangely repetitive”. Real text is not made of the likeliest word each time. People write surprising words regularly.
+
+## In practice
+
+Chat products usually pick by chance, but not freely. Two kinds of setting control it:
+
+- **Temperature** makes the chances sharper or flatter before picking. The network’s scores are divided by the temperature before softmax turns them into chances. A low temperature, such as 0.5, makes the gaps between scores wider, so the chances get sharper: close to always taking the likeliest. A high temperature, such as 1.5, makes the gaps smaller, so the chances get flatter and rare tokens become more likely.
+- **Top-k and top-p** cut off the long tail of unlikely tokens, so that a token with a chance of 0.01% is almost never picked. **Top-k** keeps only the k likeliest tokens, such as the top 50. **Top-p** keeps the smallest set of likeliest tokens whose chances add up to p, such as 90%. Then the model picks by chance among the tokens that are left.
+
+Module 4 has a full lesson on these settings, with a playground. For now, remember two things that matter when you use an API:
+
+- **The same request can give a different answer.** That is sampling, not a bug. Write tests that accept more than one exact text.
+- **Low randomness does not make answers true.** It makes them more repeatable. A wrong answer can be repeated perfectly.
+
+## When does it stop?
+
+Our playground stops after 40 tokens. A real model has a special token that means **end of text**. During training it saw it at the end of documents, so it learned when texts usually end. When that token is picked, the program stops the loop. The model itself never stops anything: it only gives chances.
+
+Chat models work the same way, with other special tokens. They mostly stop on an **end-of-turn** token, which they learned during their training as an assistant: it marks the end of the assistant’s answer. The app can also set **stop sequences**, texts such as `User:` that make the program stop the loop when they appear. APIs also let you set a maximum number of tokens, which is a hard limit for cost and time.
+
+<Sources checked="2026-12-18">
+
+- [The curious case of neural text degeneration, 2019](https://arxiv.org/abs/1904.09751): why the likeliest text is “bland and strangely repetitive”
+- The GPT-2 texts on this page were written once by us with [GPT-2 small](https://huggingface.co/openai-community/gpt2) and Transformers.js. The one picked by chance would be different each time.
+- Text: [The Adventures of Sherlock Holmes](https://www.gutenberg.org/ebooks/1661), public domain in the United States
+
+</Sources>

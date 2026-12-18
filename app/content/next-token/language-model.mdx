@@ -1,0 +1,72 @@
+import { Sources } from "~/components/sources";
+import { ContextLab } from "./parts/context-lab";
+import { GuessBars } from "./parts/guess-bars";
+import { chances } from "./parts/gpt2";
+import { Playground } from "~/components/playground";
+
+A **language model** is a model that gives chances for the next piece of text, given the text before it. That is the whole definition. Everything an LLM does is built on it.
+
+## Chances, not one answer
+
+A language model does not return a word. It returns a chance for **every** token it knows. Here is what GPT-2, a real language model from 2019, gives after one start:
+
+<Playground title="GPT-2 after “Thank you very much for your”" source="Real chances from GPT-2 small, calculated once by us. A dot (·) is a space at the start of a token.">
+  <GuessBars items={chances["Thank you very much for your"].slice(0, 8)} />
+</Playground>
+
+“support” is the likeliest with 19.3%. But “time”, “help” and “patience” are all reasonable, and they get their share. The list goes on for all 50,257 tokens that GPT-2 knows, most of them with a tiny chance, such as “banana”. Together they add up to 100%.
+
+This is softmax from Lesson 3. The network gives a score for each of the 50,257 tokens, and softmax turns the scores into chances. It is the same as our digit network, with 50,257 possible answers instead of ten.
+
+## Tokens
+
+GPT-2 does not use whole words. It uses **tokens**, which are common pieces of text. A token is often a word with the space in front of it: “ support” is one token. Rare words are split into several tokens, and code and other languages often need more tokens. Lesson 5 is about how this split is made. For now: **a token is the unit that the model predicts, one at a time.**
+
+In this lesson, the counting playgrounds use whole words and punctuation marks as tokens, to keep them simple.
+
+## The context
+
+The text before the next token is the **context**. A good language model uses all of it, not just the last word. Compare two texts that end with exactly the same words:
+
+<ContextLab />
+
+In “A job”, everything after the first sentence is the same. Only the job at the start is different, and the chances change completely: “fly” 62.8% for the pilot, “cook” 69.1% for the chef. The model connected a word at the start of the text with the end of it.
+
+In “An evening”, both texts end with “and plays the”, and the first sentence names a different hobby. After the piano text, “piano” gets 47.6%, a clear answer. After the tennis text, the result is much weaker: “game” 9.1%, “piano” 8.8%, and “tennis” only 5.4%. The model noticed that this text is about a sport, but not strongly enough to pick “tennis”. GPT-2 small is a small, old model, and it only partly follows the context here. Larger models use the context much more reliably.
+
+How much text the model can look at is its **context window**. For GPT-2 it is 1,024 tokens. Current models can use much more: Anthropic lists 1 million tokens for its current Claude models. Module 4 covers what that costs and where it breaks.
+
+## The chance of a whole text
+
+Chances for the next token also give a chance for a whole text. Multiply the chances of each token, given what came before:
+
+**chance(“the build failed”) = chance(“the”) × chance(“build” after “the”) × chance(“failed” after “the build”)**
+
+So a language model can also **score** text, not only write it. A sentence with a low chance is unusual for the model: a typo, an odd word order, or something it never saw. This is how speech recognition chooses between “recognize speech” and “wreck a nice beach”, which sound almost the same.
+
+## How it is trained
+
+This is the part that makes language models special. Lesson 3 needed targets, and targets usually cost work: someone has to label every digit.
+
+A text contains its own targets. In “the build failed because”, the target after “the” is “build”, after “the build” it is “failed”, and so on. Every token in every text is one training example, with no human labeling. The loss is cross-entropy, exactly as in Lesson 3: minus the logarithm of the chance the model gave to the token that really came next.
+
+This is why language models can learn from so much data. GPT-2 was trained on about 40 GB of text from web pages. Every word of it was a free training example.
+
+## Where people go wrong
+
+**“It looks up the answer.”** A language model, used alone, looks nothing up. It gives chances based on its weights. If the chances happen to favor a true fact, it writes it. If not, it writes something that is likely but wrong.
+
+**“The model knows what it is going to say.”** Each token is chosen from the chances, one after the other. The model does not hold a finished answer that it reads out, and there is no stored draft. Any planning happens inside the calculation of each next-token chance. Research shows that large models can prepare a few words ahead in that calculation, such as choosing a rhyme before writing the line that ends with it. But nothing is written down in advance.
+
+**“Chances mean confidence in the truth.”** 62.8% for “fly” means: in text like this, “fly” often comes next. It is a statement about text, not about facts. A false sentence can have a high chance if false sentences like it are common.
+
+<Sources checked="2026-12-18">
+
+- [GPT-2 small](https://huggingface.co/openai-community/gpt2): 124 million parameters, 50,257 tokens, 1,024 tokens of context, about 40 GB of web text
+- [Language models are unsupervised multitask learners, 2019](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf): the GPT-2 paper
+- [Speech and Language Processing, chapter 3](https://web.stanford.edu/~jurafsky/slp3/3.pdf), by Jurafsky and Martin: language models and the chance of a whole text
+- [Anthropic: Models overview](https://platform.claude.com/docs/en/about-claude/models/overview): context window of current Claude models
+- [On the biology of a large language model, 2025](https://transformer-circuits.pub/2025/attribution-graphs/biology.html), by Anthropic: a model prepares a rhyme before it writes the line that ends with it
+- The chances on this page were calculated once by us with GPT-2 small and [Transformers.js](https://huggingface.co/docs/transformers.js).
+
+</Sources>

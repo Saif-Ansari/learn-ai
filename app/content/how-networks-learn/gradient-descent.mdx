@@ -1,0 +1,136 @@
+import { CodeTabs } from "~/components/code-tabs";
+import { Sources } from "~/components/sources";
+import { SlopeLab } from "./parts/slope-lab";
+
+You have a loss: one number that says how wrong the network is. Now you need a way to change the weights so that it goes down. The method that trains nearly every neural network is called **gradient descent**. It is simple enough to do by hand with one weight, so we start there.
+
+## A problem with one weight
+
+You want to predict how long a build takes from the number of tests. Five builds:
+
+| Hundreds of tests | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| Minutes | 2.5 | 3.5 | 6.5 | 7.5 | 10.5 |
+
+The model is one weight: **minutes = w × hundreds of tests**. The loss is the average squared error over the five builds. Every value of w gives one loss, so you can draw the whole loss as a curve. With w = 0, every prediction is 0 and the loss is 45.45. The lowest point is near w = 2: about 2 minutes for each hundred tests.
+
+But a network cannot see the curve. It knows only where it stands. Picture standing on a hill in thick fog. You cannot see the valley. You can only feel which way the ground slopes under your feet. So you take a step downhill, and feel again.
+
+## The slope
+
+The **slope** at a point says how fast the loss changes when w grows a little. It is also called the **derivative**.
+
+- A negative slope means the loss falls when w grows. Make w larger.
+- A positive slope means the loss grows when w grows. Make w smaller.
+- In a simple bowl like this one, a steep slope means you are far from the bottom, and a slope near 0 means you are close.
+
+So one rule does everything:
+
+**new w = w − learning rate × slope**
+
+The minus sign makes you go against the slope, which is downhill. The **learning rate** decides how large the step is.
+
+At w = 0, the slope is −44.6. That number means: if w grows by a small amount, the loss falls by about 44.6 times that amount. For example, if w grows by 0.01, the loss falls by about 0.45. With a learning rate of 0.01, the step is −0.01 × −44.6 = +0.446. So w becomes 0.446, and the loss falls from 45.45 to 27.75.
+
+## Walk down yourself
+
+<SlopeLab />
+
+Try all three learning rates:
+
+- **0.01**: small, careful steps. The steps get shorter by themselves, because the slope gets flatter near the bottom. After 20 steps, w is 2.013, close to the best value of 2.027.
+- **0.05**: the first step jumps almost to the bottom, and after three steps it is there.
+- **0.1**: every step jumps past the bottom to the other side, where the slope is even steeper, so the next jump is even larger. After 10 steps, the loss is 1,733. The model gets worse every step.
+
+This is the most important lesson about the learning rate. **Too small is slow. Too large does not just get slower: it fails completely.**
+
+## Where the slope comes from
+
+The code below calculates the slope with this line, for each build: `2 * (w * t - m) * t`. Here t is the hundreds of tests, m is the real minutes, and w × t − m is the error: how far the prediction is from the real value. The line has two parts, and each has a plain reason.
+
+**2 × error.** The loss for one build is the error squared. When a number grows by a tiny amount, its square grows by about 2 × the number × that amount. For example, 3² = 9 and 3.01² = 9.0601. The error grew by 0.01, and the square grew by about 0.06, which is 2 × 3 × 0.01. So the loss changes by about 2 × error for each unit the error grows.
+
+**× t.** The prediction is w × t. If w grows by 1, the prediction grows by t, so the error grows by t too.
+
+Put the two together. w moves the error, and the error moves the loss. So the effect of w on the loss is the two effects **multiplied**: 2 × error × t. The code then takes the average over the five builds, just like the loss does. This idea, multiplying the effects along a chain, is called the **chain rule**. You will need it again in the next topic, where it is the heart of backpropagation.
+
+## The same in code
+
+<CodeTabs>
+
+```ts
+const tests = [1, 2, 3, 4, 5];
+const minutes = [2.5, 3.5, 6.5, 7.5, 10.5];
+
+const loss = (w: number) =>
+  tests.reduce((sum, t, i) => sum + (w * t - minutes[i]) ** 2, 0) / tests.length;
+
+// The slope of the loss at w. It comes from the rules of calculus,
+// but you can also check it by trying w + 0.0001.
+const slope = (w: number) =>
+  tests.reduce((sum, t, i) => sum + 2 * (w * t - minutes[i]) * t, 0) / tests.length;
+
+let w = 0;
+const rate = 0.01;
+for (let step = 1; step <= 20; step++) {
+  w = w - rate * slope(w);
+  if (step === 1 || step === 5 || step === 20) {
+    console.log(`step ${step}: w ${w.toFixed(3)}, loss ${loss(w).toFixed(3)}`);
+  }
+}
+const nudge = (loss(1.0001) - loss(1)) / 0.0001;
+console.log(`slope at 1: ${slope(1).toFixed(2)}, by trying: ${nudge.toFixed(2)}`);
+```
+
+```python
+tests = [1, 2, 3, 4, 5]
+minutes = [2.5, 3.5, 6.5, 7.5, 10.5]
+
+def loss(w):
+    return sum((w * t - m) ** 2 for t, m in zip(tests, minutes)) / len(tests)
+
+# The slope of the loss at w. It comes from the rules of calculus,
+# but you can also check it by trying w + 0.0001.
+def slope(w):
+    return sum(2 * (w * t - m) * t for t, m in zip(tests, minutes)) / len(tests)
+
+w = 0
+rate = 0.01
+for step in range(1, 21):
+    w = w - rate * slope(w)
+    if step in (1, 5, 20):
+        print(f"step {step}: w {w:.3f}, loss {loss(w):.3f}")
+nudge = (loss(1.0001) - loss(1)) / 0.0001
+print(f"slope at 1: {slope(1):.2f}, by trying: {nudge:.2f}")
+```
+
+```text
+step 1: w 0.446, loss 27.746
+step 5: w 1.442, loss 4.010
+step 20: w 2.013, loss 0.244
+slope at 1: -22.60, by trying: -22.60
+```
+
+</CodeTabs>
+
+The last line checks the slope in a second way: move w by a tiny amount and see how much the loss changes. Both give −22.60. This **trying** method almost always works, and it is how people test their training code. But it needs one extra run for each weight, which is too slow for a real network.
+
+## From one weight to 1,210
+
+With many weights, the loss is no longer a curve but a landscape with 1,210 directions. Each weight has its own slope: *if only this weight grows a little, how fast does the loss change?* All those slopes together are called the **gradient**. That is where the name comes from: descend along the gradient.
+
+The rule stays the same for every weight: **new weight = weight − learning rate × its slope**. All weights move together, each by its own amount.
+
+The landscape is not always a simple valley. It can have flat areas where the slope is almost 0, and places where some directions go up and others down. Gradient descent can get slow there. In practice, for large networks, it works well, and nobody fully knows why it works so well.
+
+## Better ways to step
+
+Plain gradient descent uses the same learning rate for every weight. Most real training uses improved versions that adapt the step for each weight, based on its recent slopes. The best known is called **Adam**. It keeps a running average of each weight's recent slopes, and of how large they were, and uses them to choose each weight's step. When you train with a library, it is often the default. The idea is still the one on this page: follow the slope downhill, a step at a time.
+
+<Sources checked="2026-12-18">
+
+- [Google: Gradient descent](https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent) and [Hyperparameters](https://developers.google.com/machine-learning/crash-course/linear-regression/hyperparameters): what happens with a learning rate that is too small or too large
+- [Adam: A method for stochastic optimization, 2014](https://arxiv.org/abs/1412.6980)
+- Both versions of the code were run, and their output was compared with the text on this page.
+
+</Sources>

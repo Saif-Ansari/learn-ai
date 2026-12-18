@@ -1,0 +1,65 @@
+import { Question } from "~/components/question";
+
+Six questions about understanding, not memory. Each answer explains itself, so open the wrong ones too. Nothing is scored.
+
+<Question
+  number={1}
+  question="You predict delivery times, and one input is the warehouse: 1, 2, 3 or 4. The results are poor. What do you change first?"
+  options={[
+    { text: "Give each warehouse its own input, with 1 or 0", right: true, why: "As one number, warehouse 4 counts four times as much as warehouse 1, and that means nothing. With one-hot encoding, each warehouse gets its own weight." },
+    { text: "Add more layers", why: "More layers could slowly work around the false order, but you would spend size and data on a problem that you created yourself." },
+    { text: "Divide the number by 4", why: "Scaling helps when inputs have very different sizes. Here the size is not the problem. The order is false, and it stays false after dividing." },
+  ]}
+/>
+
+<Question
+  number={2}
+  question="A neuron has the weights 2 and −1, and the bias −3. The inputs are 4 and 1. What does it return after ReLU?"
+  options={[
+    { text: "0", why: "ReLU gives 0 only when the sum is negative. Here the sum is 8 − 1 − 3 = 4." },
+    { text: "7", why: "That is 8 − 1, without the bias. The bias is always added: 7 − 3 = 4." },
+    { text: "4", right: true, why: "4 × 2 + 1 × (−1) − 3 = 4. It is positive, so ReLU does not change it." },
+  ]}
+/>
+
+<Question
+  number={3}
+  question="A colleague removed all activation functions to make a network with ten layers faster. What do they have now?"
+  options={[
+    { text: "The same network, a little less exact", why: "Much more is lost. Without a bend, the layers can no longer build on each other." },
+    { text: "Something that a single layer could do", right: true, why: "Sums of sums are sums. Ten layers without activation functions can be replaced by one, with the same results." },
+    { text: "A network that cannot run", why: "It runs without any error, and that is what makes the mistake hard to find. It can only learn straight-line relationships." },
+  ]}
+/>
+
+<Question
+  number={4}
+  question="A model has 13 billion parameters, stored with 16 bits each. You have a GPU with 24 GB. Does it fit?"
+  options={[
+    { text: "Yes, 13 is less than 24", why: "That would be true with 8 bits, or 1 byte, for each parameter. With 16 bits, each one needs 2 bytes." },
+    { text: "Only if the input is short", why: "Short input saves some memory, but the parameters alone are already too large." },
+    { text: "No, but a version with 8 bits could", right: true, why: "13 billion × 2 bytes = 26 GB, which is too much. With 8 bits it is 13 GB, and there is room for the other values. Test the quality after the change." },
+  ]}
+/>
+
+<Question
+  number={5}
+  question="Your network reads scanned forms well. A new scanner arrives, and suddenly many answers are wrong, but there is no error. What is most likely?"
+  options={[
+    { text: "The new images differ from the training images", right: true, why: "They may be brighter, shifted or larger. Our digit network lost almost half of its right answers after a move of one pixel. Compare the new images with the old ones first." },
+    { text: "The weights are damaged", why: "Weights do not change while you use a network. If the file was not replaced, they are the same as yesterday." },
+    { text: "The network needs more hidden neurons", why: "Its size did not change, and it read the old scans well. A bigger network trained on the same old scans would meet the same new images, and fail on them in the same way." },
+  ]}
+/>
+
+<Question
+  number={6}
+  question="Someone asks: “Which weight contains the rule for the number 7?” What do you answer?"
+  options={[
+    { text: "One of the ten neurons in the last layer", why: "The neuron for 7 gives the score, but it has only 16 weights, and they work on the 16 hidden values. What those values mean was found by the hidden layer, which also serves the other nine digits." },
+    { text: "No single one, it is spread over many weights", right: true, why: "The score for 7 comes from 16 hidden values, and each of those comes from 64 weights that also help with other digits. That is why a network is hard to explain and hard to correct by hand." },
+    { text: "It is in the code, not in the weights", why: "The code only multiplies and adds. It would be the same for digits, faces or response times." },
+  ]}
+/>
+
+If one of these surprised you, go back to that topic before you continue. Lesson 3 uses weights, layers and ReLU from the first page.

@@ -1,0 +1,110 @@
+import { CodeTabs } from "~/components/code-tabs";
+import { Sources } from "~/components/sources";
+
+Here is a complete language model in about 25 lines, with no library. It counts which token follows which, turns the counts into chances, and writes. The training text is tiny, so you can check every number by hand.
+
+<CodeTabs>
+
+```ts
+const text = "the build failed . the tests failed . the build passed . the deploy failed because the tests failed .";
+const tokens = text.split(" ");
+
+// For every token: which tokens came next, and how often.
+const counts = new Map<string, Map<string, number>>();
+for (let i = 0; i < tokens.length - 1; i++) {
+  const next = counts.get(tokens[i]) ?? new Map<string, number>();
+  next.set(tokens[i + 1], (next.get(tokens[i + 1]) ?? 0) + 1);
+  counts.set(tokens[i], next);
+}
+
+function chancesAfter(token: string) {
+  const next = [...(counts.get(token) ?? new Map<string, number>())];
+  const total = next.reduce((sum, [, n]) => sum + n, 0);
+  return next.sort((a, b) => b[1] - a[1]).map(([t, n]) => [t, n / total] as const);
+}
+
+for (const token of ["the", "failed"]) {
+  const list = chancesAfter(token).map(([t, c]) => `${t} ${Math.round(c * 100)}%`);
+  console.log(`after "${token}": ${list.join(", ")}`);
+}
+
+// Write by always taking the likeliest next token.
+const written = ["the"];
+for (let i = 0; i < 9; i++) written.push(chancesAfter(written.at(-1)!)[0][0]);
+console.log(written.join(" "));
+
+const seen = (a: string, b: string) => counts.get(a)?.has(b) ?? false;
+console.log(`"the deploy passed": ${seen("deploy", "passed") ? "possible" : "chance 0"}`);
+```
+
+```python
+text = "the build failed . the tests failed . the build passed . the deploy failed because the tests failed ."
+tokens = text.split(" ")
+
+# For every token: which tokens came next, and how often.
+counts = {}
+for token, after in zip(tokens, tokens[1:]):
+    next_tokens = counts.setdefault(token, {})
+    next_tokens[after] = next_tokens.get(after, 0) + 1
+
+def chances_after(token):
+    next_tokens = counts.get(token, {})
+    total = sum(next_tokens.values())
+    ordered = sorted(next_tokens.items(), key=lambda item: -item[1])
+    return [(t, n / total) for t, n in ordered]
+
+for token in ["the", "failed"]:
+    found = ", ".join(f"{t} {round(c * 100)}%" for t, c in chances_after(token))
+    print(f'after "{token}": {found}')
+
+# Write by always taking the likeliest next token.
+written = ["the"]
+for _ in range(9):
+    written.append(chances_after(written[-1])[0][0])
+print(" ".join(written))
+
+seen = "passed" in counts.get("deploy", {})
+result = "possible" if seen else "chance 0"
+print(f'"the deploy passed": {result}')
+```
+
+```text
+after "the": build 40%, tests 40%, deploy 20%
+after "failed": . 75%, because 25%
+the build failed . the build failed . the build
+"the deploy passed": chance 0
+```
+
+</CodeTabs>
+
+## Read the output
+
+**The chances are only counts.** “the” is followed five times: twice by “build”, twice by “tests” and once by “deploy”. So the model gives 40%, 40% and 20%. Nothing else exists for it.
+
+**Ties are decided by order.** “build” and “tests” both have 40%. The sort keeps the one that was seen first, so “build” wins every time. Real models almost never have exact ties, but the point remains: the rule for choosing is a separate decision from the chances.
+
+**Always the likeliest gives a loop.** After four tokens, the text is back at “the”, and from there everything repeats. You saw the same with the book, and GPT-2 does it too.
+
+**A sentence that never appeared has a chance of 0.** “The deploy passed” is a perfectly normal sentence. But “passed” never came after “deploy”, so the model says it is impossible. This is the sparsity problem from topic 3, in miniature.
+
+## This is the same as the playground
+
+The playgrounds in this lesson use the same idea, in `app/content/next-token/parts/ngrams.ts`. The only differences are that they look at up to four tokens instead of one, that they use 108,963 tokens instead of 20, and that they can pick by chance.
+
+## And an LLM?
+
+The outside is the same: tokens in, chances for the next token out, and a loop that writes. The inside replaces the table of counts with a neural network, which you know from Lesson 2, trained with cross-entropy loss and gradient descent, which you know from Lesson 3. The training data is text, as here, and the targets come from the text itself, as here.
+
+What you cannot do with counting, the network can: give a sensible chance to “the deploy passed” because “deploy” is used like “build”, and look at the whole text instead of one token. Module 2 builds those two parts: embeddings and attention.
+
+## Try to change it
+
+1. Add the sentence “the deploy passed .” to the text. What are the chances after “the” and after “deploy” now?
+2. Change the code so that it looks at the last **two** tokens. Hint: use `tokens[i - 1] + " " + tokens[i]` as the key. Start the loop at 1, and when writing, look up the last two written tokens.
+3. Instead of the likeliest token, pick by chance with `Math.random()` or `random.random()`, as the `pick` function in our playground does. Run it a few times. Does it still loop?
+
+<Sources checked="2026-12-18">
+
+- Both versions of the code were run, and their output was compared with the text on this page.
+
+</Sources>

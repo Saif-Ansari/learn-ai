@@ -1,0 +1,38 @@
+import { Sources } from "~/components/sources";
+import { BreakLab } from "./parts/break-lab";
+
+You understand a system better after you have broken it. Here is the trained digit network. Remove neurons, round its weights, or move the pictures. After each change, your browser tests it on all 1,797 digits.
+
+Before you press anything, make three guesses:
+
+1. One of the 16 hidden neurons is switched off. How many answers are lost?
+2. Every weight is rounded to only 15 different values, which fit in 4 bits. Four bits give 16 codes, but one is left unused, so that 0 sits exactly in the middle, with 7 values above it and 7 below. Does it still work?
+3. What hurts more: 4-bit weights, or pictures moved by one pixel?
+
+<BreakLab />
+
+## What you should see
+
+**Neurons are not equally important.** Without neuron 12, only 1,337 right answers are left. Without neuron 3, nothing changes: 1,709 before and after. Neuron 3 is almost a dead ReLU, which you met in the activation topic. Its sum is above 0 for only 15 of the 1,797 test digits, and even then its value stays below 0.4. It almost never speaks, so removing it removes almost nothing. So some neurons do a job that no other one can do, and some do very little. Removing the ones that hardly matter is a real technique, called **pruning**.
+
+**It gets worse step by step, not all at once.** Switch off one neuron after another. Normal software stops when you delete a random line. A network loses quality instead. That sounds nice, but it has a dark side: *when something is broken, there is no error message*. You notice only if you measure.
+
+**Rounding costs very little, until it costs everything.** With 8 bits you lose 3 answers, and with 4 bits 18 of them. With 3 bits you lose 201. With 2 bits, where each weight can only be negative, zero or positive, most answers are wrong. Every network has such an edge, at its own place. That is why you test after quantization.
+
+**Different input hurts more than losing a neuron or rounding to 4 bits.** With perfect weights and pictures moved by one pixel, 812 right answers are lost. That is far more than with any single neuron removed. The network did not change at all. The world did.
+
+## Take this to work
+
+The last point is the one you will meet most often. A model works in the test, and then users upload photos from a new phone, or write in another language, or a different team changes the format of a field. Nothing in your code fails. The answers just become worse.
+
+So do three things with any model you use:
+
+- **Keep a test set with known answers**, and run it after every change, as you do with unit tests.
+- **Add examples from real use** to it, above all the ones that went wrong.
+- **Watch the inputs, not only the errors.** If the average input today is very different from the training data, do not trust the result.
+
+<Sources checked="2026-12-18">
+
+- All results on this page are measured on our own network with the [handwritten digits](https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The rounding is the simplest possible kind. Real tools use better methods.
+
+</Sources>

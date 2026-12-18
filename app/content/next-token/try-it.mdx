@@ -1,0 +1,30 @@
+import { Sources } from "~/components/sources";
+import { GuessGame } from "./parts/guess-game";
+
+You are a language model too. You have read a lot of text, and you predict the next word all the time when you read. Here you can compare yourself with GPT-2 small, a real model with 124 million parameters.
+
+For each text, choose the token you think comes next. Then see the chances GPT-2 gave.
+
+<GuessGame />
+
+## What these five show
+
+**“run git”.** GPT-2 gives 23.2% to “pull” and only 12.6% to “reset”, which is the right answer to the question. “git pull” is simply very common in text. The model predicts what is **common after these words**, not what is **correct**. A larger model, trained much more, would usually get this right, but the reason it gets it right is the same: correct answers became the likeliest text.
+
+**“for your”.** Many good answers, each with a part of the chances. Here there is no single right answer, and the chances show that honestly.
+
+**The loop.** GPT-2 gives 72.5% to “ i” and 25.6% to “ ++”. Both lead to valid code: “i++” or “++i”. The model learned the pattern of a for loop from code on web pages, without anyone teaching it JavaScript.
+
+**“Japan is”.** “Tokyo” has only 6.7%, and “the” has more. That is not necessarily wrong: “The capital of Japan is the largest city in the world” is a fine sentence. The model is continuing text, not answering a question. Turning a text predictor into an assistant that answers is a separate step, in Module 3.
+
+**“2 + 2 =”.** GPT-2 gives “4” only 5.5%, less than “3”, “1”, “2” and “0”. So “4” is only its 5th choice. The game normally shows GPT-2’s four likeliest tokens, so we added “4” to the choices for this round, to let you pick the right answer. GPT-2 never calculates. It has seen many numbers after “=”, and that is all it can use. Bigger models get this right, but even for them, arithmetic is learned from text patterns, not done by a calculator inside. That is why products give LLMs a calculator or code to run as a tool. Part 2 of this course covers tools.
+
+## How good were you?
+
+You probably agreed with GPT-2 on the easy ones, and did better on “git” and “2 + 2”. That is a useful feeling to keep: a small language model is very good at *the style* of text and much weaker at *what is true in it*. Today’s large models are far better at both, but the method is still the one you just played.
+
+<Sources checked="2026-12-18">
+
+- [GPT-2 small](https://huggingface.co/openai-community/gpt2), MIT license. The chances were calculated once by us with [Transformers.js](https://huggingface.co/docs/transformers.js).
+
+</Sources>

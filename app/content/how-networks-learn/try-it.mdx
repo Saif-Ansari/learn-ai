@@ -1,0 +1,45 @@
+import { Sources } from "~/components/sources";
+import { TrainingLab } from "./parts/training-lab";
+
+Now you have every setting. Your task: make the best network you can, using **only the validation result** to compare your choices. Then check it **once** on the test digits by 13 new writers.
+
+Some starting points:
+
+- Start with the settings that are chosen. They train in less than a second.
+- Change one thing at a time, and write down the result. Otherwise you will not know what helped.
+- Watch both lines. A large gap means overfitting. Two high lines mean that it has not learned enough.
+
+<TrainingLab
+  title="Train your own network"
+  start={{ examples: 3000, neurons: 16, batch: 16, rate: 0.1, epochs: 20 }}
+  choices={["examples", "neurons", "batch", "rate", "epochs"]}
+  withTest
+/>
+
+## What we found
+
+With the starting settings, the network gets 97.9% on validation, and 94.9% on the test. The best result we found was 32 hidden neurons and 100 epochs: 98.5% on validation and 95.8% on the test.
+
+Two things are worth noticing.
+
+**The test result is lower than validation.** For settings that train well, with 90% or more on validation, the test result was lower in every run we tried, by 1.4 to 3.4 points. When the network learns almost nothing, the two are close, and the test can even be a little higher: with a learning rate of 0.001, it was 49.2% on validation and 49.6% on the test. You saw the reason in topic 2: the validation digits come from the same 30 writers as the training digits, and the test digits from 13 new people. If you reported your validation result, you would promise more than the model can do in real use.
+
+**The best settings for validation are not always the best for the test.** If you try many settings and keep the winner, part of its lead is luck: it happened to fit these 823 digits. That is why the test is used once, after you stop choosing.
+
+## The same steps in a real project
+
+What you just did is how models are made in practice, at any size:
+
+1. Fix the data split before you start, and look at the data.
+2. Train a small, fast model first, to check that the code and data work.
+3. Change one setting at a time, and compare on validation data.
+4. When you stop choosing, measure once on the test data, and report that number.
+5. Keep the settings, the data version and the random start, so that someone else can get the same result.
+
+The last step is often forgotten. Our playground gives the same result every time for the same settings, because it uses the same random start. Without that, you would not know if a better result came from your change or from luck.
+
+<Sources checked="2026-12-18">
+
+- Digits: [Optical Recognition of Handwritten Digits](https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). All results are our own.
+
+</Sources>

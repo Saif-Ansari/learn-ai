@@ -1,0 +1,67 @@
+import { Sources } from "~/components/sources";
+import { Split } from "./parts/pictures";
+
+Training needs two things for every example: the input, and what the network **should** have answered. That second part is called the **target**. This topic is about targets, and about the most important rule of training: keep some data away from it.
+
+## What a target looks like
+
+The label of a digit is a number, such as 7. But the network gives ten scores, so the target must be ten numbers too. It is the one-hot vector from Lesson 2:
+
+| Digit | Target |
+|---|---|
+| 0 | 1, 0, 0, 0, 0, 0, 0, 0, 0, 0 |
+| 7 | 0, 0, 0, 0, 0, 0, 0, 1, 0, 0 |
+
+This says: the right answer should get all the chance, and the others none. The network will never reach that exactly, and it does not need to. The target gives the direction.
+
+For other tasks, the target has another form. If you predict how many minutes a build takes, the target is one number, such as 7.5. If you predict the next token of a text, the target is one of 50,000 tokens. Lesson 4 shows why that last one is special: the targets are already in the text, so nobody has to write them.
+
+## The targets are the teacher
+
+The network learns whatever the targets say, mistakes included. We tested this. We changed the label of 20% of the training digits to a random wrong digit, and trained the same network again:
+
+| Training labels | Right on the test digits |
+|---|---|
+| All correct | 94.9% |
+| 20% wrong | 93.1% |
+| 40% wrong | 90.5% |
+
+This is good news and bad news. The good news: random mistakes partly cancel, because the wrong labels point in all directions while the right ones all agree. The bad news: real mistakes are rarely random. If the people who labeled your support tickets always put refund questions in “billing”, the model learns exactly that, and no amount of data removes it.
+
+## Split the data in three
+
+How do you know if training worked? Not by testing on the training examples. A network can remember them, and then the result says nothing about new data. So the data is split before training starts:
+
+<Split />
+
+- The **training set** is what the network learns from.
+- The **validation set** is for you. You use it to compare settings: how many neurons, how fast to learn, when to stop.
+- The **test set** is used once, at the end, to report the result honestly.
+
+Why not just two parts? Because choosing settings is also a kind of learning. If you try 50 settings and keep the one with the best result on some data, that data is now part of the decision. Its result looks better than the truth. The test set must not take part in any decision, or it stops being a test.
+
+## The same writers, or new ones?
+
+Look again at who wrote which digits. Validation digits come from the same 30 people as the training digits. Test digits come from 13 other people.
+
+That difference is visible in the numbers. After the same training, the network gets **97.9%** right on validation and **94.9%** on the test. It is not overfitting in the normal sense: the validation digits were never used for training. But the network got to know the handwriting of those 30 people. New people write differently.
+
+This is exactly the question to ask in a real project: *does the test data look like the data in real use?* If your model will see new customers, new cameras or new months, test on new customers, new cameras or later months. A random split hides the problem.
+
+## Where people go wrong
+
+**Testing on data that was already seen.** The most common form is duplicates. If the same message is in the training and the test set, the test is partly a memory test. In Lesson 1, we removed repeated messages from the spam data for this reason.
+
+**Splitting by row when rows belong together.** Ten photos of the same customer, split randomly, put the same face in training and test.
+
+**Splitting by row when time matters.** If you predict next month, train on the past and test on the last months, not on random days.
+
+**Looking at the test set again and again.** Every look is a small decision. Keep it for the end.
+
+<Sources checked="2026-12-18">
+
+- [Google: Dividing the original dataset](https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets): training, validation and test sets
+- [scikit-learn: Common pitfalls](https://scikit-learn.org/stable/common_pitfalls.html): data leakage
+- Digits: [Optical Recognition of Handwritten Digits](https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The dataset itself was published with different writers for training and testing. All results are our own.
+
+</Sources>

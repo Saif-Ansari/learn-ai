@@ -1,4 +1,5 @@
-import { isReady, part1, part2, type Lesson, type ReadyLesson } from "../curriculum";
+import { findPlace, isReady, part1, part2, type Lesson, type ReadyLesson } from "../curriculum";
+import { useProgress } from "../progress";
 import { Icon } from "./icons";
 import { Tokens } from "./tokens";
 import { TopicList } from "./topic-list";
@@ -17,7 +18,7 @@ export function LearningPath() {
         Part 1. Understand LLMs
       </h2>
       <p className="mt-2.5 text-lg">
-        {lessonCount} lessons, in order. Each one uses only what came before it. Lesson 1 comes first, and the rest are planned.
+        {lessonCount} lessons, in order. Each one uses only what came before it. Module 1 is ready, and the rest are planned.
       </p>
       <div className="mt-7 lg:mt-10">
         {part1.map((module, i) => (
@@ -61,16 +62,20 @@ function LessonRow({ lesson, number }: { lesson: Lesson; number: number }) {
 }
 
 function OpenLesson({ lesson, number }: { lesson: ReadyLesson; number: number }) {
+  const { last, read } = useProgress();
+  const current = findPlace(last);
+  // One open lesson keeps the path short: the last opened one, or lesson 1 on a first visit.
+  const isOpen = current ? current.lesson === lesson : number === 1;
   return (
-    <details open className="group">
+    <details open={isOpen} className="group">
       <summary className="flex min-h-15 cursor-pointer list-none items-center gap-3.5 rounded-lg py-2 [&::-webkit-details-marker]:hidden">
         <LessonNumber>{number}</LessonNumber>
         <span className="flex-1 text-lg leading-snug font-semibold">{lesson.title}</span>
-        <span className="shrink-0">{lesson.topics.length} topics</span>
+        <span className="shrink-0">{read.includes(lesson.id) ? "Read" : `${lesson.topics.length} topics`}</span>
         <Icon name="down" className="size-5 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
       </summary>
       <div className="pb-4 sm:pl-[26px]">
-        <TopicList lesson={lesson} />
+        <TopicList lesson={lesson} current={current} />
       </div>
     </details>
   );

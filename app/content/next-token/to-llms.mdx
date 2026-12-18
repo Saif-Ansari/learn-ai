@@ -1,0 +1,78 @@
+import { Sources } from "~/components/sources";
+import { RightBars, SeenBars } from "./parts/pictures";
+
+Counting gave a working language model. Now measure where it breaks, and see the two ideas that took language models from counting to GPT.
+
+## Measure it on new text
+
+We counted the first 11 stories, and kept the 12th apart, as a test set. For each of its 11,422 tokens, we asked: were the last words before it ever in the counted stories?
+
+<SeenBars />
+
+With 1 word of context, nearly every word is known. With 4 words, only 1 in 10. The rest are groups the model has never seen, so it has no answer at all.
+
+And how often did the likeliest next token turn out to be right?
+
+<RightBars />
+
+Look at the shape. With 1 word, 15.5% right. With 2 words, the guesses are better when the words were seen, but they are seen less often, so the total falls. With 4 words, only 2.2%. **More context should help, but for plain counting it makes things worse.** This is the problem from the n-gram topic, now in numbers.
+
+These numbers are for plain counting with no backoff: when the words were never seen, the model has no answer. Backoff, from the n-gram topic, recovers some of the loss, because it falls back to fewer words instead of giving up. But it still cannot handle groups it never saw. It only uses less of the context.
+
+## Idea 1: similar words get similar numbers
+
+Counting treats every word as a separate string. “build” and “deploy”, or “Tuesday” and “Wednesday”, have nothing in common.
+
+In 2003, Yoshua Bengio and colleagues published a different kind of language model. Give each word a short list of numbers, a vector, and **learn** those numbers along with the rest of the network, so that words used in similar places get similar vectors. Then a neural network, like the one in Lesson 2, predicts the next word from those vectors.
+
+Now a sentence the model has never seen is not a dead end. If it has seen “the build failed”, and “deploy” has a vector close to “build”, then “the deploy failed” also gets a good chance. In the words of the paper, each training sentence tells the model about “an exponential number” of similar sentences. These learned vectors are called **embeddings**, and they are Lesson 6.
+
+A neural model also never gives a chance of exactly 0. Softmax gives every token some chance, however small. So there is no dead end, as there is in counting.
+
+## Idea 2: look at the whole context
+
+Bengio’s model still looked at a fixed number of previous words. Real meaning can come from far back: the pilot from the start of the text decided “fly” at the end.
+
+In 2010, Tomas Mikolov and colleagues built a language model with a **recurrent neural network** (RNN). An RNN reads the text one token at a time and keeps a running summary, a vector that it updates after each token. So it can read any length of text. In practice, though, the summary lost words from far back, and RNNs struggled with long-range context.
+
+In 2014, Dzmitry Bahdanau and colleagues added **attention** to a translation model. When it wrote each word of the translation, it could look back at every word of the original sentence and learn which ones matter most at that moment, whatever their distance.
+
+In 2017, the paper “Attention is all you need” introduced the **transformer**, a design built entirely on attention, with no recurrent part. For each position, it looks at every earlier token and learns which ones matter for the next one. Attention is the core of Module 2. GPT-2, and the LLMs you use today, are transformers.
+
+## Then: scale
+
+With these two ideas, a model could keep getting better with more parameters and more data.
+
+How do you measure “better”? The standard measure is the average cross-entropy, the loss from Lesson 3, on held-out text: text the model never trained on, like our 12th story. A lower loss means the model gave higher chances to the tokens that really came next. You will also see **perplexity**, which is a form of the same measure. A perplexity of 20 means the model was, on average, as unsure as if it chose evenly among 20 tokens. For both, lower is better.
+
+In 2020, researchers at OpenAI measured that this loss falls in a smooth and predictable way as the model, the data and the computing grow. These results are called **scaling laws**. They made it worthwhile to build very large models.
+
+So an LLM is:
+
+| Part | Where you learned it |
+|---|---|
+| Predicts the next token, as chances | This lesson |
+| A neural network with layers, weights and activation functions | Lesson 2 |
+| Trained with cross-entropy, gradient descent and backpropagation | Lesson 3 |
+| Targets taken from the text itself | This lesson |
+| Embeddings, so similar tokens are close | Module 2 |
+| Attention, so all of the context counts | Module 2 |
+| Very large: billions of parameters, trillions of tokens | Module 3 |
+
+## What stays the same
+
+Even GPT-4 or Claude does the same job as our counting program: **chances for the next token, then pick one, then repeat.** The difference is how the chances are made. Counting can only reuse word groups it saw. A trained network can generalize: give good chances to text it has never seen, because it learned what is similar.
+
+That is also why they can be wrong in a fluent way. A good chance means “text like this is likely”. It does not mean “this is true”. Remember that whenever an LLM answers with confidence.
+
+<Sources checked="2026-12-18">
+
+- [A neural probabilistic language model, 2003](https://www.jmlr.org/papers/v3/bengio03a.html), by Bengio, Ducharme, Vincent and Jauvin
+- [Recurrent neural network based language model, 2010](https://www.isca-archive.org/interspeech_2010/mikolov10_interspeech.html), by Mikolov, Karafiát, Burget, Černocký and Khudanpur
+- [Neural machine translation by jointly learning to align and translate, 2014](https://arxiv.org/abs/1409.0473), by Bahdanau, Cho and Bengio
+- [Attention is all you need, 2017](https://arxiv.org/abs/1706.03762)
+- [Scaling laws for neural language models, 2020](https://arxiv.org/abs/2001.08361): the loss is cross-entropy on held-out text
+- [Speech and Language Processing, chapter 3](https://web.stanford.edu/~jurafsky/slp3/3.pdf), by Jurafsky and Martin: perplexity and how it relates to cross-entropy
+- Text: [The Adventures of Sherlock Holmes](https://www.gutenberg.org/ebooks/1661), public domain in the United States. All counts on this page are our own.
+
+</Sources>

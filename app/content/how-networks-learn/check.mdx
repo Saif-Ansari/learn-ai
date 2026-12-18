@@ -1,0 +1,65 @@
+import { Question } from "~/components/question";
+
+Six questions about understanding, not memory. Each answer explains itself, so open the wrong ones too. Nothing is scored.
+
+<Question
+  number={1}
+  question="Your network has ten possible answers. After an hour of training, the loss is still 2.30. What do you think?"
+  options={[
+    { text: "It is nearly done, keep going", why: "2.30 is not a small loss here. It is exactly what a network gets when it gives every answer the same chance." },
+    { text: "It has learned nothing yet", right: true, why: "−ln(0.1) = 2.30: the loss of pure guessing among ten answers. Check the learning rate first, then the labels and the input data." },
+    { text: "It is overfitting", why: "Overfitting needs a low training loss. Here even the training loss shows no learning." },
+  ]}
+/>
+
+<Question
+  number={2}
+  question="Why is the share of wrong answers not used as the loss for training?"
+  options={[
+    { text: "It is too slow to calculate", why: "Counting wrong answers is very fast. The problem is something else." },
+    { text: "Small changes to the weights almost never change it", right: true, why: "Without a change, there is no slope, and gradient descent has no direction. Cross-entropy changes a little with every small change in the chances." },
+    { text: "It does not work for more than two answers", why: "Counting works for any number of answers. It just gives no slope." },
+  ]}
+/>
+
+<Question
+  number={3}
+  question="After a change, the training loss goes up and down wildly, and sometimes becomes NaN. What do you try first?"
+  options={[
+    { text: "More epochs", why: "More time does not help when each step is too large. It only gives it more chances to jump away." },
+    { text: "More hidden neurons", why: "The network is not too weak. Its steps are too large to settle." },
+    { text: "A smaller learning rate", right: true, why: "Steps that jump past the bottom make the loss grow, and very large values can become NaN. Try a rate ten times smaller." },
+  ]}
+/>
+
+<Question
+  number={4}
+  question="What does backpropagation calculate?"
+  options={[
+    { text: "The slope of the loss for every weight, in one pass backward", right: true, why: "It starts at the loss and multiplies the effects backward through the layers, reusing each result. Gradient descent then uses these slopes to change the weights." },
+    { text: "The new values of the weights", why: "That is the update step, done afterward with the learning rate. Backpropagation only gives the slopes." },
+    { text: "The answer of the network", why: "That is the forward pass. Backpropagation needs its values, but it goes the other way." },
+  ]}
+/>
+
+<Question
+  number={5}
+  question="Your model is 99% right on its training data and 70% on validation data. What helps most?"
+  options={[
+    { text: "A larger model", why: "A larger model can remember its examples even more easily. The gap would probably grow." },
+    { text: "Training longer", why: "The training result is already high. More training mainly fits the training data even better." },
+    { text: "More or more varied training data", right: true, why: "A large gap is overfitting. More data, augmentation, early stopping or dropout reduce it. More data usually helps most." },
+  ]}
+/>
+
+<Question
+  number={6}
+  question="You tried 40 settings and picked the one with the best validation result: 96%. What do you report?"
+  options={[
+    { text: "96%, because it was measured on data the model never learned from", why: "The model never learned from it, but you chose the winner with it. Part of the 96% is luck." },
+    { text: "The result of one final run on the test set", right: true, why: "The test set took no part in any choice, so only its result is honest. Expect it to be a little lower." },
+    { text: "The average of all 40 validation results", why: "That describes the 40 tries, not the model you chose." },
+  ]}
+/>
+
+If one of these surprised you, go back to that topic before you continue. Lesson 4 uses loss, training and testing on new data.

@@ -1,0 +1,62 @@
+import { Sources } from "~/components/sources";
+import { RandomStart } from "./parts/random-start";
+import { TrainingLoop } from "./parts/pictures";
+
+In Lesson 2 you set four weights by hand. The digit network has 1,210 parameters, its weights and biases together, and an LLM has billions. Every one of them was found by a program, without a person choosing a single value. This lesson shows how.
+
+## The first idea: try random weights
+
+The simplest plan is to guess. Make a network with random weights, test it, and keep the best one. Try it:
+
+<RandomStart />
+
+A random network gets about 1 digit in 10 right, which is what guessing gives with ten possible answers. Your best one improves a little with each hundred tries, and then hardly at all. We tried 1,000 networks: the best got 210 of 823 right, or 25.5%. Training gets 806 of 823 in less than a second.
+
+Even 25.5% may flatter random search. We picked the best network using the same 823 digits that we then graded it on, so part of its lead can be luck on exactly these digits. Here the luck turned out to be small: on 1,797 other digits, the same network got 26.3%. But you can only know that by checking on digits that took no part in the choice. The next topic explains this rule: never grade a choice on the data you used to make it.
+
+Why is guessing so bad? Imagine each parameter has only ten useful values. Two parameters give 100 combinations. 1,210 parameters give a number with 1,210 digits. You could try networks until the sun burns out and still have seen almost none of them. **Random search does not get better from what it learned.** The thousandth try knows nothing that the first one did not know.
+
+## The second idea: change one weight and look
+
+A better plan: start with random weights, change one weight a little, and check whether the result got better. Keep the change if it did, undo it if it did not. Then the next weight.
+
+This one learns, because each change builds on the last. It is also what you did in the neuron playground of Lesson 2. But it is slow: for one small step of all 1,210 parameters, you have to run the network 1,210 times. For a model with billions of weights, that is hopeless.
+
+## What training really does
+
+The method that is used everywhere keeps the idea but removes the waste. In **one** pass backward through the network, it works out for **every** weight at once: *if this weight grows a little, does the error grow or shrink, and how fast?* Then it changes all weights together, each in the direction that makes the error smaller.
+
+<TrainingLoop />
+
+The next topics take this loop apart:
+
+- **Training data and targets:** what the right answers look like, and why the data is split in three.
+- **Loss:** how “how wrong” becomes one number.
+- **Gradient descent:** how to walk downhill when you can only feel the slope under your feet.
+- **Backpropagation:** how one pass backward finds the slope of every weight.
+- **Batches, epochs and learning rate:** the settings that decide if training works.
+- **Overfitting:** how a network can be perfect on its examples and poor on new ones.
+
+Then you train the network yourself, in your browser.
+
+## Why start random, and not at zero?
+
+If every weight starts at the same value, for example 0, every hidden neuron calculates the same thing, gets the same correction, and stays the same as the others forever. Sixteen neurons would do the work of one. Small random values make each neuron different from the start, so each one can grow into a different job.
+
+The biases can start at 0. The random weights already make the neurons different, so the biases do not need to. Our digit network does exactly this.
+
+That is also why two training runs with different random starts give slightly different networks. In Lesson 2, the results for “16 hidden neurons” were 1,709, 1,715, 1,711, 1,704 and 1,709 right answers, from five random starts. Same data, same code, slightly different results.
+
+## Where people go wrong
+
+**“The model learns while people use it.”** Normally it does not. Training happens first, and then the weights are fixed. A chatbot that seems to remember you is given your old messages again, as part of its input. Its weights are the same as yesterday. Training a new version is a separate, planned job.
+
+**“Training finds the best possible network.”** It finds a good one, near where it started. There is no guarantee that a better set of weights does not exist somewhere else. In practice, for large networks, the ones it finds are good enough that this rarely matters.
+
+<Sources checked="2026-12-18">
+
+- [Google: Gradient descent](https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent)
+- [Deep Learning, chapter 8](https://www.deeplearningbook.org/contents/optimization.html): training, random starting weights and why they must differ
+- Digits: [Optical Recognition of Handwritten Digits](https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). All results are our own.
+
+</Sources>

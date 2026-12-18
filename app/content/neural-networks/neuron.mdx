@@ -1,0 +1,67 @@
+import { Sources } from "~/components/sources";
+import { NeuronLab } from "./parts/neuron-lab";
+import { NeuronPicture } from "./parts/pictures";
+import { WeightPictures } from "./parts/weight-pictures";
+
+The name comes from biology, but do not imagine a brain cell. In code, a **neuron** is a small function that takes some numbers and returns one.
+
+```ts
+const neuron = (inputs: number[], weights: number[], bias: number) =>
+  inputs.reduce((sum, input, i) => sum + input * weights[i], bias);
+```
+
+It has two kinds of learned numbers:
+
+- A **weight** for each input says how much that input counts. A positive weight pushes the result up, a negative one pushes it down, and a weight near 0 ignores the input.
+- The **bias** is added at the end, whatever the inputs are. It moves the starting point. In our spam filter, this was the number called “start”.
+
+## One calculation, step by step
+
+You want to know if a code change needs a second reviewer. You have three inputs: its size in hundreds of lines, whether it touches payments, and whether it has tests. A change with 50 lines in the payment code, without tests, is `[0.5, 1, 0]`. Suppose the weights are 1, 4 and −2, and the bias is −3.
+
+<NeuronPicture />
+
+We read a result above 0 as “yes”. This change needs a second reviewer, mainly because it touches payments. You can see that from the numbers: 4 of the 4.5 points came from that input.
+
+Without the bias, even a typo fix of 20 lines would give 0.2, and that is already a “yes”. The bias of −3 says: *by default no, and you need more than 3 points to change that*.
+
+## Find the weights yourself
+
+Eight changes, each with the right answer. Move the sliders until all eight are right.
+
+<NeuronLab />
+
+You probably did this: look at a wrong answer, find the weight that caused it, move it a little, and check that you did not break another one. **That is training.** A computer does the same, with a better way to decide which weight to move and how far. Lesson 3 is about that way.
+
+You may also have seen that many different settings work. There is usually not one correct set of weights.
+
+## Weights you can look at
+
+Now a real case. These ten neurons were trained on the digits. Each one looks at all 64 pixels and gives the score for one digit. Because there is one weight for each pixel, we can draw the weights as a picture.
+
+<WeightPictures />
+
+Look at the 0. Ink in the middle counts strongly against it, because a 0 is empty there. Nobody told it that. It is simply what separates zeros from the other digits in the examples.
+
+They do not look like clean digits, and that is important. A weight does not say “this pixel is part of a 0”. It says “ink here makes 0 more likely **than the other digits**”.
+
+These ten neurons alone get 1,704 of the 1,797 test digits right, or 94.8%. That is nearly as good as the full network with 95.1%. It is an honest result, and a useful one: **try the simple model first**. The extra layer starts to matter when the problem is harder than small, centered digits.
+
+## What one neuron cannot do
+
+Adding up has one basic limit: each input always pushes in the same direction. More lines always mean more points. A neuron cannot say “very small changes and very large changes need a second look, but medium ones are fine”. That rule is bad at both ends, and a neuron can only lean one way. The next topic starts with exactly this shape.
+
+Combining inputs has a limit too. Take two inputs, each 0 or 1: “the change edits code” and “the change edits tests”. You want a review when *exactly one* of them is true. Code without tests is risky. Tests without code can mean that someone changed a test to make it pass. Both together, or neither, are fine. No weights and bias can give this. Each input is judged alone, and then everything is added, so “edits code” cannot count as good in one case and bad in the other.
+
+Some rules with two inputs do work. “Review only if the change touches payments *and* has no tests” is `payments + noTests − 1.5`: above 0 only when both are 1. The difference is how the answers lie. With two inputs you can draw them as points: one neuron can only separate the “yes” points from the “no” points with a **straight line**. For “both”, one straight line cuts off the single corner where both are 1. For “exactly one”, the two “yes” points sit in opposite corners, with the “no” points in the other two corners. No straight line can separate them. The next topic shows the small trick that removes this limit.
+
+## Where this is enough
+
+A single neuron with trained weights is a real and popular model. Add one more step, a function called **sigmoid** that squeezes any sum into a chance between 0 and 1, and it is called **logistic regression**. A large positive sum becomes a chance near 1, a large negative sum a chance near 0, and a sum of exactly 0 becomes 0.5. It is fast, it needs little data, and you can read why it decided something. For many decisions on table data, it is a good place to start.
+
+<Sources checked="2026-12-18">
+
+- [PyTorch: Linear](https://docs.pytorch.org/docs/stable/generated/torch.nn.Linear.html): the same calculation in a widely used library, with a weight for each input and a bias for each output
+- Digits: [Optical Recognition of Handwritten Digits](https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+</Sources>

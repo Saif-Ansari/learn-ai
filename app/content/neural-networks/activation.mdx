@@ -1,0 +1,102 @@
+import { Sources } from "~/components/sources";
+import { BendLab } from "./parts/bend-lab";
+
+One neuron can only push in one direction. The obvious idea is to use more neurons, and give the results of the first ones to the next ones. Surprisingly, that alone changes **nothing**. This topic shows why, and the one-line fix that makes neural networks work.
+
+## Why stacking sums is useless
+
+Take two neurons, one after the other:
+
+```ts
+const first = 2 * x + 3;
+const second = 4 * first + 1;
+```
+
+Put the first line into the second one: `4 * (2 * x + 3) + 1`, which is `8 * x + 13`. The two neurons are exactly the same as **one** neuron with weight 8 and bias 13.
+
+This is always true. Sums of sums are sums. The same holds for whole layers. A **layer** is a group of neurons that all get the same inputs, and a **hidden layer** is one that sits between the input and the output. The topic after this one looks at layers closely. You could stack a thousand layers with a billion weights, and some single layer would give exactly the same results. You would pay for all the calculation and gain nothing.
+
+To get more, something between the layers must *not* be a sum.
+
+## The fix: bend the line
+
+An **activation function** is a small function that each neuron applies to its sum before passing it on. The most famous one is **ReLU**, short for rectified linear unit:
+
+```ts
+const relu = (sum: number) => Math.max(0, sum);
+```
+
+That is all. A positive sum stays the same. A negative sum becomes 0. Our digit network uses it after its first layer.
+
+It looks too small to matter. But now a neuron can be **silent**. Below 0 it says nothing, and above 0 it speaks louder and louder. That puts a bend in the line, and you can build with bends.
+
+## See it work
+
+A service usually answers in 100 to 400 ms. Slower is a problem. But answers in 20 ms are a problem too: they are error pages that skipped the real work. So both ends are bad, and the middle is good. One neuron cannot express that.
+
+Two neurons can. The first one speaks when an answer is too fast, the second when it is too slow. Here is how the playground is built:
+
+- The weights are fixed: −1 for neuron 1 and +1 for neuron 2. Each one gets the response time as its only input.
+- The sliders set the biases. Neuron 1 calculates `faster than − time`, so its bias is the slider value. Neuron 2 calculates `time − slower than`, so its bias is minus the slider value.
+- A third neuron adds the two results and subtracts 20. Above 0 means: raise an alarm.
+
+Find limits that separate all ten responses. Then switch ReLU off.
+
+<BendLab />
+
+With ReLU, the output is high on the left, flat in the middle and high on the right. Each neuron is silent where the other one works.
+
+Without ReLU, the line becomes perfectly flat. The first neuron calculates `faster than − time` and the second `time − slower than`. Added together, the time disappears. They are one sum again, and here that sum does not even depend on the input.
+
+With one input, two neurons give two bends, and ten neurons give up to ten. With enough of them, you can follow nearly any curve as closely as you want, in the same way that many short straight lines can draw a circle. That is why networks are so flexible. It does not say that training will *find* the right bends, or that you have enough data. Those are separate problems.
+
+## Conditions, without writing an `if`
+
+You can read ReLU as a soft condition: *if the sum is above 0, continue with it*. The important difference from an `if` in your code is who chooses the condition. The weights and the bias decide when a neuron is silent, and they are learned.
+
+This also solves the “exactly one” rule from the last topic, which one neuron could not do. The inputs are “edits code” and “edits tests”, each 0 or 1. Use two hidden neurons and one output neuron:
+
+```ts
+const first = relu(code - tests); // 1 only for code without tests
+const second = relu(tests - code); // 1 only for tests without code
+const review = first + second - 0.5; // above 0 means: review
+```
+
+Check all four cases:
+
+| Code | Tests | First | Second | Review score | Result |
+|---|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | −0.5 | no review |
+| 1 | 0 | 1 | 0 | 0.5 | review |
+| 0 | 1 | 0 | 1 | 0.5 | review |
+| 1 | 1 | 0 | 0 | −0.5 | no review |
+
+It is the same build as the response times, with two neurons that each watch one side. Without ReLU, `(code − tests) + (tests − code)` is always 0, and the score is −0.5 for every change. With ReLU, each neuron is silent in the cases that belong to the other one.
+
+## Other activation functions
+
+| Name | What it does | Where you meet it |
+|---|---|---|
+| ReLU | Negative becomes 0 | A good first choice for hidden layers |
+| Sigmoid | Presses any number to between 0 and 1 | Outputs that are a yes or no chance |
+| Tanh | Presses any number to between −1 and 1 | Older networks |
+| GELU | Like ReLU, with a smooth bend | GPT-2, and many other language models |
+
+They all do the same job: they are not straight, so layers can build on each other. You rarely need to choose. Use what the kind of network normally uses.
+
+Sigmoid was once the normal choice between layers. It is nearly flat for large and small inputs, and that makes deep networks very slow to train. Lesson 3 explains why. ReLU avoids that for positive sums, and it is very cheap to calculate.
+
+## Where ReLU fails
+
+A neuron can end up with weights that make its sum negative for **every** example. Then it always returns 0. It does nothing, and it also gets no signal that would help it to recover. This is called a **dead ReLU**. A few are harmless. Many mean that part of the network you pay for does no work, often because the training steps were too large (Lesson 3).
+
+**A common mistake** is to put ReLU after the last layer too. If the right answer can be negative, such as a temperature or a change in price, the network can never give it. The last layer normally has no ReLU, as in our digit network, where scores can be below 0.
+
+<Sources checked="2026-12-18">
+
+- [Google: Activation functions](https://developers.google.com/machine-learning/crash-course/neural-networks/activation-functions): why they are needed, and the advice to start with ReLU
+- [Google: Backpropagation](https://developers.google.com/machine-learning/crash-course/neural-networks/backpropagation): dead ReLU units and vanishing gradients
+- [Gaussian error linear units (GELUs), 2016](https://arxiv.org/abs/1606.08415)
+- [GPT-2 settings](https://huggingface.co/openai-community/gpt2/blob/main/config.json): the activation function it uses
+
+</Sources>

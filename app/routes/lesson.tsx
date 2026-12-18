@@ -5,8 +5,8 @@ import { Sheet } from "../components/sheet";
 import { ThemeButton } from "../components/theme-button";
 import { Logo } from "../components/tokens";
 import { TopicList } from "../components/topic-list";
-import { findPlace, type Place } from "../curriculum";
-import { savePlace, setFinished, useProgress } from "../progress";
+import { findPlace, places, type Place } from "../curriculum";
+import { savePlace, setRead, useProgress } from "../progress";
 
 /** Everything around a topic. The topic itself comes from app/content. */
 export default function Lesson() {
@@ -55,8 +55,11 @@ function LessonFrame({ place }: { place: Place }) {
       <div className="lg:grid lg:grid-cols-[320px_minmax(0,1fr)]">
         <nav aria-label="Topics in this lesson" className="hidden border-r border-line lg:block">
           <div className="sticky top-15 max-h-[calc(100dvh-60px)] overflow-y-auto px-5 py-8">
+            <Link to="/#path" className="mb-3 flex min-h-11 items-center px-3 text-quiet underline-offset-3 hover:underline">
+              All lessons
+            </Link>
             <p className="mb-4 px-3 text-lg leading-snug font-extrabold">{lesson.title}</p>
-            <TopicList lesson={lesson} current={place} />
+            <TopicList lesson={lesson} current={place} isPage />
           </div>
         </nav>
 
@@ -74,54 +77,46 @@ function LessonFrame({ place }: { place: Place }) {
           <article className="article">
             <Outlet />
           </article>
-          <FinishButton path={path} />
           <PreviousAndNext place={place} />
+          <ReadButton lessonId={lesson.id} />
         </main>
       </div>
 
       <Sheet ref={topicsSheet} title={lesson.title} from="side">
-        <TopicList lesson={lesson} current={place} onChoose={() => topicsSheet.current?.close()} />
+        <TopicList lesson={lesson} current={place} isPage onChoose={() => topicsSheet.current?.close()} />
       </Sheet>
     </>
   );
 }
 
-function FinishButton({ path }: { path: string }) {
-  const isFinished = useProgress().finished.includes(path);
+/** One button for the whole lesson, with a way back. */
+function ReadButton({ lessonId }: { lessonId: string }) {
+  const isRead = useProgress().read.includes(lessonId);
   return (
-    <div className="mt-14">
-      <button
-        type="button"
-        aria-pressed={isFinished}
-        onClick={() => setFinished(path, !isFinished)}
-        className={isFinished ? "button-line gap-2.5" : "button-main gap-2.5"}
-      >
-        <Icon name="tick" className="size-5" />
-        {isFinished ? "Finished" : "Mark as finished"}
-      </button>
-    </div>
+    <button type="button" aria-pressed={isRead} onClick={() => setRead(lessonId, !isRead)} className="button-line mt-8 gap-2.5">
+      {isRead && <Icon name="tick" className="size-5" />}
+      {isRead ? "Lesson read. Undo" : "Mark lesson as read"}
+    </button>
   );
 }
 
-function PreviousAndNext({ place: { lesson, number } }: { place: Place }) {
-  const pathOf = (i: number) => {
-    const other = lesson.topics[i];
-    return other && { title: other.title, path: `/lessons/${lesson.id}/${other.id}` };
-  };
-  const previous = pathOf(number - 2);
-  const next = pathOf(number) ?? { title: "Back to the learning path", path: "/" };
+function PreviousAndNext({ place }: { place: Place }) {
+  const index = places.indexOf(place);
+  const previous = places[index - 1];
+  const next = places[index + 1];
+  const name = (other: Place, word: string) => (other.lesson === place.lesson ? word : `${word} lesson: ${other.lesson.title}`);
 
   return (
-    <nav aria-label="Previous and next topic" className="mt-8 grid gap-3 border-t border-line pt-8 sm:grid-cols-2">
+    <nav aria-label="Previous and next topic" className="mt-14 grid gap-3 border-t border-line pt-8 sm:grid-cols-2">
       {previous && (
         <Link to={previous.path} className="page-link">
-          <span className="text-base text-quiet">Previous</span>
-          {previous.title}
+          <span className="text-base text-quiet">{name(previous, "Previous")}</span>
+          {previous.topic.title}
         </Link>
       )}
-      <Link to={next.path} className="page-link order-first sm:order-none sm:col-start-2 sm:text-right">
-        <span className="text-base text-quiet">{number < lesson.topics.length ? "Next" : "End of the lesson"}</span>
-        {next.title}
+      <Link to={next?.path ?? "/"} className="page-link order-first sm:order-none sm:col-start-2 sm:text-right">
+        <span className="text-base text-quiet">{next ? name(next, "Next") : "End of the last lesson"}</span>
+        {next?.topic.title ?? "Back to the learning path"}
       </Link>
     </nav>
   );

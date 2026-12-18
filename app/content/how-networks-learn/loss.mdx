@@ -1,0 +1,77 @@
+import { Sources } from "~/components/sources";
+import { LossCurve, RealLosses } from "./parts/loss-lab";
+
+To improve, training needs to know **how wrong** the network is, as one number. That number is the **loss**. Lower is better, and 0 means perfect. Everything in training is about making it smaller.
+
+## Why not count the wrong answers?
+
+You might expect the number to be simple: the share of wrong answers. It is what you want in the end. But it is useless for training.
+
+Think about one digit. The network says 5 with a score a little above 9, and the writer meant 9. Change one weight a little: the scores move a little, and the answer is still 5. The share of wrong answers did not change, so it gives no direction. Only at one exact point does the answer flip. For almost every small change, the count stays the same.
+
+Training needs a number that changes **smoothly**, a little for every small change in the weights. So we look not only at the answer, but at how sure the network was.
+
+## From scores to chances
+
+The ten scores from Lesson 2 can be any numbers, such as 16.4 and −6.2. To talk about “how sure”, we turn them into chances between 0 and 1 that add up to 1. This is done with **softmax**:
+
+1. Raise e (about 2.718) to the power of each score. Every result is positive, and a higher score gives a much larger result.
+2. Divide each result by their total, so that they add up to 1.
+
+A score that is 2 higher than another gets about 7 times the chance. So softmax keeps the order of the scores and makes the winner clear.
+
+## The loss for one digit
+
+Now the loss is easy: look only at the chance that the network gave to the **right** answer.
+
+**loss = −ln(chance of the right answer)**
+
+`ln` is the natural logarithm. You do not need to calculate it. You only need its shape:
+
+<LossCurve />
+
+- With a chance of 99%, the loss is 0.01, close to perfect.
+- With 50%, it is 0.69.
+- With 1%, it is 4.6. Being sure **and wrong** is punished hard.
+
+This is called **cross-entropy loss**. It is used for nearly every task where the answer is one of several choices. LLMs use exactly this loss for every token.
+
+## Why −ln, and not 1 − chance?
+
+A simpler idea would be loss = 1 − chance of the right answer. It is also 0 when the network is sure and right, and it also grows as the chance falls. But −ln is better in two ways.
+
+**It punishes being sure and wrong.** With 1 − chance, the loss can never be more than 1. A network that gives the right answer only 0.0001% costs 0.999999, only about twice as much as an honest 50/50 guess, which costs 0.5. Being sure and wrong is barely punished. With −ln, there is no upper limit. The chart above stops at 1%, where the loss is 4.6. At 0.1% it is 6.9, and at 0.0001% it is 13.8. It keeps growing as the chance goes toward 0, so the worst mistakes pull the hardest.
+
+**It makes training simple.** Together with softmax, −ln leads to a very short rule for how each score should move: its chance minus its target. That number is a slope, which the next topic explains, and [topic 5, Backpropagation](/lessons/how-networks-learn/backpropagation) shows the rule at work.
+
+## Real losses
+
+Here are five test digits and what the trained network from Lesson 2 thinks:
+
+<RealLosses />
+
+The two digits that it reads correctly add almost nothing. The three mistakes have losses above 2. Across all 1,797 test digits, the average loss is 0.18, and 84% of the total comes from the 88 wrong answers. Training listens mainly to the examples it gets wrong, or nearly wrong.
+
+A useful number to remember: with ten choices, a network that knows nothing gives each one 10%, and its loss is −ln(0.1) = **2.30**. Our network starts with random weights at a loss of 2.31. If your training stays near that value, it has learned nothing.
+
+## Other tasks, other losses
+
+When the answer is an amount, such as the minutes a build takes, there are no chances. The usual loss is the **squared error**: take the difference between the prediction and the target, and multiply it by itself. A prediction of 8 minutes for a build of 10 gives (8 − 10)² = 4. Squaring makes all errors positive and makes large errors count much more than small ones. You will use it in the next topic.
+
+The loss is a choice, and it says what you care about. With squared error, one build that is predicted 20 minutes wrong costs as much as one hundred builds that are 2 minutes wrong. If that is not what you want, choose another loss.
+
+## Where people go wrong
+
+**Reading only the loss.** A falling loss means the network fits the training data better. It does not say whether the answers are useful. Always measure what matters to you too, such as right answers on validation data.
+
+**Comparing losses that are not the same kind.** A loss of 0.3 for ten choices and 0.3 for 50,000 choices mean very different things.
+
+**Forgetting that sure and wrong is expensive.** One wrong label in the training data that the network cannot fit gives a large loss again and again, and pulls the weights toward it. Large losses are worth looking at one by one. They often show mistakes in the data.
+
+<Sources checked="2026-12-18">
+
+- [Deep Learning, chapter 6.2](https://www.deeplearningbook.org/contents/mlp.html): cross-entropy and softmax
+- [PyTorch: CrossEntropyLoss](https://docs.pytorch.org/docs/stable/generated/torch.nn.CrossEntropyLoss.html)
+- The losses on this page were calculated from our own network, on the [handwritten digits](https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits).
+
+</Sources>

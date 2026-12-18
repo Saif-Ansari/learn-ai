@@ -9,11 +9,14 @@ One step at a time. Each step ends with something to look at and a yes before th
   - [x] Tech stack: see [tech-stack.md](tech-stack.md). The empty project is set up.
 - [ ] **4. Build Home and lesson 1.** Home shows the full curriculum. Only lesson 1 is written in full, and everything else says "Planned".
   - [x] Home, with the full curriculum and "Continue".
-  - [x] Lesson pages: topic list, Previous and Next, "Mark as finished".
+  - [x] Lesson pages: topic list, Previous and Next, "Mark lesson as read".
   - [x] Lesson 1, all 8 topics.
 
   *Done when:* it works on a real phone, tablet and laptop, and by keyboard.
 - [ ] **5. Try it.** Two or three people use it without help. Fix what confused them.
 - [ ] **6. Put it online.** Includes a real "Page not found" page: today an unknown link works, but logs a React warning.
 - [ ] **7. Lessons 2, 3 and 4.** One at a time: draw, build, check.
+  - [x] Lesson 2, all 10 topics. Waiting for review.
+  - [x] Lesson 3, all 10 topics. Waiting for review.
+  - [x] Lesson 4, all 9 topics. Waiting for review.
 - [ ] **8. Review Module 1.** Decide whether to continue, and what to change, before planning Module 2.

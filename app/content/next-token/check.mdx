@@ -1,0 +1,65 @@
+import { Question } from "~/components/question";
+
+Six questions about understanding, not memory. Each answer explains itself, so open the wrong ones too. Nothing is scored.
+
+<Question
+  number={1}
+  question="What does a language model give back, at its core?"
+  options={[
+    { text: "The best next word", why: "That is what you get after one token is picked. The model itself gives more." },
+    { text: "A chance for every token it knows", right: true, why: "Chances for all tokens, adding up to 100%. A separate decoding step picks one, and that is repeated to write." },
+    { text: "A finished sentence", why: "It produces one token at a time. A sentence is the result of many steps." },
+  ]}
+/>
+
+<Question
+  number={2}
+  question="Why can language models learn from huge amounts of text without people labeling it?"
+  options={[
+    { text: "They do not need targets", why: "They do. Training uses cross-entropy against a target, as in Lesson 3." },
+    { text: "The labels were bought from a data company", why: "Some later training steps use data from people, but the main training does not." },
+    { text: "Every next token in a text is a target", right: true, why: "The text contains its own answers: after each part, the token that really came next. So every token is a free training example." },
+  ]}
+/>
+
+<Question
+  number={3}
+  question="An n-gram model looks at 4 words. Most of its guesses on new text are “no answer”. Why?"
+  options={[
+    { text: "Most groups of 4 words were never in its training text", right: true, why: "The number of possible groups is enormous. In our test, only 10% of the 4-word groups in a new story had been seen." },
+    { text: "4 words is too short", why: "Shorter context makes groups more common. The problem gets worse with longer context, not better." },
+    { text: "It needs more training epochs", why: "Counting has no training steps. Going through the text again gives the same counts." },
+  ]}
+/>
+
+<Question
+  number={4}
+  question="A product always uses the likeliest token. Users say the answers repeat themselves. What is the cause?"
+  options={[
+    { text: "The model is too small", why: "Large models repeat too when they always take the likeliest token. The choice method is the problem." },
+    { text: "Greedy decoding", right: true, why: "Always the likeliest token can bring the text back to a place it was before, and then the same choices repeat. Picking by chance, with limits, gives more natural text." },
+    { text: "The context window is too short", why: "Repetition happens even in short texts that fit easily in the context." },
+  ]}
+/>
+
+<Question
+  number={5}
+  question="What did learned word vectors (embeddings) add to language models?"
+  options={[
+    { text: "Longer context", why: "Bengio’s model still looked at a fixed number of words. Longer context came with attention." },
+    { text: "Faster counting", why: "They replace counting, and they are slower to train than counting." },
+    { text: "What is learned about one word helps with similar words", right: true, why: "If “deploy” is close to “build”, seeing “the build failed” also helps with “the deploy failed”. So unseen word groups get sensible chances, not just a small leftover one." },
+  ]}
+/>
+
+<Question
+  number={6}
+  question="GPT-2 gives “git pull” more chance than “git reset” after a question about undoing a commit. What does it show?"
+  options={[
+    { text: "The model has a bug", why: "It works as designed. It predicts what is likely after these words in its training text." },
+    { text: "It predicts likely text, not correct answers", right: true, why: "“git pull” is very common in text. Better models are right more often because correct answers became likely text for them, but the method is the same." },
+    { text: "Its knowledge of git is out of date", why: "“git reset” already existed when GPT-2 was trained. The cause is the method, not the date." },
+  ]}
+/>
+
+If one of these surprised you, go back to that topic before you continue. Module 2 builds on tokens, embeddings and the idea of context.

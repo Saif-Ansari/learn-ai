@@ -1,0 +1,138 @@
+import { CodeTabs } from "~/components/code-tabs";
+import { Sources } from "~/components/sources";
+import { BackpropSteps } from "./parts/backprop-steps";
+
+Gradient descent needs the slope of **every** weight. With one weight, you can work it out by hand or try a tiny change. With 1,210 parameters, trying would mean 1,210 extra runs for each step. With billions, it is impossible.
+
+**Backpropagation** finds all the slopes in one pass backward through the network, for about the price of two or three normal runs. It is the reason deep networks can be trained at all. It was made popular by a paper in 1986, and every network library still does it today.
+
+## The idea: blame flows backward
+
+Think about how the loss depends on a weight in the first layer. That weight changes a hidden value. The hidden value changes the output. The output changes the loss. It is a chain.
+
+The rule for chains is simple: **multiply the effects along the way**. If a weight doubles its hidden value's change, and the hidden value triples the output's change, then the weight changes the output six times as much.
+
+So you start at the end, where the effect on the loss is easy to calculate, and walk backward. At every step you multiply by one more effect. Each layer passes the “blame” back to the layer before it. This is the chain rule from the last topic, and backpropagation is the chain rule applied in a clever order.
+
+## Follow it with real numbers
+
+A network with one input, one hidden neuron with ReLU, and one output. Two weights, a and b, and the target 5.
+
+<BackpropSteps />
+
+Three things to notice:
+
+- **Every slope reuses the one after it.** The slope of a used −12, which was already calculated for h. That is the trick that saves the work: nothing is calculated twice, however many layers there are.
+- **The forward values are needed again.** The slope of b depends on h, and the slope of a depends on x. So training keeps every value from the forward pass in memory until the backward pass is done. It also stores one slope for every parameter, and Adam, which you met in the last topic, stores two more numbers for every parameter. This is why training needs much more memory than using a model.
+- **ReLU passes the blame or stops it.** If h had been 0, the slope of a would be 0, and a would not change at all. If this happens for every example, the neuron never changes again. That is the dead ReLU from Lesson 2. Now you can see why it never recovers: it gives 0 for every input, so it gets no slope, so nothing moves it.
+
+## Check it in code
+
+This code calculates both slopes with backpropagation, then checks them the slow way, by trying a tiny change.
+
+<CodeTabs>
+
+```ts
+const x = 2;
+const target = 5;
+
+function lossOf(a: number, b: number) {
+  const h = Math.max(0, x * a);
+  return (h * b - target) ** 2;
+}
+
+function backprop(a: number, b: number) {
+  // Forward, keeping every value
+  const h = Math.max(0, x * a);
+  const output = h * b;
+  // Backward: start at the loss and multiply the effects
+  const dOutput = 2 * (output - target);
+  const dB = dOutput * h;
+  const dH = dOutput * b;
+  const dA = h > 0 ? dH * x : 0; // ReLU passes the blame only if h > 0
+  return { dA, dB };
+}
+
+const { dA, dB } = backprop(0.5, 3);
+const tiny = 0.0001;
+const tryA = (lossOf(0.5 + tiny, 3) - lossOf(0.5, 3)) / tiny;
+const tryB = (lossOf(0.5, 3 + tiny) - lossOf(0.5, 3)) / tiny;
+console.log(`slope of a: ${dA.toFixed(2)}, by trying: ${tryA.toFixed(2)}`);
+console.log(`slope of b: ${dB.toFixed(2)}, by trying: ${tryB.toFixed(2)}`);
+
+const a = 0.5 - 0.01 * dA;
+const b = 3 - 0.01 * dB;
+console.log(`after one step: a ${a.toFixed(2)}, b ${b.toFixed(2)}, loss ${lossOf(a, b).toFixed(2)}`);
+```
+
+```python
+x = 2
+target = 5
+
+def loss_of(a, b):
+    h = max(0, x * a)
+    return (h * b - target) ** 2
+
+def backprop(a, b):
+    # Forward, keeping every value
+    h = max(0, x * a)
+    output = h * b
+    # Backward: start at the loss and multiply the effects
+    d_output = 2 * (output - target)
+    d_b = d_output * h
+    d_h = d_output * b
+    d_a = d_h * x if h > 0 else 0  # ReLU passes the blame only if h > 0
+    return d_a, d_b
+
+d_a, d_b = backprop(0.5, 3)
+tiny = 0.0001
+try_a = (loss_of(0.5 + tiny, 3) - loss_of(0.5, 3)) / tiny
+try_b = (loss_of(0.5, 3 + tiny) - loss_of(0.5, 3)) / tiny
+print(f"slope of a: {d_a:.2f}, by trying: {try_a:.2f}")
+print(f"slope of b: {d_b:.2f}, by trying: {try_b:.2f}")
+
+a = 0.5 - 0.01 * d_a
+b = 3 - 0.01 * d_b
+print(f"after one step: a {a:.2f}, b {b:.2f}, loss {loss_of(a, b):.2f}")
+```
+
+```text
+slope of a: -24.00, by trying: -24.00
+slope of b: -4.00, by trying: -4.00
+after one step: a 0.74, b 3.04, loss 0.25
+```
+
+</CodeTabs>
+
+## Two rules for the real network
+
+The digit network is larger than this example in two ways. Its output goes through softmax and cross-entropy, not a squared error. And each hidden neuron feeds ten outputs, not one. Two rules handle both.
+
+**Rule 1: at the output, the slope is the chance minus the target.** Softmax and cross-entropy each have a slope that looks complicated. But when you chain them together, almost everything cancels. What is left is simple: for each of the ten outputs, the slope of the loss with respect to its score is
+
+**chance − target**
+
+Say the right digit is 3, and the network gives 3 a chance of 0.7. The target for 3 is 1, so its slope is 0.7 − 1 = −0.3. The slope is negative, so a higher score for 3 lowers the loss. Now take a wrong digit, such as 8, with a chance of 0.1. Its target is 0, so its slope is 0.1 − 0 = 0.1. The slope is positive, so the score for 8 should go down. Every output gets a push: the right one up, the wrong ones down, each in proportion to how far its chance is from its target. An output that is already right gets almost no push.
+
+**Rule 2: when a value feeds several outputs, add up the blame from every path.** In the example above, h fed only one output, so its blame came along one path. In the digit network, every hidden neuron feeds all ten scores. If it grows a little, all ten scores change, and each change moves the loss. So its slope is a sum: for each output, the output's slope times the weight that connects them, all ten added up. This works the same in any network. A value that is used in several places collects blame from all of them.
+
+These two rules, together with the chain rule, are the whole backward pass. Our digit network in this course does it in about 40 lines, with 1,210 parameters instead of two. You can read it in `app/digits/network.ts`, in the function `learn`. Look for `chance - (n === label ? 1 : 0)`, which is rule 1, and `blame[i]! += error * row[i]!`, which is rule 2. The `!` only tells TypeScript that the value exists.
+
+## You will rarely write this
+
+Libraries such as PyTorch do backpropagation for you. They record every calculation in the forward pass, and when you call `loss.backward()`, they walk the record backward and fill in the slope of every parameter. This is called **automatic differentiation**. You write only the forward pass.
+
+Still, knowing what happens inside explains problems that you will meet:
+
+- **Training runs out of memory, using does not.** The forward values are kept for the backward pass.
+- **Vanishing gradients.** In a deep network, the blame is multiplied at every layer. If each factor is smaller than 1, the slope for the first layers becomes tiny, and they hardly learn. This is why sigmoid, which is nearly flat for most inputs, made deep networks slow to train, and why ReLU helped.
+- **Exploding gradients.** If each factor is larger than 1, the slopes become enormous, and one step throws the weights far away. A smaller learning rate, or capping the size of the gradient, helps.
+
+<Sources checked="2026-12-18">
+
+- [Learning representations by back-propagating errors, 1986](https://doi.org/10.1038/323533a0), by Rumelhart, Hinton and Williams
+- [Google: Backpropagation](https://developers.google.com/machine-learning/crash-course/neural-networks/backpropagation): vanishing and exploding gradients, dead ReLU units
+- [PyTorch: A gentle introduction to torch.autograd](https://docs.pytorch.org/tutorials/beginner/blitz/autograd_tutorial.html)
+- Both versions of the code were run, and their output was compared with the text on this page.
+
+</Sources>

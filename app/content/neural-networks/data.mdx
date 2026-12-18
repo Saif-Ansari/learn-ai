@@ -1,0 +1,74 @@
+import { Sources } from "~/components/sources";
+import { PictureNumbers } from "./parts/picture-numbers";
+
+A network can only multiply and add. So everything must become a list of numbers first: a photo, a customer, a sentence. How you do this decides what the network can learn, and it is where many real projects go wrong.
+
+## A picture is already numbers
+
+<PictureNumbers />
+
+The network never sees the shape. It gets the 64 numbers as one long list, row after row. It is not told that pixel 9 is below pixel 1. If that matters, the weights have to learn it.
+
+A list of numbers like this is called a **vector**. “A vector with 64 dimensions” sounds like mathematics, but it only means an array with 64 numbers. You will see the word everywhere in AI.
+
+A color photo has three numbers for each pixel: red, green and blue. A photo of 200 by 200 pixels becomes 200 × 200 × 3 = 120,000 numbers.
+
+## Numbers with very different sizes
+
+Suppose you want to predict if a customer will leave. You have the age of the account in years and the money spent in yen:
+
+| Customer | Years | Spent |
+|---|---|---|
+| A | 1 | 250,000 |
+| B | 8 | 251,000 |
+
+A neuron multiplies and adds. With similar weights, the second number drowns the first one: a difference of 1,000 yen counts for more than seven years. Training can fix this with a very small weight, but it becomes slow and unstable. Training changes the weights in small steps, and Lesson 3 shows these steps. One step size cannot suit a weight for yen and a weight for years at the same time: a step that moves the years weight a useful amount makes the yen weight jump much too far.
+
+So we **scale** the inputs to a similar range. Two common ways:
+
+- **To a range from 0 to 1:** subtract the lowest value and divide by the range. Our pixels go from 0 to 16, so we divide by 16.
+- **Around 0:** subtract the average and divide by the standard deviation, which says how far values usually are from the average.
+
+## Categories are not amounts
+
+A ticket has a status: open, in progress or done. The quick way is to number them:
+
+```ts
+const status = { open: 0, inProgress: 1, done: 2 };
+```
+
+But now you told the network that “done” is twice “in progress”, and that “in progress” is halfway between the other two. For a status that may be nearly acceptable. For countries or product IDs it is nonsense: product 4,000 is not twice product 2,000.
+
+The usual answer is **one-hot encoding**: one input for each possible value. Exactly one of them is 1, and the others are 0.
+
+| Status | is open | is in progress | is done |
+|---|---|---|---|
+| open | 1 | 0 | 0 |
+| in progress | 0 | 1 | 0 |
+| done | 0 | 0 | 1 |
+
+Now each status has its own weight, and no false order exists. Our digit network does the same at the other end: ten outputs, one for each digit, not one output with a number from 0 to 9. A 7 is not “more” than a 3.
+
+## And text?
+
+One-hot encoding works for text too, in principle. Give each word its own input. With 50,000 words, every word becomes a list of 49,999 zeros and a single 1.
+
+That has two problems. It is large, and every word is equally different from every other. “Error” and “failure” have nothing in common, and neither do “error” and “banana”. LLMs solve this by learning a shorter vector for each token, so that similar tokens get similar vectors. Those are called **embeddings**, and Lesson 6 is about them. For now, remember only that text also becomes vectors.
+
+## What goes wrong in practice
+
+**The same step must happen in both places.** If you divide by 16 in training and forget it in production, the network gets numbers 16 times too large. There is no error message, only worse answers. Keep the preparation in one function and use it in both places. Save the average and the range together with the model.
+
+**Missing values look like real ones.** If an unknown age becomes 0, the network sees a brand-new account. Add a second input such as “age is unknown”, with the value 1 or 0.
+
+**An input gives away the answer.** You predict which orders will be returned, and one input is “refund amount”. The result looks perfect, and it is useless: at the moment you need the prediction, that value does not exist yet. This is called **data leakage**. For every input, ask: *would I have this value at the moment of the prediction?*
+
+**Something is lost.** Our pictures have only 64 pixels, so some digits are hard to read even for you. No network can use information that is not in its input.
+
+<Sources checked="2026-12-18">
+
+- [Google: One-hot encoding](https://developers.google.com/machine-learning/crash-course/categorical-data/one-hot-encoding)
+- [scikit-learn: Common pitfalls](https://scikit-learn.org/stable/common_pitfalls.html): the same preparation everywhere, and data leakage
+- Digits: [Optical Recognition of Handwritten Digits](https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+</Sources>

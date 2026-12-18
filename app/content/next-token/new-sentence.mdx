@@ -1,0 +1,46 @@
+import { Sources } from "~/components/sources";
+import { Writer } from "./parts/writer";
+import { WriteLoop } from "./parts/pictures";
+
+Every model so far gave a short answer: spam or not, which digit. Now the question from Lesson 1 comes back: how can a program write a sentence that nobody wrote before?
+
+Start with a program that knows nothing about language, grammar or meaning. It has read 11 Sherlock Holmes stories, and it has counted, for every word, which words came after it. Nothing else. Press the button a few times:
+
+<Writer title="Write with counted words" start={{ n: 2, mode: "chance" }} choices={[]} />
+
+It is not good writing. But look at what it did. Some pieces sound like the book. Most of the sentences were never in the book in that order. And nobody wrote a rule for any of it.
+
+## Three ways a program can produce text
+
+**Fill in a template.** `Hello {name}, your order {id} has shipped.` Every sentence was written by a person in advance. It is exact and safe, and it can never say anything new.
+
+**Find and copy.** Search a set of saved texts and return the best match. Search engines and many old chatbots work this way. The text is good, because a person wrote it, but only questions that someone already answered can be answered.
+
+**Generate, one piece at a time.** Ask again and again: *given the text so far, what comes next?* Pick one answer, add it, and ask again.
+
+<WriteLoop />
+
+The last way is what LLMs do. It explains at once why they can write things that nobody wrote: no sentence is stored, only the chances of each next piece. Each choice is small, but a long chain of choices can go anywhere.
+
+## Three questions for this lesson
+
+The playground used the simplest possible version. It works, and it fails in ways that teach a lot. This lesson goes through it in order:
+
+1. **What exactly does a language model predict?** Not one word, but chances for every possible next piece of text.
+2. **Where do the chances come from?** We start by counting, as above, and see how far that gets.
+3. **How do you turn chances into text?** Always take the likeliest one, or pick by chance? The answer matters more than you might expect.
+
+The last topics show why counting runs out of road quickly, and what a neural network does instead. That is the step from 1990s methods to GPT.
+
+## What to take from this already
+
+- **The model writes forward and never goes back to change what it wrote.** Each piece is added for good, and the next one is chosen after it. There is no stored draft of the whole text. Any planning happens inside the calculation of each next piece’s chances. Research shows that large models can prepare a few words ahead in that calculation, such as a rhyme for the end of a line, but nothing is written down in advance.
+- **Fluent is not the same as true.** Our counting program writes text that sounds like 19th-century London with no idea of what is happening in it. An LLM is enormously better, but it also writes what is likely, not what has been checked.
+
+<Sources checked="2026-12-18">
+
+- Text: [The Adventures of Sherlock Holmes](https://www.gutenberg.org/ebooks/1661), by Arthur Conan Doyle, 1892, from Project Gutenberg. Public domain in the United States. We kept the 12 stories in lowercase, as words and punctuation. The playgrounds count 11 of them. The 12th is kept apart for testing, in the last topics.
+
+- [On the biology of a large language model, 2025](https://transformer-circuits.pub/2025/attribution-graphs/biology.html), by Anthropic: a model prepares a rhyme before it writes the line that ends with it
+
+</Sources>

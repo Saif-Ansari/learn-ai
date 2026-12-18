@@ -29,7 +29,7 @@ Any developer who wants to understand AI and add it to apps. Readers know basic 
 - A lesson is a set of named topics. Each topic is one page that scrolls. The full format is in [lesson-format.md](lesson-format.md).
 - A list of all topics is beside the page on a laptop, and behind "Topics" on a phone. Previous and Next are at the bottom.
 - Each topic has its own link and works with the browser's back button.
-- The app remembers the last topic. The reader marks topics as finished, and can undo it. Moving on never marks anything. All of this stays on that device.
+- The app remembers the last topic. The reader marks a lesson as read, and can undo it. Moving on never marks anything. All of this stays on that device.
 - New terms are explained where they first appear, and listed in the last topic.
 - The last topic may have "Learn more", with one to three good resources.
 - Sources and a "last checked" date are at the end of each topic.

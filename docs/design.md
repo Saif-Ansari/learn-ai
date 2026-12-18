@@ -11,7 +11,7 @@ Models read and write tokens. So the design shows text as tokens wherever it hel
 - A topic is one calm page with a comfortable line length, like good documentation.
 - Pictures and playgrounds sit between the paragraphs, where the text needs them.
 - Laptop: the topic list stays on the left. Phone: "Topics" opens the same list.
-- Each topic in the list has a checkbox, and only the reader ticks it.
+- Topics are numbered, and the current one is marked. There are no checkboxes. One button marks the whole lesson as read, with Undo.
 - Previous and Next, with the topic names, are at the bottom.
 
 ## Color has a meaning

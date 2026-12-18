@@ -40,3 +40,7 @@ Code examples go inside `<CodeTabs>`: TypeScript, then Python, then the output. 
 ## Data
 
 `public/data/sms.json` is made by `scripts/build-sms-data.ts` from the SMS Spam Collection (CC BY 4.0). The script explains what was removed, and why.
+
+`public/data/digits.json` is made by `scripts/build-digits-data.ts` from handwritten digits (CC BY 4.0). It holds the test digits and the networks we trained. The same script writes `public/data/digits-training.txt`, which lesson 3 trains on in the browser (`app/digits/training.ts`). The network itself is in `app/digits/network.ts`, with no library.
+
+`public/data/book.txt` is made by `scripts/build-book-data.ts` from The Adventures of Sherlock Holmes (public domain). The next-token chances in lesson 4 come from GPT-2 small, calculated once and saved in `app/content/next-token/parts/gpt2.ts`.
