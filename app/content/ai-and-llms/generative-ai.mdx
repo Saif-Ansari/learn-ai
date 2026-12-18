@@ -19,7 +19,7 @@ Two things people often mix up:
 
 A **large language model** does one small thing: it reads some text and gives every possible next piece a chance. The pieces are called **tokens**. A token is often a word or part of a word.
 
-To write, the program picks a token, adds it to the text, and asks again.
+To write, the program picks a token, adds it to the text, and asks again. It does not always pick the most likely token. A later lesson explains how it chooses.
 
 <NextToken />
 
@@ -33,7 +33,7 @@ In topic 3, people had to label every message. Nobody could label billions of se
 
 <FreeLabels />
 
-This is called **self-supervised learning**, and it changed what was possible. Suddenly a huge part of everything people have written could be training data. Add the layers and GPUs from topic 4 and you get the “large” in the name: GPT-3, from 2020, has 175 billion parameters. AlexNet had 60 million.
+This is called **self-supervised learning**, and it changed what was possible. Suddenly a huge part of everything people have written could be training data. Add the layers and GPUs from topic 4 and you get the “large” in the name. One more piece made this practical: the **transformer**, a design for neural networks published in 2017. It trains much faster than earlier designs for text, because a GPU can work on all the words of a text at the same time. GPT-3, from 2020, is a transformer with 175 billion parameters. A later lesson explains how a transformer works. AlexNet had 60 million.
 
 ## From predicting to helping
 
@@ -47,7 +47,9 @@ When you use ChatGPT, you use a product. The model is one part of it.
 
 <ProductStack />
 
-This matters as soon as you build something. When you call a model through an API, you get only the blue box. It does not remember your last call, it cannot look anything up, and it does not know who the user is. If your app needs those things, your code has to provide them.
+This matters as soon as you build something. A plain call to a model through an API gives you only the blue box. Each call stands alone: the model does not remember your last call, it cannot look anything up, and it does not know who the user is. Your code sends the whole conversation each time.
+
+Many APIs now offer more, if you turn it on. Some can keep the conversation on their server, so you send only the new message and an ID. Some offer tools, such as web search, that their server runs for the model. These are options that you choose in each request. Either way, your code still decides what the model sees: which messages, which instructions, which tools and which data. If your app needs memory, search or knowledge about the user, you provide it, yourself or by turning on one of these options.
 
 It also helps when something goes wrong. “The AI forgot what I said” is usually not a problem in the model. It is about which text the app sent to it.
 
@@ -69,13 +71,17 @@ But being fast to try does not mean it is finished. Testing is still needed, and
 
 **A good habit:** start with the simplest kind that does the job. Use rules if you can write them. Use a small trained model if you have labels and one clear decision. Use an LLM when the job is about language and changes often.
 
-<Sources checked="2026-12-17">
+<Sources checked="2026-12-18">
 
 - [Google: What is machine learning?](https://developers.google.com/machine-learning/intro-to-ml/what-is-ml): generative AI
 - [Google: Introduction to large language models](https://developers.google.com/machine-learning/crash-course/llm): language models and tokens
 - [Hugging Face LLM course, chapter 1](https://huggingface.co/learn/llm-course/chapter1/4): self-supervised learning
 - [Language models are few-shot learners (GPT-3), 2020](https://arxiv.org/abs/2005.14165): 175 billion parameters, and doing tasks from a description
 - [Training language models to follow instructions (InstructGPT), 2022](https://arxiv.org/abs/2203.02155)
+- [Attention is all you need, 2017](https://arxiv.org/abs/1706.03762): the transformer
+- [OpenAI: Conversation state](https://developers.openai.com/api/docs/guides/conversation-state): each request is stateless, unless you chain responses or use a stored conversation
+- [OpenAI: Web search](https://developers.openai.com/api/docs/guides/tools-web-search): a tool you turn on by adding it to a request
+- [Anthropic: Web search tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool): a tool that the API runs, when you add it to a request
 - [Why language models hallucinate, 2025](https://arxiv.org/abs/2509.04664)
 - [High-resolution image synthesis with latent diffusion models, 2021](https://arxiv.org/abs/2112.10752): the method behind Stable Diffusion
 

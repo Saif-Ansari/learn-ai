@@ -70,7 +70,7 @@ This small program already shows what is good and bad about rules.
 
 **What is bad.** The second message is a false positive, and the third is a false negative. You could patch both: allow “free” when “lunch” is near it, and treat `4` as `a`. But tomorrow someone writes “free this evening?” and a spammer writes “c-l-a-i-m”. Every patch adds an exception, and the exceptions begin to affect each other. With 300 rules, nobody can say what a small change will break.
 
-The programmer Paul Graham described the same experience in 2002. The single word “click” caught 79.7% of the spam he had collected, and wrongly blocked only 1.2% of good emails. Then he spent about six months writing more rules. The last few percent got very hard to catch, and stricter filters blocked more good email.
+The programmer Paul Graham described the same experience in 2002. Looking only for the word “click” caught 79.7% of the spam he had collected, and wrongly blocked only 1.2% of good emails. He spent about six months writing rules like that before he tried learning. The last few percent got very hard to catch, and stricter filters blocked more good email.
 
 ## Rules went a long way
 
@@ -93,12 +93,12 @@ Here is a simple test. Could you write the instructions so completely that a new
 
 So what do you do with the right column? If people cannot write the rules, maybe the program can find them. That is the next topic.
 
-<Sources checked="2026-12-17">
+<Sources checked="2026-12-18">
 
-- Messages: [SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/sms+spam+collection), by Tiago Almeida and José María Gómez Hidalgo, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We removed repeated messages and long numbers, and kept only the words.
+- Messages: [SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/sms+spam+collection), by Tiago Almeida and José María Gómez Hidalgo, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We removed repeated messages and long numbers, and kept only the words. Words used only once in the training messages were left out.
 - [Paul Graham: A plan for spam, 2002](https://www.paulgraham.com/spam.html)
 - [Deep Learning, by Goodfellow, Bengio and Courville, chapter 1](https://www.deeplearningbook.org/contents/intro.html): why knowledge written by hand was not enough
 - [IBM: Deep Blue](https://www.ibm.com/history/deep-blue)
-- [Expert systems](https://en.wikipedia.org/wiki/Expert_system)
+- [Rule-Based Expert Systems: The MYCIN Experiments, by Buchanan and Shortliffe, 1984](https://www.shortliffe.net/Buchanan-Shortliffe-1984/MYCIN%20Book.htm), chapter 1: expert systems from the mid-1960s, and MYCIN, which gave advice about patients with an infection
 
 </Sources>

@@ -16,7 +16,7 @@ Six questions about understanding, not memory. Each answer explains itself, so o
   number={2}
   question="A fraud filter is right for 99% of payments. Is it good?"
   options={[
-    { text: "You cannot know from that number", right: true, why: "When one answer is rare, you have to look at the two mistakes separately: how much fraud gets through, and how many good payments are blocked." },
+    { text: "You cannot know from that number", right: true, why: "99% is the accuracy. When one answer is rare, you have to look at the two mistakes separately. Recall tells you how much of the fraud it catches, and precision tells you how many of the blocked payments were really fraud." },
     { text: "Yes, 99% is excellent", why: "If only 1 payment in 100 is fraud, a filter that never blocks anything is also right 99% of the time. It would catch no fraud at all." },
     { text: "No, it should be 100%", why: "Almost no learned model is right every time. The question is which mistakes it makes, and what each one costs." },
   ]}
@@ -46,7 +46,7 @@ Six questions about understanding, not memory. Each answer explains itself, so o
   number={5}
   question="An LLM suggests a library function that does not exist. Why does it look so convincing?"
   options={[
-    { text: "It writes likely text, and nothing in that checks if it is true", right: true, why: "The name fits the style of the library, so it is a likely continuation. Run the code or open the documentation to check." },
+    { text: "It writes likely text, and nothing in that checks if it is true", right: true, why: "The name fits the style of the library, so it is a likely continuation. Wrong text in the training data can play a part, but the main reason is that the model writes what fits, and nothing checks it. Run the code or open the documentation to check." },
     { text: "It found the function on a wrong web page", why: "Without a search tool, a model looks nothing up. It writes token by token from what it learned." },
     { text: "It does this only when the request is unclear", why: "A clear request helps, but it does not remove the problem. Even good models do this with clear requests." },
   ]}

@@ -4,7 +4,7 @@ import { Playground } from "~/components/playground";
 const groups = [
   { name: "AI", about: "Any method, even rules written by people", style: "bg-raised" },
   { name: "Machine learning", about: "Learns from data", style: "bg-playground" },
-  { name: "Deep learning", about: "Learns with neural networks that have many layers", style: "bg-raised" },
+  { name: "Deep learning", about: "Learns with neural networks that have many layers (explained in topic 4)", style: "bg-raised" },
   { name: "LLMs", about: "Deep learning models trained on huge amounts of text", style: "bg-given text-on-given" },
 ];
 

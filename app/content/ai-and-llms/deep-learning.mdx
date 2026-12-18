@@ -8,7 +8,7 @@ For a table of customers this is natural: age of the account, number of orders, 
 
 ## Why pixels are bad clues
 
-To a program, a photo is a long list of numbers: how bright each pixel is. A small color photo of 200 by 200 pixels is already 120,000 numbers. Which of them tells you there is a cat?
+To a program, a photo is a long list of numbers: how bright each pixel is. In a color photo, each pixel has three numbers: how much red, green and blue it has. So a small color photo of 200 by 200 pixels is already 120,000 numbers. Which of them tells you there is a cat?
 
 None of them. One pixel means nothing alone, and the same thing can give completely different pixels.
 
@@ -30,13 +30,13 @@ Follow the idea from the top. An edge is easy to find from pixels. A corner is h
 
 You already work this way. A request handler does not read electrical signals. It stands on HTTP, which stands on TCP, and each level gives the next one something simpler to use. The difference is that people designed those levels, and here they are learned.
 
-How does the network know that edges are useful? Nobody tells it. Training starts with random numbers in every layer, so the first answers are nonsense. After each wrong answer, every number is changed a little in the direction that makes the error smaller. After many examples, the first layers have become edge detectors, because that helped to reduce the error. These numbers are called **parameters**. Our spam filter had one for each word, a few thousand. Large neural networks have millions or billions.
+How does the network know that edges are useful? Nobody tells it. Training starts with random numbers in every layer, so the first answers are nonsense. After each example, or small group of examples, every number is changed a little in the direction that makes the error smaller. After many examples, the first layers have become edge detectors, because that helped to reduce the error. These numbers are called **parameters**. Our spam filter had one for each word, a few thousand. Large neural networks have millions or billions.
 
 Lessons 2 and 3 open this up completely: what one step calculates, and how the error reaches every number. For now, keep the main point: **machine learning learns how much each clue counts. Deep learning also learns the clues.**
 
 ## Why everyone noticed in 2012
 
-The ideas were not new. Neural networks had existed for decades, and other methods often did better. Then came a yearly competition called ImageNet: name the main object in a photo, with 1,000 possible answers.
+The ideas were not new. Neural networks had existed for decades, and other methods often did better. Then came a yearly competition on the ImageNet dataset of labeled photos: name the main object in a photo, with 1,000 possible answers.
 
 <ImageNetBars />
 

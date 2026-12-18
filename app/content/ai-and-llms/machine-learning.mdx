@@ -25,10 +25,13 @@ Our filter learns in the simplest way there is: it counts.
 1. Split every training message into words.
 2. Count how often each word appears in spam, and how often in good messages.
 3. Give each word a **weight**. If it is more common in spam, the weight is above 0. If it is more common in good messages, the weight is below 0.
+4. Work out one more number, the **start**. It is the score that every message begins with, and it comes from how common spam is overall. In our training messages most messages are good, so the start is below 0.
 
-To check a new message, add the weights of its words. If the total is above 0, block it.
+To check a new message, begin with the start and add the weights of its words. A word the filter never saw in training counts nothing. If the total is above 0, block it.
 
-We use a scale where each step of 1 means “twice as common”. A weight of +1 means a word is twice as common in spam, +2 means four times, and +3 means eight times. The minus side works the same way for good messages. This scale is a logarithm, and it lets us add weights instead of multiplying many tiny numbers.
+Why add? The exact method multiplies. For every word, it takes how much more likely that word is in spam than in good messages, and it multiplies all these numbers together, and with the same kind of number for the start. With many words, the result gets very large or very tiny, too large or too small for a computer to store well. So we use a different scale, where multiplying becomes adding.
+
+On this scale, each step of 1 means “twice as much”. A weight of +1 means the word makes up twice as large a share of spam text as of good text. +2 means four times, and +3 means eight times. The minus side works the same way for good messages. This scale is a logarithm, and it lets us add weights instead of multiplying many very large or very tiny numbers.
 
 This method is called **naive Bayes**. “Naive” because it treats each word alone, as if the other words did not matter. That is not true of real language, and it still works surprisingly well.
 
@@ -36,7 +39,7 @@ This method is called **naive Bayes**. “Naive” because it treats each word a
 
 Look at “Lunch”. The word “free” points to spam with +3.5, but “lunch” and “friday” pull the other way, and the message gets through. Nobody wrote an exception for lunch. The rule filter needed one.
 
-Now choose “Changed spelling”. The filter has never seen these words, so they count nothing and the spam gets through. “A parcel scam” gets through as well. The messages in this dataset are from before 2012, and this kind of scam is not in them. **A model knows only what its data showed it.**
+Now choose “Changed spelling”. The filter has never seen these words, so they count nothing. Only the start is left, −2.8, which is below 0, so the spam gets through. “A parcel scam” gets through as well. The messages in this dataset are from before 2012, and this kind of scam is not in them. **A model knows only what its data showed it.**
 
 ## Does it work on new messages?
 
@@ -48,13 +51,15 @@ Move the slider to give the filter more examples.
 
 Three things are worth noticing.
 
-**Being right on its own examples proves nothing.** With 10 messages it gets all 10 right, then catches only 24 of 122 spam messages in the test. It remembered, but it did not learn much. When a model fits its training data well but fails on new data, this is called **overfitting**.
+**Being right on its own examples proves nothing.** With 10 messages it gets all 10 right, then catches only 24 of 122 spam messages in the test, and blocks 26 good ones. It remembered, but it did not learn much. With so few examples, almost any model does this: there is too little data to tell a real clue from chance. When a model fits its training data well but fails on new data, this is called **overfitting**.
 
-**More examples help a lot, and then less and less.** From 100 to 1,000 messages it goes from 54 to 112 caught. Four times more data after that adds only 6.
+**More examples help a lot, and then less and less.** From 100 to 1,000 messages it goes from 54 to 112 caught. Four times more data after that, all 4,159 messages, catches only 5 more spam but also blocks 2 more good messages. In total it is right for 986 messages instead of 983, only 3 more.
 
-**One number can hide the truth.** With 10 examples it already decides 876 of the 1,000 messages correctly. 87.6% sounds good. But a filter that never blocks anything would be right 878 times, because most messages are good. Always ask what kinds of mistakes are behind the number.
+**One number can hide the truth.** With 10 examples it already decides 876 of the 1,000 messages correctly. This share of all decisions that are right is called **accuracy**, and 87.6% sounds good. But a filter that never blocks anything would be right 878 times, because most messages are good. Always ask what kinds of mistakes are behind the number.
 
-With all 4,159 examples it catches 118 of 122 and blocks 13 good messages. Our nine rules caught 106 and blocked 43. The learned filter is better on both.
+Two other numbers show them. **Recall** is the share of spam that was caught. **Precision** is the share of blocked messages that were really spam.
+
+With all 4,159 examples it catches 117 of 122 and blocks 9 good messages. Our nine rules caught 106 and blocked 43. The learned filter is better on both.
 
 ## You still decide
 
@@ -62,7 +67,7 @@ The model gives a total. Where you draw the line is a product decision, not some
 
 <LimitLab />
 
-At a limit of 5 it still catches 118, and blocks only 2 good messages. Push it higher and spam starts to get through. This is the same trade between false positives and false negatives as before, but now you control it with one number.
+At a limit of 3 it still catches 117, and blocks only 3 good messages. At 5 it blocks 2, but lets one more spam through. Push it higher and more and more spam gets through. This is the same trade between false positives and false negatives as before, but now you control it with one number.
 
 In a real project, do not choose the limit on the test set as we just did. If you tune on it, it is no longer new to your system, and the result looks better than it is. Use a third part of the data for tuning, called the **validation set**, and touch the test set once, at the end.
 
@@ -157,7 +162,7 @@ free cash prize: spam
 
 There is no spam rule anywhere in this code. Give it messages labeled “urgent” and “not urgent”, and the same function learns a different job. **The behavior comes from the data, not from the code.**
 
-Our full filter has one more number, the “start” you saw above. It is below 0 because most messages are good, so a message must show some sign of spam before it is blocked.
+This small version leaves out the start. Our full filter has it, as you saw above. It is below 0 because most messages are good, so a message must show some sign of spam before it is blocked.
 
 ## When the data teaches the wrong thing
 
@@ -184,9 +189,9 @@ LLMs use a clever form of the first kind, where the labels cost nothing. You wil
 
 One thing has not changed. A person still decided *what the model looks at*: the words of a message. For text messages that works. For a photo it does not, and that is where deep learning comes in.
 
-<Sources checked="2026-12-17">
+<Sources checked="2026-12-18">
 
-- Messages: [SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/sms+spam+collection), by Tiago Almeida and José María Gómez Hidalgo, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). 5,159 messages after we removed repeated ones. All results on this page come from our own filter.
+- Messages: [SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/sms+spam+collection), by Tiago Almeida and José María Gómez Hidalgo, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). 5,159 messages after we removed repeated ones. Words used only once in the training messages were left out, and the test messages had no say in the word list. All results on this page come from our own filter.
 - [Google: What is machine learning?](https://developers.google.com/machine-learning/intro-to-ml/what-is-ml): models, and the kinds of learning
 - [Google: Overfitting](https://developers.google.com/machine-learning/crash-course/overfitting/overfitting)
 - [Paul Graham: A plan for spam, 2002](https://www.paulgraham.com/spam.html): a well-known filter that learned from word counts
