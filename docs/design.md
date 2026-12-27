@@ -24,13 +24,15 @@ Models read and write tokens. So the design shows text as tokens wherever it hel
 
 | Use | Light | Dark |
 |---|---|---|
-| Page | `#ffffff` | `#121730` |
-| Playground background | `#eaeefa` | `#1b2244` |
-| Home header | `#2a4bdc` | `#2339ad` |
-| Text | `#141c42` | `#f0f2fb` |
-| Quiet text | `#525b80` | `#b0b8d8` |
-| Blue pieces | `#2a4bdc` | `#8ea4ff` |
-| Orange pieces | `#ff9348` | `#ff9d59` |
+| Page | `#ffffff` | `#22272e` |
+| Playground background | `#f3f5f8` | `#2d333b` |
+| Home header | `#0969da` | `#1c2128` |
+| Text | `#1f2328` | `#d5dde5` |
+| Quiet text | `#59636e` | `#9da7b3` |
+| Blue pieces | `#0969da` | `#6cb6ff` |
+| Orange pieces | `#fb8f44` | `#f69d50` |
+
+The neutral greys follow GitHub's light and dimmed dark themes, which are made for long reading. The dark theme is grey and not navy, and its header is darker than the page instead of blue.
 
 - The rest of the page is calm: a plain background and dark text.
 - A label, shape or position always repeats the meaning, so color is never the only signal.
@@ -86,4 +88,5 @@ Robots, glowing brains, purple gradients, chat screens as the main layout, walls
 - Every lesson screen has the theme button too.
 - Home is now only a chooser for the two paths. Each path has its own page with the same layout: title, start button, picture, "Continue" and the lesson list.
 - The header links to both paths and marks the current one. A lesson's header names its path.
+- The first dark theme was navy and tiring to read. It was replaced by the grey one in the table above (2026-12-28).
 - Lessons first had one small screen for each idea, with a progress bar. The content was too thin and the bar did not help, so a topic is now one page. The lesson screens on the canvas are the old version.

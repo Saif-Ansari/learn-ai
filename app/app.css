@@ -15,20 +15,20 @@
 /* Colors from docs/design.md. light-dark() picks one by the color-scheme below. */
 @theme {
   --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
-  --color-page: light-dark(#ffffff, #121730);
-  --color-playground: light-dark(#eaeefa, #1b2244);
-  --color-raised: light-dark(#ffffff, #283158);
-  --color-line: light-dark(#c3cae0, #48527f);
-  --color-header: light-dark(#2a4bdc, #2339ad);
-  --color-ink: light-dark(#141c42, #f0f2fb);
-  --color-quiet: light-dark(#525b80, #b0b8d8);
-  --color-given: light-dark(#2a4bdc, #8ea4ff);
-  --color-on-given: light-dark(#ffffff, #121730);
-  --color-written: light-dark(#ff9348, #ff9d59);
-  --color-written-soft: light-dark(#ffe1cb, #5a3a2e);
-  --color-on-written: #141c42;
-  --color-gone: light-dark(#d3d8e6, #3a4368);
-  --color-on-gone: light-dark(#525b80, #b0b8d8);
+  --color-page: light-dark(#ffffff, #22272e);
+  --color-playground: light-dark(#f3f5f8, #2d333b);
+  --color-raised: light-dark(#ffffff, #373e47);
+  --color-line: light-dark(#d1d9e0, #545d68);
+  --color-header: light-dark(#0969da, #1c2128);
+  --color-ink: light-dark(#1f2328, #d5dde5);
+  --color-quiet: light-dark(#59636e, #9da7b3);
+  --color-given: light-dark(#0969da, #6cb6ff);
+  --color-on-given: light-dark(#ffffff, #1c2128);
+  --color-written: light-dark(#fb8f44, #f69d50);
+  --color-written-soft: light-dark(#ffe2cc, #5c4331);
+  --color-on-written: #1f2328;
+  --color-gone: light-dark(#d8dee4, #444c56);
+  --color-on-gone: light-dark(#59636e, #adbac7);
 }
 
 @utility page-width {
@@ -175,7 +175,7 @@
 
   .article pre {
     /* The code colors set their own background, so ours needs to win. */
-    background: light-dark(#f4f6fd, #0d1126) !important;
+    background: light-dark(#f3f5f8, #1c2128) !important;
     overflow-x: auto;
     border-radius: 12px;
     padding: 18px 20px;
@@ -209,7 +209,7 @@
   dialog::backdrop {
     overflow: hidden;
     overscroll-behavior: contain;
-    background: rgb(10 14 36 / 0.55);
+    background: rgb(16 20 26 / 0.6);
   }
 
   :root {
