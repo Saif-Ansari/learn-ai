@@ -17,7 +17,7 @@ One step at a time. Each step ends with something to look at and a yes before th
 - [ ] **6. Put it online.** Lessons not written yet stay "Planned" and can be added after launch.
   - [x] A real "Page not found" page, served with status 404 and with no React warning.
   - [x] Vercel settings in `vercel.json`, and the steps in the README.
-  - [ ] Connect the repository on Vercel and check the live site.
+  - [x] Connect the repository on Vercel and check the live site. Live at https://learn-ai-sandy-three.vercel.app (2026-12-19).
 - [ ] **7. Lessons 2, 3 and 4.** One at a time: draw, build, check.
   - [x] Lesson 2, all 10 topics.
   - [x] Lesson 3, all 10 topics.
