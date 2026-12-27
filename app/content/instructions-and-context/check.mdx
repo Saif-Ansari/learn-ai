@@ -1,0 +1,111 @@
+import { InterviewQuestion } from "~/components/interview-question";
+import { Question } from "~/components/question";
+
+## Check yourself
+
+Six questions about understanding, not memory. Each answer explains itself, so open the wrong ones too. Nothing is scored.
+
+<Question
+  number={1}
+  question="In a new session, an agent writes a new function to format dates. Your project already has one in lib/dates.ts. What is the most likely cause?"
+  options={[
+    { text: "The model is not strong enough", why: "A stronger model also cannot use a file that it has not read." },
+    { text: "The file was never on the page", right: true, why: "A file is on the page only after the agent opens it. Naming the file in your message would have put it there." },
+    { text: "The agent prefers to write its own code", why: "Nothing in the lesson supports this. When an agent knows that a helper exists, it can use it." },
+  ]}
+/>
+
+<Question
+  number={2}
+  question="You write: “I hope this does not slow down the board.” What is the main problem with this message?"
+  options={[
+    { text: "It names no action, so the easy reply is to reassure you", right: true, why: "A wish gives the model nothing to check. Ask for the check: what to measure, and what was seen." },
+    { text: "It is too short", why: "Length is not the problem. “Run the tests” is shorter and completely clear." },
+    { text: "An agent cannot measure speed", why: "An agent that can run commands can measure it. This sentence did not ask for that." },
+  ]}
+/>
+
+<Question
+  number={3}
+  question="At the start of a long session you wrote: “Never change the API client.” Three hours later, and with no later message about it, the agent edits the API client. What most likely happened?"
+  options={[
+    { text: "The instruction was too short to be noticed", why: "Short, clear instructions are usually followed. Here the rule worked at first, so something changed during those three hours." },
+    { text: "Models ignore rules that contain the word “never”", why: "Nothing suggests that. The rule was followed for the first part of the session." },
+    { text: "The session was compacted, and the early rule was lost in the summary", right: true, why: "When the page gets full, the tool replaces the conversation with a summary. Early, detailed instructions can be lost. A rule in the instruction file is safer." },
+  ]}
+/>
+
+<Question
+  number={4}
+  question="You ask: “This migration is safe, right?” The model answers yes, with reasons. How much is that answer worth?"
+  options={[
+    { text: "It is proof, because the model read the migration", why: "Reading it does not make the answer neutral. Your question asked for a yes." },
+    { text: "Very little, because the question invited agreement", right: true, why: "Models lean toward the view that the user states. Ask what could go wrong and how to test it, and then run the test." },
+    { text: "Nothing, because models cannot read SQL", why: "They can read SQL. The weak point is the question, not the skill." },
+  ]}
+/>
+
+<Question
+  number={5}
+  question="An agent gives you a config option for a library that came out last month. The option does not exist. What is the best next step?"
+  options={[
+    { text: "Have the agent read the library’s current documentation or source, then answer again", right: true, why: "The release is newer than the model’s training cutoff, so it wrote a name that only looks right. Reading the source replaces memory with facts." },
+    { text: "Ask again, and tell it to be more careful", why: "Stronger words do not add knowledge that the model never had." },
+    { text: "Restart the session", why: "A new session uses the same model with the same cutoff. You would probably get another guess." },
+  ]}
+/>
+
+<Question
+  number={6}
+  question="Which of these messages is fine to send exactly as it is?"
+  options={[
+    { text: "Update this branch.", why: "It has several readings, and one of them throws away local work." },
+    { text: "Clean up the tests.", why: "This could mean delete, rewrite, rename or reorder. A wrong reading is costly to undo." },
+    { text: "Rename tmp in this function to something clearer.", right: true, why: "Any sensible name is acceptable, and a bad one takes seconds to change. Not every gap needs closing." },
+  ]}
+/>
+
+If one of these surprised you, go back to that topic before you move on.
+
+## Interview questions
+
+Interviewers now ask how you work with AI tools, and not only whether you use them. They want to hear your judgment: what you check, and what you do not trust.
+
+Answer each question aloud, in about a minute. Then open the notes and compare.
+
+<InterviewQuestion
+  number={1}
+  question="An AI coding assistant gave you a wrong result. Walk me through how you find the cause."
+  covers={[
+    "Starts with the page: did the assistant have the fact it needed, and had it read the right file?",
+    "Then the words: could the request be read in more than one way?",
+    "Then the session: an old or conflicting instruction, or a long session that lost an early rule.",
+    "Then the model: something newer than its training cutoff, or outside what it has seen.",
+    "Fixes the cause and runs something to confirm, instead of repeating the request.",
+  ]}
+  weak="“I tell it again, more clearly, until it works.” This names no cause and no check."
+/>
+
+<InterviewQuestion
+  number={2}
+  question="Why can the same prompt give different results, and what does that change in how you work?"
+  covers={[
+    "A model picks its words partly by chance, so two runs can differ.",
+    "Clear words make the range of results smaller, but not one.",
+    "So one good run proves little. The result is checked by running tests or reading the diff.",
+    "A prompt that will be reused, in an instruction file or a script, is tried several times first.",
+  ]}
+  weak="“AI is random, so you cannot rely on it.” This is partly true, but it gives no way of working."
+/>
+
+<InterviewQuestion
+  number={3}
+  question="The assistant says your design is good. How much do you trust that?"
+  covers={[
+    "It depends on how the question was asked. A leading question invites agreement.",
+    "Asks instead for the strongest arguments against the design, or for ways it could fail.",
+    "Looks for evidence that does not depend on the model: a test, a measurement, a second reviewer.",
+    "Keeps the decision, and can explain it without saying “the AI said so”.",
+  ]}
+  weak="“It has read far more code than I have, so I trust it.” This confuses what a model has seen with a neutral judgment."
+/>

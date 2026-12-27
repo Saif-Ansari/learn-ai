@@ -1,0 +1,66 @@
+import { Sources } from "~/components/sources";
+
+Now use the lesson on real work. You need a project that you can run on your own machine, and any coding agent or chat assistant. It takes about 15 minutes.
+
+Use a project where you are allowed to use an AI tool. If it belongs to your employer, follow their rules about which tools and which code are permitted.
+
+## The task
+
+Choose one small change that you would normally hand to an agent. A good size is something you could review in five minutes: a new filter, a validation rule, or a fix for one failing test.
+
+## Step 1: write your normal message
+
+Write the message exactly as you would on a normal day. Do not send it yet.
+
+## Step 2: predict
+
+Read your message as that new engineer who has only the page. Write down three things.
+
+1. **The most likely reading.** What will the agent probably do?
+2. **One other fair reading.** What else could your words mean?
+3. **One missing fact.** What does the agent need that is not on the page?
+
+If you cannot find a second reading or a missing fact, your task may be too simple for this exercise. Choose a larger one.
+
+## Step 3: rewrite
+
+Change the message so that one reading is left.
+
+- Put the missing fact on the page. Point to a file, paste the text, or say it.
+- Add what must not happen.
+- Add where to stop.
+
+## Step 4: run it once
+
+Start a new session and send the rewritten message. Do not correct the agent while it works. You want to see what the message alone produces.
+
+## Judge the result yourself
+
+Nobody else checks this. Answer these questions honestly.
+
+- Did the agent do what you predicted in step 2? If not, which words led it somewhere else?
+- Did it use the fact you added?
+- Did it stop where you said?
+- How many follow-up messages did you need? For each one, what was the cause: a missing fact, unclear words, or one of the three limits from topic 5?
+
+Nothing here is saved or scored.
+
+## If you have five more minutes
+
+Open another new session and send your **original** message from step 1. Compare the two results.
+
+Keep in mind what one run can show. Results differ between runs, so a single comparison is a hint and not proof. If the difference matters to you, for example for a prompt your team will reuse, run each version a few times.
+
+## If it went wrong
+
+A wrong result is useful here. Ask the agent one question before you correct anything:
+
+> What in my message made you do that?
+
+The answer often points at the exact words. It is the model’s explanation after the fact, so treat it as a clue and not as a certain cause. Then rewrite the message and run it in a new session. Do not stack corrections on top of the failed attempt.
+
+<Sources checked="2026-12-28">
+
+- [Claude Code: Best practices](https://code.claude.com/docs/en/best-practices): instructions are not guaranteed to be followed, and the advice to try a prompt and fix it.
+
+</Sources>

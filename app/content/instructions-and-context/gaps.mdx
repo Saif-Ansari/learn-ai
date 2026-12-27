@@ -1,0 +1,94 @@
+import { Compare, Improved, Weak } from "~/components/compare";
+import { Prompt } from "~/components/prompt";
+import { Sources } from "~/components/sources";
+
+A reviewer left seven comments on your pull request. You type:
+
+<Prompt>Fix the review comments on this pull request.</Prompt>
+
+The agent fixes all seven. Two of them were out of date, because you had changed that code after the review. Now those two “fixes” have undone your newer work.
+
+You expected the agent to check first whether each comment still applied. A colleague would have. But the check was not in your words.
+
+## The model follows the words you wrote
+
+Anthropic’s prompting guide says that current Claude models are trained to follow instructions precisely. It adds that if you want more than the task strictly needs, you should ask for it and not count on the model to guess. Claude Code’s documentation says something close: Claude tends to read a request conservatively and build the smallest thing that satisfies it.
+
+Other models, and older ones, behave differently. Some add more than you asked for. The safe habit is the same in both cases: **do not rely on anything you did not write.**
+
+Three things are missing from prompts more often than anything else.
+
+| What is missing | Example of the words to add |
+|---|---|
+| A check | “First check whether each comment still applies to the current code. List the ones that do not.” |
+| A limit | “Change files under `src/board` only.” |
+| A stop | “Stop before you commit.” |
+
+The stop is the easiest to forget. Suppose the agent shows you a plan with six steps, and step 4 is a database migration that you want to read first. You answer “Yes, start.” That approves all six steps. This answer approves three:
+
+<Prompt>Do steps 1 to 3. Stop before step 4 and show me the migration.</Prompt>
+
+## Several readings, one result
+
+Sometimes the words are all there, but they fit more than one result.
+
+<Prompt>Update this branch.</Prompt>
+
+| A fair reading | What happens |
+|---|---|
+| Get the newest commits for this branch | Your local work stays. |
+| Put this branch on top of the newest `main` | Your commits are rewritten. |
+| Make it the same as the remote branch | Local changes that you did not push are lost. |
+
+The model still gives you one result. It is usually a common reading, here most likely the first. If you meant the third, you got the wrong result. If you meant the first and got the third, you lost work.
+
+For an action like this, describe the **end state**, and ask to see the damage before it happens:
+
+<Prompt>Make this branch the same as origin/feature-filter. I do not need my local changes. Before you do it, show me which changes will be lost.</Prompt>
+
+A simple rule follows. The more a wrong reading would cost you, the more exactly you describe the end.
+
+## Weak and improved: one React change
+
+<Compare>
+  <Weak
+    prompt="Make the task form simpler."
+    why="“Simpler” fits fewer fields, a cleaner layout, or less code. You get one of them."
+  />
+  <Improved
+    prompt="Reduce the task form to two fields: title and due date. People skip the form because it has six fields. Move the other four behind a “More options” link. Do not change the API."
+    why="It gives the end state, the reason, and a limit. The reason helps with choices you did not write down. An agent that knows people skip a long form is less likely to add a new required field."
+    limit="If your app already has a “More options” pattern somewhere and the agent does not look for it, it may build a second one."
+  />
+</Compare>
+
+The reason matters more than it seems. Anthropic’s guide says that explaining why you want something helps, because the model can generalize from the explanation. A bare rule covers only the case you wrote. A reason also covers cases you did not think of.
+
+## Why the result can differ between runs
+
+A model chooses its words partly by chance. The lesson [Writing a sentence, one token at a time](/lessons/next-token/writing) in the other path shows why. For you it means two things.
+
+- **A prompt that worked once is not proven.** Clear words make the range of results smaller. They do not make it one.
+- **A prompt you will reuse needs more than one try.** This applies to a line in an instruction file, or a prompt inside a script. Claude Code’s documentation gives the same advice for work that runs over many files: try it on three files first, see what goes wrong, and fix the prompt.
+
+## When a gap is fine
+
+You should not close every gap. That would make each message a page long, and long messages have their own cost.
+
+<Prompt>Rename tmp in this function to something clearer.</Prompt>
+
+This leaves the name open, and that is fine. Any sensible name works, and a bad one takes seconds to change.
+
+Before you send a short message, ask two questions:
+
+1. Would any reasonable reading be acceptable?
+2. Is a wrong result cheap to undo?
+
+If both answers are yes, send it. If one is no, add the check, the limit or the stop that is missing.
+
+<Sources checked="2026-12-28">
+
+- [Anthropic: Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices): precise instruction following, asking for more than the task strictly needs, and why a reason helps.
+- [Claude Code: Best practices](https://code.claude.com/docs/en/best-practices): Claude reads a request conservatively, and the advice to try a prompt on three files first.
+
+</Sources>

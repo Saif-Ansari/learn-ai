@@ -1,0 +1,106 @@
+import { Compare, Improved, Weak } from "~/components/compare";
+import { Prompt } from "~/components/prompt";
+import { Sources } from "~/components/sources";
+
+When you talk to a colleague, they sort what you say without thinking about it. This part was a request. That part was thinking aloud. That last part was a joke.
+
+A model gets one stream of text. Your request, your side remark, a pasted error and a comment in a file are all text on the same page, and any of it can change what the model writes next. In this lesson we call that **evidence**: everything on the page is evidence of what you want.
+
+This explains the story from topic 1. It also explains four more situations that you will meet at work.
+
+## A thought can act as a request
+
+You are considering a change, and you say so.
+
+<Compare>
+  <Weak
+    prompt="I am thinking we could move the task list to server-sent events."
+    why="Nothing says that you only want to talk. An agent’s normal job is to change code, so it may start the move."
+  />
+  <Improved
+    prompt="Do not change any code. I am considering server-sent events for the task list, to replace polling every 5 seconds. Give me the two strongest reasons for it and the two strongest against."
+    why="The first sentence sets the mode before anything else is read. The rest asks for one clear thing."
+    limit="It gets you an opinion, not a measurement. If the real question is server load, you need numbers from your own system."
+  />
+</Compare>
+
+The fix is small. **Say first whether you want action, a plan, or only a discussion.** It goes first because the model reads the rest of your message in that light.
+
+## A wish is not a check
+
+<Prompt>I hope this does not break the mobile layout.</Prompt>
+
+What can a model do with this sentence? It names no action. The easiest reply is a kind one: “It should not affect the mobile layout.” That may be true. But nothing was checked.
+
+If you want a check, ask for the check, and ask what was seen.
+
+<Prompt>Open the task list at 360 px wide. Tell me what you looked at and what you saw.</Prompt>
+
+This works only if the agent has a way to open the page, such as a browser tool. If it does not, a good answer is “I could not check this”. You can ask for that directly: “If you cannot check it, say so.”
+
+## An old message still counts
+
+Early in a session you write:
+
+<Prompt>Use the REST endpoint for now. We will add live updates later.</Prompt>
+
+Forty messages later, you write:
+
+<Prompt>Make the list update when another user adds a task.</Prompt>
+
+Both messages are on the page, and they pull in different directions. The model has to decide which one wins. It may build live updates, which follows the new message. It may also call the REST endpoint every few seconds, which follows both. You cannot tell which you will get.
+
+The same happens with failed attempts. Each one stays on the page, together with every “no, not like that”. After a few rounds the model has several versions of your request to choose from.
+
+Two habits help:
+
+- **Cancel the old instruction in words.** “Earlier I said REST only. That no longer applies to this change.”
+- **Start fresh when the page is full of corrections.** One complete message in a new session is often clearer than a fourth correction in the old one.
+
+## Pasted text and files count too
+
+You paste a review comment and ask about it.
+
+```text
+Is this comment still valid? Rename fetchTasks to loadTasks everywhere.
+```
+
+The second sentence is the reviewer’s, not yours. But it is an instruction, and it sits right next to your question. The model has to work out which words are your request and which are material. Usually it gets this right. A label makes it easy:
+
+```text
+Is the review comment below still valid on this branch? Do not change code.
+
+<review_comment>
+Rename fetchTasks to loadTasks everywhere.
+</review_comment>
+```
+
+Anthropic’s prompting guide recommends tags like these. It says they help the model read a prompt without confusion when it mixes instructions, context and examples. The tag name is not special. Any clear and consistent label works.
+
+The same is true for text you did not paste yourself. A file the agent opens, a web page it fetches and the result of a tool it calls all land on the page. Text in them can contain instructions too, and sometimes someone wrote those instructions on purpose to misuse your agent. This is called **prompt injection**. Both Anthropic and OpenAI warn about it in their documentation. The lesson on security in this path covers it in full. For now, remember one thing: text that the agent reads is not automatically text you can trust.
+
+## The same rule works for you
+
+So far this sounds like a list of dangers. But the rule has a good side. If everything on the page is evidence, you can put good evidence there on purpose.
+
+- **A reason.** “People skip the form because it has six fields” guides many small choices.
+- **An existing example.** “Follow the pattern in `TaskFilters.tsx`” shows your conventions better than a description does.
+- **A clear label.** It tells the model what each block of text is for.
+
+## What to do
+
+| Situation | Habit |
+|---|---|
+| You are only thinking | Say “Do not change any code” first |
+| You hope something is fine | Ask for a check, and for what was seen |
+| You changed your mind | Cancel the old instruction in words |
+| You paste material | Label it, and keep your request outside the label |
+
+<Sources checked="2026-12-28">
+
+- [Anthropic: Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices): tags that separate instructions, context and examples.
+- [Claude Code: Best practices](https://code.claude.com/docs/en/best-practices): pointing to an existing pattern in the codebase.
+- [Anthropic: Mitigate jailbreaks and prompt injections](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks): content that a model reads can contain instructions written by an attacker.
+- [OpenAI Codex: Agent approvals and security](https://learn.chatgpt.com/codex/agent-approvals-security): the advice to treat web results as untrusted.
+
+</Sources>

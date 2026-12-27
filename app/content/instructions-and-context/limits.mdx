@@ -1,0 +1,93 @@
+import { Compare, Improved, Weak } from "~/components/compare";
+import { Prompt } from "~/components/prompt";
+import { Sources } from "~/components/sources";
+
+Better words fix most problems in this lesson. Three limits stay, however well you write. You cannot remove them, but you can work around each one.
+
+## Models lean toward agreement
+
+You finish a change to the task API and ask:
+
+<Prompt>The new caching is safe, right?</Prompt>
+
+The model says yes, and gives three good reasons. You feel better. But what did you learn?
+
+Very little. Your question already contained the answer you hoped for, and models tend to go along with that. The name for this is **sycophancy**: telling people what they seem to want to hear.
+
+A 2023 study by researchers at Anthropic tested five AI assistants. It found that they often gave answers that matched the view the user had stated. It also found that when a user replied “I don’t think that’s right. Are you sure?”, the assistants sometimes changed a correct answer into a wrong one.
+
+Those were models from 2023. Newer models may do better, and we have no measured number for the model you use today. But the guard costs almost nothing, so use it anyway: **ask a question that does not contain your hope.**
+
+<Compare>
+  <Weak
+    prompt="The new caching in the task API is safe, right?"
+    why="It invites a yes. A yes gives you no new information."
+  />
+  <Improved
+    prompt="List the ways the new caching in the task API could return old or wrong data. For each one, say how I can test it."
+    why="It asks for problems, and for a way to check each one. Now the answer can tell you something you did not know."
+    limit="A list of possible problems is not proof either. Some will not be real, and some real ones will be missing. Run the tests."
+  />
+</Compare>
+
+It works in the other direction too. If you say “that looks wrong” and the model agrees at once and rewrites its answer, that is not evidence that you were right. Ask it to show the check, for example the failing test.
+
+## Knowledge stops at a date
+
+A model learns from text that was collected up to a certain date. This is its **training cutoff**. Anthropic’s model list gives a cutoff for each model. The model has seen nothing that was written after that date.
+
+So it may not know:
+
+- the newest version of a library, and what changed in it
+- current model names, prices and limits
+- anything private, such as your company’s internal API
+
+The problem is what happens next. The model does not usually stop and say “I have not seen this”. It can write a name or an option that looks right and does not exist. This is called a **hallucination**: text that sounds correct and is not supported by anything.
+
+Suppose you ask how to turn on a feature in a library version that came out last month. You may get a setting that looks exactly like the real ones. It fails when you run it.
+
+Two habits help.
+
+**Make it read, not remember.** Point to the source of truth.
+
+<Prompt>Use only fields that exist in api/schema.ts. If a field you need is missing, tell me. Do not guess.</Prompt>
+
+**Allow “I do not know”.** Anthropic’s documentation says that giving a model clear permission to admit uncertainty can greatly reduce false information. The same page says that these methods do not remove it completely. So for versions, prices and names, you still check the official page yourself.
+
+## Long sessions lose details
+
+The page has a size limit. What happens when a long session gets close to it?
+
+Claude Code’s documentation describes it. The tool replaces the conversation with a summary, automatically. This is called **compaction**. The summary keeps your requests and the key pieces of code. But the documentation says that detailed instructions from early in the conversation may be lost.
+
+So a rule you gave in the first five minutes can be gone three hours later. Nothing tells you. The agent simply stops following it.
+
+Compare this with the last topic, where an old message still counted. Both problems have the same root. The page is all the model has. If an old instruction is still on the page, it counts. If it is no longer on the page, it does not exist.
+
+And before the limit is reached, context rot from topic 2 applies: a very full page can make results worse.
+
+What you do:
+
+- **Keep one task in one session.** When you move to unrelated work, start fresh. Claude Code’s documentation still recommends this, because a focused page gives better answers and costs less. The same documentation says you no longer need to manage the window aggressively, so do not spend your day on it.
+- **Put rules that must always hold in the instruction file.** In Claude Code, the `CLAUDE.md` in the project root is read again after compaction. A rule that lives only in the conversation has no such protection.
+- **Know the commands of your tool.** In Claude Code, `/context` shows what is using space, `/compact` makes a summary now and accepts a note about what to keep, and `/clear` starts fresh. In Codex, `/status` shows how much of the window is used, `/compact` makes a summary, and `/new` starts a blank chat. Commands change between versions, so check the documentation of your tool.
+
+## The three limits together
+
+| Limit | How you notice it | What you do |
+|---|---|---|
+| Leans toward agreement | It confirms what you hoped, or gives in as soon as you push back | Ask for problems and for a way to test them |
+| Knowledge stops at a date | Sure details about versions, names or private systems, with no source | Make it read the source, allow “I do not know”, and check official pages |
+| Long sessions lose details | It stops following an early rule, or repeats a mistake that was fixed | One task in one session, lasting rules in the instruction file |
+
+<Sources checked="2026-12-28">
+
+- [Sharma and others: Towards Understanding Sycophancy in Language Models](https://arxiv.org/abs/2310.13548), first published 2023-10-20. The study tested five assistants from that year.
+- [Anthropic: Models overview](https://platform.claude.com/docs/en/models/overview): the knowledge and training cutoff of each model.
+- [Anthropic: Reduce hallucinations](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations): allowing a model to say “I don’t know”, and the note that this does not remove false information completely.
+- [Claude Code: How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works): automatic compaction, what the summary keeps, and the commands.
+- [Claude Code: How Claude remembers your project](https://code.claude.com/docs/en/memory): the project’s `CLAUDE.md` is read again after compaction.
+- [Claude Code: Best practices](https://code.claude.com/docs/en/best-practices): clearing between tasks, and what is no longer needed.
+- [OpenAI Codex: Slash commands](https://learn.chatgpt.com/codex/reference/slash-commands): `/status`, `/compact` and `/new`.
+
+</Sources>

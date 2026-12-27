@@ -1,0 +1,111 @@
+import { Prompt } from "~/components/prompt";
+import { Question } from "~/components/question";
+import { Sources } from "~/components/sources";
+
+You are working on a task board app. You open a **coding agent**: a tool such as Claude Code or Codex that can read your files, run commands and edit code for you. You type one sentence.
+
+<Prompt>I am thinking the task list could have a filter for finished tasks.</Prompt>
+
+Two minutes later the agent has changed four files. There is a new filter component, a new test, and a small change in the API client. You only wanted to talk about the idea.
+
+Was the agent wrong?
+
+## One sentence, three fair readings
+
+Look at the sentence again. An agent could do three different things with it, and each one fits your words.
+
+| What the agent could do | Why that fits your words |
+|---|---|
+| Change the code | “Could have a filter” reads as a feature request, and changing code is what an agent is for. |
+| Only give an opinion | “I am thinking” reads as an idea that you want to talk about. |
+| Ask you a question | Nothing says where the filter goes, or what “finished” means. |
+
+You had the second one in mind. The agent cannot see that. It sees only the sentence, and the sentence allows all three.
+
+A person on your team would usually get it right. They know you. They know what the team planned this week, and they heard what you said this morning. If they were not sure, they would ask.
+
+An agent sometimes asks too. But it may also pick one reading and start to work. On another day, with the same sentence, it may pick a different one. So the story above could also have ended with a short opinion and no changed files. You could not know in advance, and that is the real problem.
+
+So “Why is the model so bad at this?” is the wrong question. The useful question is:
+
+> What did the model have in front of it, and what does that text most likely ask for?
+
+This lesson teaches you to answer that question before you send a message, not after.
+
+## Try it: choose the message
+
+Now you choose the words. In each case below you know exactly what you want. Pick the message that leaves the agent **only one way** to read it. Each answer explains itself, so open the wrong ones too. Nothing is scored.
+
+<Question
+  number={1}
+  question="You want an opinion on adding a “finished tasks” filter to the task list. No code should change. Which message asks for only that?"
+  options={[
+    { text: "I am thinking the task list could have a filter for finished tasks.", why: "This is the sentence from the story. It can also be read as a request to build the filter." },
+    { text: "Do not change any code. Should the task list have a filter for finished tasks? Give me the trade-offs in five lines.", right: true, why: "It says what must not happen, asks one question, and says what the answer should look like. There is little left to guess." },
+    { text: "Is a filter a good idea?", why: "It does not say which filter, or where. You may get general advice about filters, and nothing stops the agent from starting to build one." },
+  ]}
+/>
+
+<Question
+  number={2}
+  question="The request GET /tasks is slow. You want the agent to find the cause and report it. It should not change code yet. Which message asks for only that?"
+  options={[
+    { text: "Can you make the task API faster?", why: "It does not say which request is slow. It also asks for the result, “faster”, so the agent may start to change code." },
+    { text: "GET /tasks is slow. Fix it.", why: "This names the request, but it asks for a fix. You wanted to see the cause first." },
+    { text: "GET /tasks takes about 2 seconds with 5,000 tasks. Find the cause and report it. Do not change code yet.", right: true, why: "It gives the request, the numbers, the one job to do, and where to stop." },
+  ]}
+/>
+
+<Question
+  number={3}
+  question="Three tests fail after your last commit. Before anything changes, you want to know whether the tests are wrong or the code is wrong. Which message asks for only that?"
+  options={[
+    { text: "Three tests in task-list.test.tsx fail since my last commit. Find the cause. Tell me whether the test or the code is wrong before you change anything.", right: true, why: "It says which tests, what to find out, and that nothing changes until you have the answer." },
+    { text: "The tests are failing again.", why: "This is a statement, not a request. The agent may fix something, explain something, or ask which tests you mean." },
+    { text: "Make the tests pass.", why: "An agent can meet this by changing the tests. That would hide the bug if the code was wrong." },
+  ]}
+/>
+
+The three right answers have the same shape. Each one says **what you want**, **what must not happen**, and **where to stop**. The next lesson, on prompts and acceptance criteria, turns this into a method.
+
+## What the model really gets
+
+A language model receives text, and writes the text that is likely to come next. The lesson [Language models: predicting the next token](/lessons/next-token/new-sentence) in the other path shows how that works. You do not need it to follow this one.
+
+For your daily work, three things follow from it. Each one has its own topic in this lesson.
+
+1. **The model has only the page.** Everything it knows about your task is in the text it was given. That is the tool’s own instructions, your project’s instruction files, the conversation so far, and the files and command results it has read. This text is called the **context window**. Your plans, your team’s decisions and yesterday’s session are not in it, unless something puts them there.
+2. **Everything on the page counts.** The model does not sort your words into “instructions” and “only talking”. A thought, a wish and a message from an hour ago can all change what it does next.
+3. **A gap gets filled.** When your words fit several results, the model still gives you one. It is usually a common reading, and it may not be yours.
+
+## A picture to keep
+
+Think of a very capable engineer who joined your team one minute ago and has read only this page. Anthropic’s prompting guide uses a similar picture: a brilliant new employee who does not yet know how your team works.
+
+They are fast. They know many languages and frameworks, and they want to help. But about your project they know only what the page says. If the page does not say that the “Open” filter must stay as it is, they do not know it.
+
+When a result surprises you, use the picture. Would that new engineer, with only this page, have done the same? Very often the answer is yes, and then you know that the page was the problem.
+
+The picture is not exact, and the two differences matter:
+
+- **A new engineer learns.** After a week they know your project. A model starts every new session from the page again, unless a tool saves notes for it. The topic on long sessions comes back to this.
+- **A model’s result can change between runs.** It picks its words partly by chance. Send the same message twice, and you may get two different results.
+
+Because of the second difference, nothing in this path is a rule that the model always obeys. The habits you learn here make the result you want **more likely**. You still check what you get.
+
+## What you will do in this lesson
+
+- See what is on the page before you type anything, and what is never on it.
+- Learn why a thought, a wish or an old message can act as an instruction.
+- Predict how a model reads an unclear message, and rewrite it so that one reading is left.
+- Meet three limits that no wording removes: models lean toward agreeing with you, their knowledge stops at a date, and long sessions lose details.
+- Use all of it on one real prompt in your own project.
+
+It helps if you have used a chat assistant or a coding agent before. You need nothing else.
+
+<Sources checked="2026-12-28">
+
+- [Anthropic: Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices): current Claude models are trained to follow instructions precisely, and a message such as “can you suggest some changes” may get suggestions when you wanted the change itself. It also compares the model to a new employee who lacks context.
+- [Claude Code: Best practices](https://code.claude.com/docs/en/best-practices): instructions in a prompt are not guaranteed to be followed.
+
+</Sources>

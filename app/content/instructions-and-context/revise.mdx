@@ -1,0 +1,64 @@
+import { Sources } from "~/components/sources";
+
+Come back to this page when you want the lesson again in five minutes.
+
+## The lesson in one minute
+
+Try to say it aloud first. Then compare with this version.
+
+> A model writes the text that is likely to come next. All it has is the page: the tool’s instructions, the instruction files, the conversation, and the files and command results it has read. This is the **context window**. My plans, my team’s decisions and yesterday’s session are not on it.
+>
+> Everything on the page counts. A thought can act as a request. A wish gives the model nothing to check. An old message still pulls. Pasted text can be read as an instruction.
+>
+> When my words fit several results, I still get one. So I write what I want, what must not happen, and where to stop. For a small change that is cheap to undo, a short message is fine.
+>
+> Three limits stay. Models lean toward agreeing with me, so I ask for problems and not for a yes. Their knowledge stops at a date, so I make them read the source. Long sessions lose details, so I keep one task in one session and put lasting rules in the instruction file.
+>
+> Results can differ between runs. None of this is a guarantee. It makes the result I want more likely, and I still check what I get.
+
+## Practical takeaways
+
+1. **Before a larger task, name the one fact that the agent needs and cannot see.** Then put it on the page.
+2. **Say the mode first:** change code, make a plan, or only discuss.
+3. **Add what is usually missing:** a check, a limit and a stop.
+4. **For anything that is hard to undo, describe the end state** and ask to see the damage first.
+5. **Ask for problems, not for agreement.** Then test.
+6. **Make it read, not remember,** for versions, names, prices and private systems.
+7. **When a result surprises you, ask what was on the page** before you repeat the request.
+
+## Words you now know
+
+| Word | Meaning |
+|---|---|
+| Coding agent | A tool that uses a model to read files, run commands and edit code |
+| Context window | All the text the model has for its next reply. Also the name for the size limit of that text |
+| System prompt | The tool’s own instructions to the model, which you do not see |
+| Instruction file | A file the tool loads at the start of every session, such as `CLAUDE.md` or `AGENTS.md` |
+| Token | A piece of text. Size, limits and price are counted in tokens |
+| Evidence | Our word in this lesson for anything on the page that can change what the model does |
+| Context rot | Results getting worse as the page gets fuller |
+| Compaction | Replacing a long conversation with a summary to free space |
+| Sycophancy | A model telling you what you seem to want to hear |
+| Training cutoff | The date after which the model has seen no text |
+| Hallucination | Text that sounds correct and is not supported by anything |
+| Prompt injection | Instructions hidden in text that the agent reads, written to misuse it |
+
+## What comes next
+
+You can now predict how a model reads a message. The next lesson, on prompts and acceptance criteria, gives you the parts of a complete task prompt, and a way to describe “done” so that you can check it.
+
+The lessons in this path do not depend on each other. If one of today’s topics is the one you need most, you can go straight to its lesson: context engineering, debugging incorrect responses, or security.
+
+## Learn more
+
+These are optional. The lesson is complete without them.
+
+- [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) is an article by Anthropic’s engineers. It explains why context is a limited resource, with examples from building agents.
+- [Explore the context window](https://code.claude.com/docs/en/context-window) is a page in the Claude Code documentation. It shows, step by step, what fills the window during a real session.
+- [Towards Understanding Sycophancy in Language Models](https://arxiv.org/abs/2310.13548) is the research paper behind the agreement limit. Read section 3 for the experiments.
+
+<Sources checked="2026-12-28">
+
+Each topic of this lesson lists the pages its facts were checked against. This page adds no new facts.
+
+</Sources>
