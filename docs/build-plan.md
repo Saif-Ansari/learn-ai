@@ -27,5 +27,5 @@ One step at a time. Each step ends with something to look at and a yes before th
 - [ ] **9. Second path: AI-assisted engineering.** Independent of the first path. Lessons are listed in [curriculum.md](curriculum.md).
   - [x] Home as a chooser, and one page for each path.
   - [x] Lesson 1, all 9 topics.
-  - [ ] Lesson 1 reviewed by a separate reviewer, and every finding fixed.
+  - [x] Lesson 1 reviewed once by a separate reviewer (2026-12-28). Tool claims were checked again against the official pages on the same day.
   - [ ] Lessons 2 to 18, one at a time.

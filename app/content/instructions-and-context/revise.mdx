@@ -31,23 +31,28 @@ Try to say it aloud first. Then compare with this version.
 | Word | Meaning |
 |---|---|
 | Coding agent | A tool that uses a model to read files, run commands and edit code |
+| Model | The part inside the agent that reads text and writes text |
+| Session | One conversation with the agent, from start until you close or clear it |
+| The page | Our word in this lesson for the text in the context window |
 | Context window | All the text the model has for its next reply. Also the name for the size limit of that text |
 | System prompt | The tool’s own instructions to the model, which you do not see |
 | Instruction file | A file the tool loads at the start of every session, such as `CLAUDE.md` or `AGENTS.md` |
 | Token | A piece of text. Size, limits and price are counted in tokens |
 | Evidence | Our word in this lesson for anything on the page that can change what the model does |
-| Context rot | Results getting worse as the page gets fuller |
+| Context rot | The model using the page less well as it gets fuller |
+| Prompt caching | A feature that makes the repeated part of a request cheaper for a short time |
+| End state | What should be true when the work is finished |
 | Compaction | Replacing a long conversation with a summary to free space |
 | Sycophancy | A model telling you what you seem to want to hear |
-| Training cutoff | The date after which the model has seen no text |
-| Hallucination | Text that sounds correct and is not supported by anything |
-| Prompt injection | Instructions hidden in text that the agent reads, written to misuse it |
+| Training cutoff | The date where the model’s training text ends. Also called knowledge cutoff |
+| Hallucination | A wrong answer that looks right |
+| Prompt injection | Instructions inside text that the agent reads, written by someone else to misuse it |
 
 ## What comes next
 
 You can now predict how a model reads a message. The next lesson, on prompts and acceptance criteria, gives you the parts of a complete task prompt, and a way to describe “done” so that you can check it.
 
-The lessons in this path do not depend on each other. If one of today’s topics is the one you need most, you can go straight to its lesson: context engineering, debugging incorrect responses, or security.
+You can read the lessons in this path in any order. If one of today’s topics is the one you need most, you can go straight to its lesson: context engineering, debugging incorrect responses, or security.
 
 ## Learn more
 

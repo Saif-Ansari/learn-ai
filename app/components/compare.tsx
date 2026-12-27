@@ -26,7 +26,7 @@ export function Weak({ prompt, why }: SideProps) {
   return (
     <Side label="Weak" prompt={prompt}>
       <p>
-        <strong>Why it fails:</strong> {why}
+        <strong>Why it is risky:</strong> {why}
       </p>
     </Side>
   );

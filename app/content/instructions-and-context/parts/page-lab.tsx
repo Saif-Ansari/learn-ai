@@ -3,39 +3,39 @@ import { Playground } from "~/components/playground";
 
 const facts: { text: string; onPage: boolean; why: string }[] = [
   {
-    text: "The line “Run tests with npm test” in the repository’s instruction file",
-    onPage: true,
-    why: "Coding agents load the project’s instruction file when a session starts.",
-  },
-  {
-    text: "Your team’s decision from yesterday’s meeting: the “Open” filter must not change",
-    onPage: false,
-    why: "Nothing wrote it down where the agent reads. If it matters for this task, you have to say it.",
-  },
-  {
     text: "The message you just typed",
     onPage: true,
     why: "Your message is added to the page as soon as you send it.",
   },
   {
+    text: "Your team’s decision from the meeting: the “Open” filter must not change",
+    onPage: false,
+    why: "Nobody wrote it down where the agent reads. If it matters for this task, you have to say it.",
+  },
+  {
     text: "The code in TaskList.tsx, which the agent has not opened yet",
     onPage: false,
-    why: "A file is on the page only after the agent reads it. Until then the agent can guess what is in it, but it does not know.",
+    why: "A file is on the page only after the agent reads it. Until then the model can guess what is in it, but it does not know.",
+  },
+  {
+    text: "The line “Run tests with npm test” in the repository’s instruction file",
+    onPage: true,
+    why: "Coding agents such as Claude Code and Codex load the project’s instruction file when a session starts.",
+  },
+  {
+    text: "The output of the test run that just finished",
+    onPage: true,
+    why: "The result of a command goes back to the model, so it can decide what to do next.",
+  },
+  {
+    text: "What you explained to the agent in yesterday’s session",
+    onPage: false,
+    why: "A new session does not include earlier conversations. Some tools save short notes between sessions, but in this story the tool saved none.",
   },
   {
     text: "The tool’s own instructions, which you have never seen",
     onPage: true,
     why: "They are sent to the model with every request, even though the tool does not show them to you.",
-  },
-  {
-    text: "What you explained to the agent in yesterday’s session",
-    onPage: false,
-    why: "A new session does not include earlier conversations. Some tools save short notes between sessions, and then only those notes come back.",
-  },
-  {
-    text: "The output of the test run that the agent started a moment ago",
-    onPage: true,
-    why: "The result of a command goes back to the model, so it can decide what to do next.",
   },
 ];
 

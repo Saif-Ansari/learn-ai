@@ -2,11 +2,18 @@ import { Prompt } from "~/components/prompt";
 import { Sources } from "~/components/sources";
 import { PageLab } from "./parts/page-lab";
 
-Here is the situation. You start a **new session** with a coding agent in the task board repository. The repository has an instruction file. You type one message:
+Here is the situation. You start a new session with a coding agent in the task board repository. Four things are true before you type.
+
+- The repository has an instruction file. One line in it says “Run tests with npm test”.
+- Yesterday, in another session, you explained to the agent how the filters work. The tool saved no notes.
+- Your team decided in a meeting that the “Open” filter must not change. Nobody wrote that down.
+- The task list is built in `TaskList.tsx`.
+
+You type one message:
 
 <Prompt>Add a “Done” filter next to “Open”.</Prompt>
 
-The agent starts the test run to see the current state. At this moment, which of the seven facts below are on the page? Choose for each one. Every answer explains itself.
+The agent runs the tests to see the current state. The run has just finished, and the agent has opened no file yet. At this moment, which of the seven facts below are on the page? Choose for each one. Every answer explains itself.
 
 <PageLab />
 
@@ -22,7 +29,7 @@ These are three different reasons, and they need three different fixes. You **sa
 
 ## Why this is useful at work
 
-When a result is wrong, most people repeat the request with more force. That rarely helps, because the words were often not the problem.
+When a result is wrong, most people repeat the request with more force. That often does not help, because force was not what was missing.
 
 Do this exercise in your head. It takes about ten seconds. Which fact did the result need, and was that fact on the page? Very often you find one missing fact, and one sentence fixes it.
 

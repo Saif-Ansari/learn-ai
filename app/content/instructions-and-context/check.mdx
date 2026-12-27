@@ -10,7 +10,7 @@ Six questions about understanding, not memory. Each answer explains itself, so o
   question="In a new session, an agent writes a new function to format dates. Your project already has one in lib/dates.ts. What is the most likely cause?"
   options={[
     { text: "The model is not strong enough", why: "A stronger model also cannot use a file that it has not read." },
-    { text: "The file was never on the page", right: true, why: "A file is on the page only after the agent opens it. Naming the file in your message would have put it there." },
+    { text: "The file was never on the page", right: true, why: "A file is on the page only after the agent opens it. If you name the file in your message, the agent will very likely open it." },
     { text: "The agent prefers to write its own code", why: "Nothing in the lesson supports this. When an agent knows that a helper exists, it can use it." },
   ]}
 />
@@ -20,18 +20,18 @@ Six questions about understanding, not memory. Each answer explains itself, so o
   question="You write: “I hope this does not slow down the board.” What is the main problem with this message?"
   options={[
     { text: "It names no action, so the easy reply is to reassure you", right: true, why: "A wish gives the model nothing to check. Ask for the check: what to measure, and what was seen." },
-    { text: "It is too short", why: "Length is not the problem. “Run the tests” is shorter and completely clear." },
-    { text: "An agent cannot measure speed", why: "An agent that can run commands can measure it. This sentence did not ask for that." },
+    { text: "It is too short for an agent to act on", why: "Length is not the problem. “Run the tests” is shorter and completely clear." },
+    { text: "An agent has no way to measure how fast the board is", why: "An agent that can run commands can measure it. This sentence did not ask for that." },
   ]}
 />
 
 <Question
   number={3}
-  question="At the start of a long session you wrote: “Never change the API client.” Three hours later, and with no later message about it, the agent edits the API client. What most likely happened?"
+  question="At the start of a long session you wrote: “Never change the API client.” The agent followed this for two hours. Then the tool showed that it had compacted the conversation. Later, with no new message from you about it, the agent edits the API client. What most likely happened?"
   options={[
     { text: "The instruction was too short to be noticed", why: "Short, clear instructions are usually followed. Here the rule worked at first, so something changed during those three hours." },
-    { text: "Models ignore rules that contain the word “never”", why: "Nothing suggests that. The rule was followed for the first part of the session." },
-    { text: "The session was compacted, and the early rule was lost in the summary", right: true, why: "When the page gets full, the tool replaces the conversation with a summary. Early, detailed instructions can be lost. A rule in the instruction file is safer." },
+    { text: "The model’s training cutoff passed during the session", why: "The cutoff is a fixed date from before the model was released. It does not move while you work, and it has nothing to do with what you wrote in this session." },
+    { text: "The early rule was left out of the summary", right: true, why: "Compaction replaces the conversation with a summary, and early, detailed instructions can be lost. A rule in the instruction file is safer." },
   ]}
 />
 
@@ -40,16 +40,16 @@ Six questions about understanding, not memory. Each answer explains itself, so o
   question="You ask: “This migration is safe, right?” The model answers yes, with reasons. How much is that answer worth?"
   options={[
     { text: "It is proof, because the model read the migration", why: "Reading it does not make the answer neutral. Your question asked for a yes." },
-    { text: "Very little, because the question invited agreement", right: true, why: "Models lean toward the view that the user states. Ask what could go wrong and how to test it, and then run the test." },
-    { text: "Nothing, because models cannot read SQL", why: "They can read SQL. The weak point is the question, not the skill." },
+    { text: "Very little, because the question invited agreement", right: true, why: "Models tend to go along with the view that the user states. Ask what could go wrong and how to test it, and then run the test." },
+    { text: "Nothing, because a model’s opinion about code is never useful", why: "That goes too far. The same model can find real problems when the question asks for them. The weak point is the question." },
   ]}
 />
 
 <Question
   number={5}
-  question="An agent gives you a config option for a library that came out last month. The option does not exist. What is the best next step?"
+  question="An agent gives you a config option for a library version that came out last month. The option does not exist. What is the best next step?"
   options={[
-    { text: "Have the agent read the library’s current documentation or source, then answer again", right: true, why: "The release is newer than the model’s training cutoff, so it wrote a name that only looks right. Reading the source replaces memory with facts." },
+    { text: "Have the agent read the library’s current documentation or source, then answer again", right: true, why: "The release is probably newer than the model’s training cutoff, so the model may have written a name that only looks right. Whatever the cause, reading the source replaces memory with facts." },
     { text: "Ask again, and tell it to be more careful", why: "Stronger words do not add knowledge that the model never had." },
     { text: "Restart the session", why: "A new session uses the same model with the same cutoff. You would probably get another guess." },
   ]}
@@ -59,8 +59,8 @@ Six questions about understanding, not memory. Each answer explains itself, so o
   number={6}
   question="Which of these messages is fine to send exactly as it is?"
   options={[
-    { text: "Update this branch.", why: "It has several readings, and one of them throws away local work." },
-    { text: "Clean up the tests.", why: "This could mean delete, rewrite, rename or reorder. A wrong reading is costly to undo." },
+    { text: "Update this branch to the latest.", why: "It has several readings, and one of them throws away local work." },
+    { text: "Clean up the tests in this folder.", why: "This could mean delete, rewrite, rename or reorder. A wrong reading is costly to undo." },
     { text: "Rename tmp in this function to something clearer.", right: true, why: "Any sensible name is acceptable, and a bad one takes seconds to change. Not every gap needs closing." },
   ]}
 />
@@ -104,7 +104,7 @@ Answer each question aloud, in about a minute. Then open the notes and compare.
   covers={[
     "It depends on how the question was asked. A leading question invites agreement.",
     "Asks instead for the strongest arguments against the design, or for ways it could fail.",
-    "Looks for evidence that does not depend on the model: a test, a measurement, a second reviewer.",
+    "Looks for proof that does not depend on the model: a test, a measurement, a second reviewer.",
     "Keeps the decision, and can explain it without saying “the AI said so”.",
   ]}
   weak="“It has read far more code than I have, so I trust it.” This confuses what a model has seen with a neutral judgment."

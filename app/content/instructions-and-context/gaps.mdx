@@ -10,13 +10,15 @@ The agent fixes all seven. Two of them were out of date, because you had changed
 
 You expected the agent to check first whether each comment still applied. A colleague would have. But the check was not in your words.
 
-## The model follows the words you wrote
+## Current models tend to follow the words you wrote
+
+In topic 1 the agent did more than you wanted. Here it did exactly what the words said, and less than you expected. Both come from the same place: the words were all it had.
 
 Anthropic’s prompting guide says that current Claude models are trained to follow instructions precisely. It adds that if you want more than the task strictly needs, you should ask for it and not count on the model to guess. Claude Code’s documentation says something close: Claude tends to read a request conservatively and build the smallest thing that satisfies it.
 
 Other models, and older ones, behave differently. Some add more than you asked for. The safe habit is the same in both cases: **do not rely on anything you did not write.**
 
-Three things are missing from prompts more often than anything else.
+Three things are often missing from a prompt.
 
 | What is missing | Example of the words to add |
 |---|---|
@@ -24,7 +26,7 @@ Three things are missing from prompts more often than anything else.
 | A limit | “Change files under `src/board` only.” |
 | A stop | “Stop before you commit.” |
 
-The stop is the easiest to forget. Suppose the agent shows you a plan with six steps, and step 4 is a database migration that you want to read first. You answer “Yes, start.” That approves all six steps. This answer approves three:
+The stop is the easiest to forget. Suppose the agent shows you a plan with six steps, and step 4 is a database migration that you want to read first. You answer “Yes, start.” That can be read as approval for all six steps. This answer approves three:
 
 <Prompt>Do steps 1 to 3. Stop before step 4 and show me the migration.</Prompt>
 
@@ -37,10 +39,11 @@ Sometimes the words are all there, but they fit more than one result.
 | A fair reading | What happens |
 |---|---|
 | Get the newest commits for this branch | Your local work stays. |
+| Bring the newest `main` into this branch with a merge | Your commits stay, and a merge commit is added. |
 | Put this branch on top of the newest `main` | Your commits are rewritten. |
 | Make it the same as the remote branch | Local changes that you did not push are lost. |
 
-The model still gives you one result. It is usually a common reading, here most likely the first. If you meant the third, you got the wrong result. If you meant the first and got the third, you lost work.
+The model still gives you one result. It is usually a common reading, and you cannot be sure which. If you meant the last one and got the first, you have the wrong result. If you meant the first and got the last, you lost work.
 
 For an action like this, describe the **end state**, and ask to see the damage before it happens:
 
@@ -66,14 +69,14 @@ The reason matters more than it seems. Anthropic’s guide says that explaining 
 
 ## Why the result can differ between runs
 
-A model chooses its words partly by chance. The lesson [Writing a sentence, one token at a time](/lessons/next-token/writing) in the other path shows why. For you it means two things.
+A model chooses its words partly by chance. The lesson [Writing a sentence, one token at a time](/lessons/next-token/writing) in the path “Understand and build AI” shows why. For you it means two things.
 
 - **A prompt that worked once is not proven.** Clear words make the range of results smaller. They do not make it one.
 - **A prompt you will reuse needs more than one try.** This applies to a line in an instruction file, or a prompt inside a script. Claude Code’s documentation gives the same advice for work that runs over many files: try it on three files first, see what goes wrong, and fix the prompt.
 
 ## When a gap is fine
 
-You should not close every gap. That would make each message a page long, and long messages have their own cost.
+You should not close every gap. That would make each message very long. Long messages take time to write, and every extra sentence is one more thing that can pull the model somewhere.
 
 <Prompt>Rename tmp in this function to something clearer.</Prompt>
 

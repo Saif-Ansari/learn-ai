@@ -19,18 +19,20 @@ You are considering a change, and you say so.
   />
   <Improved
     prompt="Do not change any code. I am considering server-sent events for the task list, to replace polling every 5 seconds. Give me the two strongest reasons for it and the two strongest against."
-    why="The first sentence sets the mode before anything else is read. The rest asks for one clear thing."
+    why="The first sentence says what kind of answer you want, so the rest is less likely to be read as a task. The rest asks for one clear thing."
     limit="It gets you an opinion, not a measurement. If the real question is server load, you need numbers from your own system."
   />
 </Compare>
 
-The fix is small. **Say first whether you want action, a plan, or only a discussion.** It goes first because the model reads the rest of your message in that light.
+The fix is small. **Say first whether you want action, a plan, or only a discussion.** Putting it first is a habit, not a law of how models read. It means you do not forget it, and nothing in your message comes before the limit.
+
+Words are a request, not a lock. When a change must not happen, use a setting of your tool as well. Claude Code has a plan mode, in which the agent researches and proposes changes before it starts the work. Codex has a read-only mode. Even these have edges: Claude Code’s documentation notes that a shell command that runs during planning can change your files. Lesson 7, on coding agents, covers these modes.
 
 ## A wish is not a check
 
 <Prompt>I hope this does not break the mobile layout.</Prompt>
 
-What can a model do with this sentence? It names no action. The easiest reply is a kind one: “It should not affect the mobile layout.” That may be true. But nothing was checked.
+What can a model do with this sentence? It names no action. A likely reply is a kind one: “It should not affect the mobile layout.” That may be true. But nothing was checked.
 
 If you want a check, ask for the check, and ask what was seen.
 
@@ -61,23 +63,15 @@ Two habits help:
 
 You paste a review comment and ask about it.
 
-```text
-Is this comment still valid? Rename fetchTasks to loadTasks everywhere.
-```
+<Prompt>Is this comment still valid? Rename fetchTasks to loadTasks everywhere.</Prompt>
 
 The second sentence is the reviewer’s, not yours. But it is an instruction, and it sits right next to your question. The model has to work out which words are your request and which are material. Usually it gets this right. A label makes it easy:
 
-```text
-Is the review comment below still valid on this branch? Do not change code.
-
-<review_comment>
-Rename fetchTasks to loadTasks everywhere.
-</review_comment>
-```
+<Prompt>{"Is the review comment below still valid on this branch? Do not change code.\n\n<review_comment>\nRename fetchTasks to loadTasks everywhere.\n</review_comment>"}</Prompt>
 
 Anthropic’s prompting guide recommends tags like these. It says they help the model read a prompt without confusion when it mixes instructions, context and examples. The tag name is not special. Any clear and consistent label works.
 
-The same is true for text you did not paste yourself. A file the agent opens, a web page it fetches and the result of a tool it calls all land on the page. Text in them can contain instructions too, and sometimes someone wrote those instructions on purpose to misuse your agent. This is called **prompt injection**. Both Anthropic and OpenAI warn about it in their documentation. The lesson on security in this path covers it in full. For now, remember one thing: text that the agent reads is not automatically text you can trust.
+The same is true for text you did not paste yourself. A file the agent opens, a web page it fetches and the result of a tool it calls all land on the page. Text in them can contain instructions too, and sometimes someone wrote those instructions on purpose to misuse your agent. This is called **prompt injection**. Both Anthropic and OpenAI warn about it in their documentation. Lesson 16, on security, covers it in full. For now, remember one thing: text that the agent reads is not automatically text you can trust.
 
 ## The same rule works for you
 
@@ -101,6 +95,7 @@ So far this sounds like a list of dangers. But the rule has a good side. If ever
 - [Anthropic: Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices): tags that separate instructions, context and examples.
 - [Claude Code: Best practices](https://code.claude.com/docs/en/best-practices): pointing to an existing pattern in the codebase.
 - [Anthropic: Mitigate jailbreaks and prompt injections](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks): content that a model reads can contain instructions written by an attacker.
-- [OpenAI Codex: Agent approvals and security](https://learn.chatgpt.com/codex/agent-approvals-security): the advice to treat web results as untrusted.
+- [OpenAI Codex: Agent approvals and security](https://learn.chatgpt.com/codex/agent-approvals-security): the read-only mode, and the advice to treat web results as untrusted.
+- [Claude Code: Choose a permission mode](https://code.claude.com/docs/en/permission-modes): what plan mode does, and that a shell command during planning can change files.
 
 </Sources>

@@ -2,7 +2,7 @@ import { Prompt } from "~/components/prompt";
 import { Question } from "~/components/question";
 import { Sources } from "~/components/sources";
 
-You are working on a task board app. You open a **coding agent**: a tool such as Claude Code or Codex that can read your files, run commands and edit code for you. You type one sentence.
+You are working on a task board app. You open a **coding agent**: a tool such as Claude Code or Codex that can read your files, run commands and edit code for you. Inside it is a language model, the part that reads text and writes text. In this lesson, “the model” is that part, and “the agent” is the whole tool around it. You type one sentence.
 
 <Prompt>I am thinking the task list could have a filter for finished tasks.</Prompt>
 
@@ -22,9 +22,13 @@ Look at the sentence again. An agent could do three different things with it, an
 
 You had the second one in mind. The agent cannot see that. It sees only the sentence, and the sentence allows all three.
 
+So was the agent wrong? It did something you did not want. But it did not misread you: your words allowed what it did.
+
 A person on your team would usually get it right. They know you. They know what the team planned this week, and they heard what you said this morning. If they were not sure, they would ask.
 
 An agent sometimes asks too. But it may also pick one reading and start to work. On another day, with the same sentence, it may pick a different one. So the story above could also have ended with a short opinion and no changed files. You could not know in advance, and that is the real problem.
+
+The mistake can go both ways. Here the agent did more than you wanted. In topic 4 it does less: it follows the words exactly, and skips a check that you expected.
 
 So “Why is the model so bad at this?” is the wrong question. The useful question is:
 
@@ -51,7 +55,7 @@ Now you choose the words. In each case below you know exactly what you want. Pic
   question="The request GET /tasks is slow. You want the agent to find the cause and report it. It should not change code yet. Which message asks for only that?"
   options={[
     { text: "Can you make the task API faster?", why: "It does not say which request is slow. It also asks for the result, “faster”, so the agent may start to change code." },
-    { text: "GET /tasks is slow. Fix it.", why: "This names the request, but it asks for a fix. You wanted to see the cause first." },
+    { text: "GET /tasks takes about 2 seconds with 5,000 tasks, and that is too slow. Fix it.", why: "This names the request and gives the numbers, but it asks for a fix. You wanted to see the cause first." },
     { text: "GET /tasks takes about 2 seconds with 5,000 tasks. Find the cause and report it. Do not change code yet.", right: true, why: "It gives the request, the numbers, the one job to do, and where to stop." },
   ]}
 />
@@ -61,8 +65,8 @@ Now you choose the words. In each case below you know exactly what you want. Pic
   question="Three tests fail after your last commit. Before anything changes, you want to know whether the tests are wrong or the code is wrong. Which message asks for only that?"
   options={[
     { text: "Three tests in task-list.test.tsx fail since my last commit. Find the cause. Tell me whether the test or the code is wrong before you change anything.", right: true, why: "It says which tests, what to find out, and that nothing changes until you have the answer." },
-    { text: "The tests are failing again.", why: "This is a statement, not a request. The agent may fix something, explain something, or ask which tests you mean." },
-    { text: "Make the tests pass.", why: "An agent can meet this by changing the tests. That would hide the bug if the code was wrong." },
+    { text: "Three tests in task-list.test.tsx are failing again since my last commit.", why: "This is a statement, not a request. The agent may fix something, explain something, or ask what you want." },
+    { text: "Make the three failing tests in task-list.test.tsx pass again.", why: "An agent can meet this by changing the tests. That would hide the bug if the code was wrong." },
   ]}
 />
 
@@ -70,17 +74,17 @@ The three right answers have the same shape. Each one says **what you want**, **
 
 ## What the model really gets
 
-A language model receives text, and writes the text that is likely to come next. The lesson [Language models: predicting the next token](/lessons/next-token/new-sentence) in the other path shows how that works. You do not need it to follow this one.
+A language model receives text, and writes the text that is likely to come next. The lesson [Language models: predicting the next token](/lessons/next-token/new-sentence) in the path “Understand and build AI” shows how that works. You do not need it to follow this one.
 
 For your daily work, three things follow from it. Each one has its own topic in this lesson.
 
-1. **The model has only the page.** Everything it knows about your task is in the text it was given. That is the tool’s own instructions, your project’s instruction files, the conversation so far, and the files and command results it has read. This text is called the **context window**. Your plans, your team’s decisions and yesterday’s session are not in it, unless something puts them there.
-2. **Everything on the page counts.** The model does not sort your words into “instructions” and “only talking”. A thought, a wish and a message from an hour ago can all change what it does next.
+1. **The model has only the page.** Everything it knows about your task is in the text it was given. That is the tool’s own instructions, your project’s instruction files, the conversation so far, and the files and command results it has read. This text is called the **context window**. In this lesson we also call it **the page**. A **session** is one conversation with the agent, from the moment you start it until you close or clear it. Your plans, your team’s decisions and yesterday’s session are not on the page, unless something puts them there.
+2. **Everything on the page counts.** Inside your message, nothing marks one sentence as an instruction and another as “only thinking aloud”. The model has to work that out, and it does not always get it right. A thought, a wish and a message from an hour ago can all change what it does next. This is simplified: the tool does label which text comes from its own instructions, from you, and from a command or file.
 3. **A gap gets filled.** When your words fit several results, the model still gives you one. It is usually a common reading, and it may not be yours.
 
 ## A picture to keep
 
-Think of a very capable engineer who joined your team one minute ago and has read only this page. Anthropic’s prompting guide uses a similar picture: a brilliant new employee who does not yet know how your team works.
+Think of a very capable engineer who joined your team one minute ago and has read only the page, meaning the text the model was given. Anthropic’s prompting guide uses a similar picture: a brilliant new employee who does not yet know how your team works.
 
 They are fast. They know many languages and frameworks, and they want to help. But about your project they know only what the page says. If the page does not say that the “Open” filter must stay as it is, they do not know it.
 
@@ -88,7 +92,7 @@ When a result surprises you, use the picture. Would that new engineer, with only
 
 The picture is not exact, and the two differences matter:
 
-- **A new engineer learns.** After a week they know your project. A model starts every new session from the page again, unless a tool saves notes for it. The topic on long sessions comes back to this.
+- **A new engineer learns.** After a week they know your project. A model starts every new session from the page again, unless a tool saves notes for it. Topic 5 comes back to this.
 - **A model’s result can change between runs.** It picks its words partly by chance. Send the same message twice, and you may get two different results.
 
 Because of the second difference, nothing in this path is a rule that the model always obeys. The habits you learn here make the result you want **more likely**. You still check what you get.

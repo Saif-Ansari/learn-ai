@@ -4,7 +4,7 @@ import { PagePicture } from "./parts/pictures";
 
 You open a new session in the task board repository. You have typed nothing yet. Is the page empty?
 
-It is not. A coding agent puts text on the page before you write your first word, and it keeps adding text while it works. Most surprises have a simple cause: something you thought was on the page was not, or something was on it that you forgot.
+It is not. A coding agent puts text on the page before you write your first word, and it keeps adding text while it works. Many surprises have a simple cause: something you thought was on the page was not, or something was on it that you forgot.
 
 <PagePicture />
 
@@ -13,7 +13,7 @@ It is not. A coding agent puts text on the page before you write your first word
 The details differ between tools, but the kinds of text are similar.
 
 - **The tool’s own instructions.** The makers of the tool wrote a long text that tells the model how to work as a coding agent. It is often called the **system prompt**. The tool does not show it to you, but the model gets it with every request.
-- **Instruction files.** These are files that the tool loads at the start of every session. Claude Code reads a file named `CLAUDE.md`. Codex reads `AGENTS.md`, first from its folder in your home directory and then from the project root down to the folder you are working in. A project uses this file for things like “run the tests with `npm test`”. A later lesson in this path covers how to write one.
+- **Instruction files.** These are files that the tool loads at the start of every session. Claude Code reads a file named `CLAUDE.md`. Codex reads `AGENTS.md`, first from its folder in your home directory and then from the project root down to the folder you are working in. A project uses this file for things like “run the tests with `npm test`”. Lesson 8, on repository instructions, covers how to write one.
 - **The tools the agent can use.** These are names and short descriptions of what it can do, such as reading a file, running a command or calling an outside service.
 - **Saved notes, in some tools.** Claude Code can keep short notes between sessions and load them at the start. It calls this auto memory.
 
@@ -25,9 +25,9 @@ From your first message on, the page grows.
 - Every file the agent reads.
 - The result of every command it runs.
 
-The last two add up quickly. If a test run prints 2,000 lines, then 2,000 lines are now on the page. If the agent opens ten files to find one function, all ten are there.
+The last two add up quickly. If a test run prints 2,000 lines, most or all of them are now on the page. Some tools cut very long output short. If the agent opens ten files to find one function, all ten are there.
 
-## What is never on the page
+## What is not on the page
 
 - What you meant but did not write.
 - What your team decided in a meeting or a chat.
@@ -35,19 +35,19 @@ The last two add up quickly. If a test run prints 2,000 lines, then 2,000 lines 
 - Files the agent has not opened.
 - The app as you see it in your browser, unless a tool gives the agent a screenshot or a way to open it.
 
-The fourth point causes many mistakes. **“It is in the repository” is not the same as “it is on the page”.** The agent can find a file, but only if something makes it look.
+The fourth point causes many mistakes. **“It is in the repository” is not the same as “it is on the page”.** The agent can find a file, but it has to look first. Often it does. You cannot count on it.
 
-Here is a common case. You ask for a due date on each task card. The agent writes a new function to format dates. Your project already has one, `formatDate` in `lib/dates.ts`, and now it has two. The agent did not ignore your function. It never opened that file, so for the model the function did not exist.
+Here is a common case. You ask for a due date on each task card. The agent writes a new function to format dates. Your project already has one, `formatDate` in `lib/dates.ts`, and now it has two. The agent did not ignore your function. It never opened that file, so the model had no way to know that the function was there.
 
-One sentence prevents it:
+One sentence makes this much less likely:
 
 <Prompt>Show the due date on each task card. Use formatDate from lib/dates.ts.</Prompt>
 
 ## Tokens: the unit of size and cost
 
-A **token** is a piece of text: a short word, a part of a longer word, or a punctuation mark. Models read and write tokens, and providers count size, limits and price in them. The lesson [Language models: predicting the next token](/lessons/next-token/language-model) in the other path explains tokens in more depth.
+A **token** is a piece of text: a short word, a part of a longer word, or a punctuation mark. Models read and write tokens, and providers count size, limits and price in them. The lesson [Language models: predicting the next token](/lessons/next-token/language-model) in the path “Understand and build AI” explains tokens in more depth.
 
-How many tokens a text needs depends on the model, so this lesson gives no rule of thumb. If you need the number, use the token counter of your provider.
+How many tokens a text needs depends on the model, so this lesson gives no rule of thumb. For a sense of scale: a short message is a handful of tokens, and one long source file can be thousands. If you need the number, use the token counter of your provider.
 
 The page has a maximum size, counted in tokens. People use the name **context window** for this limit too, and not only for the text itself. On the day we checked, Anthropic’s list showed a window of 1 million tokens for its current models, and 200,000 for some older ones.
 
@@ -55,7 +55,9 @@ That is a lot of room. Two things still make the size of the page your concern.
 
 **Quality.** Anthropic’s documentation says that accuracy and recall get worse as the number of tokens grows. It calls this **context rot**. So a page full of text that has nothing to do with the task can make the model worse at using the part that matters.
 
-**Cost.** The model does not keep the page between requests. Claude Code’s documentation says it sends your full conversation with every request, and again each time the agent uses a tool. A feature called prompt caching makes the repeated part cheaper. Even so, a one-line question in a session that has been open all day still uses the whole conversation.
+**Cost.** The model keeps nothing between requests. So the tool sends the page again each time. Claude Code’s documentation says it sends your full conversation with every request. An agent usually makes a new request after each file it reads or command it runs, so one message from you can mean many requests. Tokens are counted in each of them.
+
+A feature called **prompt caching** makes the repeated part cheaper for a short time. For Claude Code, the documentation gives about an hour on a subscription and five minutes with an API key. Even so, a one-line question at the end of a day-long session still sends the whole conversation with it.
 
 ## Where people go wrong
 
@@ -70,7 +72,7 @@ That is a lot of room. Two things still make the size of the page your concern.
 
 Not for a one-line change. Before a larger task, ask one question: **what does the agent need that is not on the page?**
 
-Then put it there in the cheapest way. Point to a file by its path. Paste what the agent cannot reach, such as an error from your browser. Say what exists only in your head, such as a decision. A later lesson on context engineering goes deeper into choosing between these.
+Then put it there in the cheapest way. Point to a file by its path. Paste what the agent cannot reach, such as an error from your browser. Say what exists only in your head, such as a decision. Lesson 3, on context engineering, goes deeper into choosing between these.
 
 <Sources checked="2026-12-28">
 
@@ -81,5 +83,6 @@ Then put it there in the cheapest way. Point to a file by its path. Paste what t
 - [Anthropic: Models overview](https://platform.claude.com/docs/en/models/overview): context window sizes.
 - [Anthropic: Glossary](https://platform.claude.com/docs/en/about-claude/glossary): tokens, and the advice to count them with the model you use.
 - [Claude Code: Manage costs effectively](https://code.claude.com/docs/en/costs): the full conversation is sent with every request, and prompt caching.
+- [Claude Code: Best practices](https://code.claude.com/docs/en/best-practices): how long the prompt cache lasts.
 
 </Sources>
