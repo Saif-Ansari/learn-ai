@@ -84,4 +84,6 @@ Robots, glowing brains, purple gradients, chat screens as the main layout, walls
 - The whole lesson row opens and closes its topics, not only the small arrow. It is easier to tap. Lesson 1 starts open.
 - "Free, with no login" is gone from the header. Nothing on the page suggests otherwise.
 - Every lesson screen has the theme button too.
+- Home is now only a chooser for the two paths. Each path has its own page with the same layout: title, start button, picture, "Continue" and the lesson list.
+- The header links to both paths and marks the current one. A lesson's header names its path.
 - Lessons first had one small screen for each idea, with a progress bar. The content was too thin and the bar did not help, so a topic is now one page. The lesson screens on the canvas are the old version.

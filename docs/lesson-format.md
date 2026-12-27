@@ -10,7 +10,7 @@ A lesson covers one subject. Each topic teaches one part of it, has a clear name
 - **Never leave out something that matters to save space.**
 - Headings split a topic into parts, with one idea in each.
 - More than about ten topics means the lesson covers two subjects. Split it.
-- Show how many topics there are, not minutes.
+- Show how many topics there are, not minutes. The exception is the AI-assisted engineering path: each of its lessons is planned as one session of 30 to 45 minutes, so the path also shows "about N min".
 
 Every topic that teaches something answers these questions:
 
@@ -21,6 +21,18 @@ Every topic that teaches something answers these questions:
 5. When should I use it, and when not?
 
 A lesson ends with **Try it**, **Check yourself** (four to six questions, where every answer explains why) and **Explain it in one minute** (a summary in spoken style, the new words, and what comes next).
+
+## Lessons in the AI-assisted engineering path
+
+These lessons teach a way of working, so they add practice to the format above.
+
+- The first topic is a real situation from a developer's day, not a definition.
+- Topics that teach show a **weak** message and an **improved** one, with why the second works better and where it still fails.
+- After **Try it** comes **Apply it**: a task the reader does in their own project, with questions to judge the result themselves.
+- **Check yourself** is followed by two or three **interview questions**, each with notes on what a strong answer covers.
+- The last topic is **Revise**: the summary, practical takeaways, the new words and what comes next.
+- Model behavior is never written as certain. A habit makes a result more likely, and the reader still checks.
+- Examples are fictional. Nothing comes from a private or employer project.
 
 "Go deeper" is an optional, closed section for math, papers and edge cases. A lesson must make sense without it.
 

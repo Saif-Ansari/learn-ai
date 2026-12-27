@@ -238,6 +238,11 @@
   .on-header :focus-visible {
     outline-color: #ffffff;
   }
+
+  /* A white card inside the blue header needs the usual color again. */
+  .on-header .off-header :focus-visible {
+    outline-color: var(--color-given);
+  }
 }
 
 @layer components {

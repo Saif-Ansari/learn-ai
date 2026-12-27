@@ -1,11 +1,15 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { createRoutesStub } from "react-router";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { part1, part2 } from "../curriculum";
+import { engineering, learningPaths, part1, part2 } from "../curriculum";
 import { savePlace, setRead } from "../progress";
+import Engineering from "./engineering";
 import Home from "./home";
+import Understand from "./understand";
 
-const App = createRoutesStub([{ path: "/", Component: Home }]);
+const App = createRoutesStub([{ path: "/", Component: Understand }]);
+const HomeApp = createRoutesStub([{ path: "/", Component: Home }]);
+const EngineeringApp = createRoutesStub([{ path: "/", Component: Engineering }]);
 
 beforeEach(() => localStorage.clear());
 afterEach(cleanup);
@@ -43,4 +47,19 @@ test("a lesson marked as read says so, and can be undone", () => {
   expect(screen.getByText("Read")).toBeTruthy();
   act(() => setRead("ai-and-llms", false));
   expect(screen.queryByText("Read")).toBeNull();
+});
+
+test("Home offers both paths, and each one opens its own page", () => {
+  render(<HomeApp />);
+  for (const { title, home } of learningPaths) {
+    expect(screen.getByRole("link", { name: `Open this path: ${title}` }).getAttribute("href")).toBe(home);
+  }
+});
+
+test("the engineering path shows every lesson, and its written lesson opens", () => {
+  render(<EngineeringApp />);
+  const lessons = engineering.flatMap((m) => m.lessons);
+  expect(lessons).toHaveLength(18);
+  for (const { title } of lessons) expect(screen.getByText(title)).toBeTruthy();
+  expect(screen.getByRole("link", { name: /The six parts of a task prompt$/ }).getAttribute("href")).toBe("/lessons/task-prompts/six-parts");
 });

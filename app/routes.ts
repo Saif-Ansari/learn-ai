@@ -6,6 +6,8 @@ const topics = places.map(({ path, lesson, topic }) => route(path, `content/${le
 
 export default [
   index("routes/home.tsx"),
+  route("understand", "routes/understand.tsx"),
+  route("engineering", "routes/engineering.tsx"),
   layout("routes/lesson.tsx", topics),
   route("*", "routes/not-found.tsx"),
 ] satisfies RouteConfig;

@@ -16,7 +16,7 @@ export default function Lesson() {
 }
 
 function LessonFrame({ place }: { place: Place }) {
-  const { path, lesson, topic, number } = place;
+  const { path, learningPath, lesson, topic, number } = place;
   const topicsSheet = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const shownPath = useRef(path);
@@ -36,10 +36,16 @@ function LessonFrame({ place }: { place: Place }) {
       <meta name="description" content={`${lesson.title}. Topic ${number}: ${topic.title}`} />
 
       <header className="sticky top-0 z-10 flex h-15 items-center gap-1 border-b border-line bg-page px-3 lg:px-8">
-        <Link to="/" className="mr-auto flex min-h-11 items-center gap-3 px-2 text-[17px] font-extrabold">
+        <Link to="/" className="flex min-h-11 items-center gap-3 px-2 text-[17px] font-extrabold">
           <Logo />
           Learn AI
         </Link>
+        {/* Says which path this lesson belongs to, and leads back to its list. */}
+        <Link to={`${learningPath.home}#path`} className="hidden min-h-11 items-center gap-3 px-1 text-quiet underline-offset-3 hover:underline md:flex">
+          <span aria-hidden="true">/</span>
+          {learningPath.title}
+        </Link>
+        <span className="mr-auto" />
         <button
           type="button"
           aria-haspopup="dialog"
@@ -55,8 +61,8 @@ function LessonFrame({ place }: { place: Place }) {
       <div className="lg:grid lg:grid-cols-[320px_minmax(0,1fr)]">
         <nav aria-label="Topics in this lesson" className="hidden border-r border-line lg:block">
           <div className="sticky top-15 max-h-[calc(100dvh-60px)] overflow-y-auto px-5 py-8">
-            <Link to="/#path" className="mb-3 flex min-h-11 items-center px-3 text-quiet underline-offset-3 hover:underline">
-              All lessons
+            <Link to={`${learningPath.home}#path`} className="mb-3 flex min-h-11 items-center px-3 text-quiet underline-offset-3 hover:underline">
+              All lessons in {learningPath.title}
             </Link>
             <p className="mb-4 px-3 text-lg leading-snug font-extrabold">{lesson.title}</p>
             <TopicList lesson={lesson} current={place} isPage />
@@ -101,9 +107,11 @@ function ReadButton({ lessonId }: { lessonId: string }) {
 }
 
 function PreviousAndNext({ place }: { place: Place }) {
-  const index = places.indexOf(place);
-  const previous = places[index - 1];
-  const next = places[index + 1];
+  // The two learning paths are independent, so Previous and Next stay inside one.
+  const inPath = places.filter((other) => other.learningPath === place.learningPath);
+  const index = inPath.indexOf(place);
+  const previous = inPath[index - 1];
+  const next = inPath[index + 1];
   const name = (other: Place, word: string) => (other.lesson === place.lesson ? word : `${word} lesson: ${other.lesson.title}`);
 
   return (
@@ -114,7 +122,7 @@ function PreviousAndNext({ place }: { place: Place }) {
           {previous.topic.title}
         </Link>
       )}
-      <Link to={next?.path ?? "/"} className="page-link order-first sm:order-none sm:col-start-2 sm:text-right">
+      <Link to={next?.path ?? `${place.learningPath.home}#path`} className="page-link order-first sm:order-none sm:col-start-2 sm:text-right">
         <span className="text-base text-quiet">{next ? name(next, "Next") : "End of the last lesson"}</span>
         {next?.topic.title ?? "Back to the learning path"}
       </Link>

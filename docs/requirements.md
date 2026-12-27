@@ -18,9 +18,19 @@ Any developer who wants to understand AI and add it to apps. Readers know basic 
 
 ## Features
 
+### Two paths
+- **Understand and build AI** explains how an LLM works inside, then how to build one into an app.
+- **AI-assisted engineering** teaches how to work well with coding agents, check what they write, and handle AI-assisted interviews.
+- The paths are independent. No lesson is locked, and a reader can open any lesson in either path.
+- Previous and Next stay inside one path.
+
 ### Home
-- Says what the app is in one sentence, with one clear button to start.
-- Shows the whole learning path: modules, lessons, and what each module needs first.
+- Says what the app is in one sentence, and offers the two paths as two equal cards.
+- A returning reader sees "Continue" with the exact lesson and topic.
+
+### Path page
+- Each path has its own page with the same layout: what the path is, one clear button to start, and "Continue".
+- Shows the whole learning path: modules, lessons, and what each module needs or what helps first.
 - A lesson on the path shows how many topics it has, and opens to show their names. The reader can start from any of them.
 - A lesson opens directly from the path. Lessons that are not ready say "Planned" and do not open.
 - A returning reader sees "Continue" with the exact lesson and topic.
@@ -77,4 +87,4 @@ Add them only when a lesson cannot teach its idea without one. Before that, all 
 
 ## Not in the first version
 
-Accounts, scores, streaks, certificates, comments, a chatbot tutor, live AI calls, a backend, other languages.
+Accounts, scores, streaks, habit tracking, certificates, comments, a chatbot tutor, live AI calls, a backend, other languages.

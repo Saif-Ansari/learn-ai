@@ -24,3 +24,8 @@ One step at a time. Each step ends with something to look at and a yes before th
   - [x] Lesson 4, all 9 topics.
   - [x] All four lessons reviewed once (2026-12-18). What the review found is now in "Mistakes we made before" in [lesson-format.md](lesson-format.md).
 - [ ] **8. Review Module 1.** Decide whether to continue, and what to change, before planning Module 2.
+- [ ] **9. Second path: AI-assisted engineering.** Independent of the first path. Lessons are listed in [curriculum.md](curriculum.md).
+  - [x] Home as a chooser, and one page for each path.
+  - [x] Lesson 1, all 9 topics.
+  - [ ] Lesson 1 reviewed by a separate reviewer, and every finding fixed.
+  - [ ] Lessons 2 to 18, one at a time.

@@ -1,57 +1,46 @@
-import { Link } from "react-router";
 import { ContinueCard } from "../components/continue-card";
-import { LaterModules, LearningPath } from "../components/learning-path";
-import { NextTokenPicture } from "../components/next-token-picture";
-import { ThemeButton } from "../components/theme-button";
-import { Logo } from "../components/tokens";
-import { topicPath } from "../curriculum";
+import { PathCards } from "../components/path-cards";
+import { SiteNav } from "../components/site-nav";
 
+const facts = [
+  { title: "Try it, then read why", text: "Most topics let you change something before the text explains it." },
+  { title: "One page for each topic", text: "Short pages with a clear name, so you can stop and come back." },
+  { title: "No login", text: "Your place and what you marked as read stay on this device." },
+];
+
+/** Home only chooses a path. Each path has its own page, and both work the same way. */
 export default function Home() {
   return (
     <>
-      <title>Learn AI: understand how LLMs really work</title>
-      <meta name="description" content="Understand AI from the inside out, then build with it. Free, interactive lessons for developers." />
+      <title>Learn AI: understand it, then work with it</title>
+      <meta name="description" content="Free, interactive lessons for developers: how LLMs work, and how to use AI well in engineering work." />
       <header className="on-header bg-header text-white">
-        <nav aria-label="Main" className="page-width flex items-center justify-between py-2">
-          <span className="flex items-center gap-3 text-lg font-extrabold">
-            <Logo onBlue />
-            Learn AI
-          </span>
-          <div className="flex items-center gap-2 sm:gap-4">
-            <a href="#path" className="flex min-h-11 items-center text-[17px] font-semibold underline underline-offset-4">
-              Learning path
-            </a>
-            <div className="-mr-2.5">
-              <ThemeButton />
-            </div>
-          </div>
-        </nav>
-        <div className="page-width flex flex-col gap-9 pt-7 pb-10 lg:flex-row lg:items-center lg:gap-18 lg:pt-14 lg:pb-20">
-          <div className="space-y-5.5 lg:flex-1">
-            <h1 className="text-[44px] leading-[1.08] font-extrabold tracking-tight text-balance lg:text-[64px] xl:text-[72px]">
-              Understand how LLMs really work
-            </h1>
-            <p className="max-w-[560px] text-xl leading-normal lg:text-[22px]">
-              Clear, interactive lessons for developers. Open the model, change things, and see why it answers the way it does.
-            </p>
-            <Link
-              to={topicPath("ai-and-llms", "what-is-ai")}
-              className="inline-flex min-h-[52px] items-center rounded-xl bg-white px-6 text-lg font-semibold text-[#141c42]"
-            >
-              Start lesson 1
-            </Link>
-          </div>
-          <div className="text-ink">
-            <NextTokenPicture />
-          </div>
+        <SiteNav />
+        <div className="page-width pt-6 pb-10 lg:pt-10 lg:pb-16">
+          <h1 className="text-[40px] leading-[1.08] font-extrabold tracking-tight text-balance lg:text-[56px]">
+            Understand AI, and work well with it
+          </h1>
+          <p className="mt-4 mb-8 max-w-[680px] text-xl leading-normal lg:mb-10 lg:text-[22px]">
+            Clear, interactive lessons for developers, in two paths. They are independent, so start with either one.
+          </p>
+          <PathCards />
         </div>
       </header>
-      <main>
-        <div className="page-width">
-          <ContinueCard />
-          <LearningPath />
-        </div>
-        <LaterModules />
+      <main className="page-width pb-16">
+        <ContinueCard />
+        <section aria-labelledby="how-title" className="pt-12 lg:pt-16">
+          <h2 id="how-title" className="text-[30px] leading-tight font-extrabold tracking-tight lg:text-4xl">
+            How the lessons work
+          </h2>
+          <ul className="mt-6 grid gap-6 sm:grid-cols-3 lg:gap-10">
+            {facts.map(({ title, text }) => (
+              <li key={title} className="space-y-1.5 border-t-3 border-ink pt-4">
+                <h3 className="text-xl leading-tight font-extrabold">{title}</h3>
+                <p className="text-[17px] text-quiet">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
       </main>
     </>
   );

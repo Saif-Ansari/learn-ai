@@ -1,6 +1,6 @@
 # Curriculum
 
-42 lessons in two parts. **Module → Lesson → Topic.** **Part 1 is the focus now, and Module 1 is built first.**
+Two independent paths. **Understand and build AI** has 42 lessons in two parts, listed first. **AI-assisted engineering** has 18 lessons, listed at the end. **Module → Lesson → Topic.** **Part 1 is the focus now, and Module 1 is built first.**
 
 No jumps: a lesson uses only what earlier lessons taught, or what "Needed first" lists.
 
@@ -128,3 +128,65 @@ Each lesson lists the exact pages it was checked against.
 ## Before a lesson is published
 
 Use the checklist in [lesson-format.md](lesson-format.md).
+
+## Path 2: AI-assisted engineering
+
+18 lessons in 5 modules, for developers who use coding agents such as Claude Code and Codex at work. Each lesson is one session of 30 to 45 minutes. The lessons can be read in any order, and none needs the first path. "Helpful first" is a suggestion only.
+
+### Module 1: Prompts and context
+**Helpful first:** some use of a chat assistant or a coding agent
+
+| # | Lesson |
+|---|---|
+| 1 | How language models process instructions and context |
+| 2 | Effective prompts and acceptance criteria |
+| 3 | Context engineering and token management |
+| 4 | Structured outputs and examples |
+| 5 | Task decomposition and planning |
+| 6 | Debugging incorrect AI responses |
+
+#### Topics in lesson 1
+
+1. Why did the agent do that?
+2. The context window: all the model has
+3. Everything on the page is evidence
+4. How the model fills a gap
+5. Agreement, old knowledge and long sessions
+6. Try it: what can the model see?
+7. Apply it: read your own prompt as the model does
+8. Check yourself and interview questions
+9. Revise in five minutes
+
+Lesson 2 has its topic names only. The topics of each later lesson are agreed before it is written.
+
+### Module 2: Coding agents
+
+| # | Lesson |
+|---|---|
+| 7 | Claude Code, Codex and coding agents |
+| 8 | Repository instructions and persistent context |
+| 9 | Skills, tools, MCP, hooks and subagents |
+
+### Module 3: Engineering work
+
+| # | Lesson |
+|---|---|
+| 10 | Understanding unfamiliar codebases |
+| 11 | AI-assisted feature development |
+| 12 | AI-assisted debugging and testing |
+| 13 | Reviewing AI-generated code |
+| 14 | Architecture and technical decisions with AI |
+
+### Module 4: Scale and safety
+
+| # | Lesson |
+|---|---|
+| 15 | Agent workflows and parallel development |
+| 16 | Security, privacy, permissions and prompt injection |
+| 17 | Evaluation, reliability, cost and performance |
+
+### Module 5: Interviews
+
+| # | Lesson |
+|---|---|
+| 18 | AI-assisted coding interviews and practical assessments |
