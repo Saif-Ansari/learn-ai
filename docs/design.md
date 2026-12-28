@@ -28,7 +28,7 @@ Models read and write tokens. So the design shows text as tokens wherever it hel
 | Playground background | `#f3f5f8` | `#2d333b` |
 | Home header | `#0969da` | `#1c2128` |
 | Text | `#1f2328` | `#d5dde5` |
-| Quiet text | `#59636e` | `#9da7b3` |
+| Quiet text | `#59636e` | `#a4aeba` |
 | Blue pieces | `#0969da` | `#6cb6ff` |
 | Orange pieces | `#fb8f44` | `#f69d50` |
 
