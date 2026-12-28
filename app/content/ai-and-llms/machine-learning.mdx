@@ -16,7 +16,7 @@ Four words describe everything in that picture:
 - **Training** is the step that looks at the examples and works out numbers from them.
 - The **model** is the result: those numbers, and the way to use them.
 
-Training happens first and can take long. Using the model happens later, once for each new message, and is fast. This second step is called **inference**. Keep the two apart in your mind: when you use a trained model, it is not learning from you.
+Training happens first and can take long. Using the model happens later, once for each new message, and is fast. This second step is called **inference**. Keep the two apart in your mind: when you use a trained model, its numbers do not change. A provider may still save what you send and use it to train a later version.
 
 ## How a spam filter learns
 
@@ -53,7 +53,7 @@ Three things are worth noticing.
 
 **Being right on its own examples proves nothing.** With 10 messages it gets all 10 right, then catches only 24 of 122 spam messages in the test, and blocks 26 good ones. It remembered, but it did not learn much. With so few examples, almost any model does this: there is too little data to tell a real clue from chance. When a model fits its training data well but fails on new data, this is called **overfitting**.
 
-**More examples help a lot, and then less and less.** From 100 to 1,000 messages it goes from 54 to 112 caught. Four times more data after that, all 4,159 messages, catches only 5 more spam but also blocks 2 more good messages. In total it is right for 986 messages instead of 983, only 3 more.
+**More examples help a lot, and then less and less.** From 100 to 1,000 messages it goes from 54 to 112 caught, and it blocks 7 good messages instead of 3. Four times more data after that, all 4,159 messages, catches only 5 more spam but also blocks 2 more good messages. In total it is right for 986 messages instead of 983, only 3 more.
 
 **One number can hide the truth.** With 10 examples it already decides 876 of the 1,000 messages correctly. This share of all decisions that are right is called **accuracy**, and 87.6% sounds good. But a filter that never blocks anything would be right 878 times, because most messages are good. Always ask what kinds of mistakes are behind the number.
 

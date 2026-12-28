@@ -23,7 +23,9 @@ export function BendLab() {
   const bend = mode === "relu" ? relu : (n: number) => n;
   const output = (time: number) => bend(low - time) + bend(time - high) - 20;
   const right = requests.filter((r) => output(r.time) > 0 === r.bad).length;
-  const line: Point[] = Array.from({ length: 101 }, (_, i) => [i * 10, output(i * 10)]);
+  // Keep the line inside the picture, as the dots are kept: without ReLU the output can be far below it.
+  const inside = (n: number) => Math.max(-390, Math.min(390, n));
+  const line: Point[] = Array.from({ length: 101 }, (_, i) => [i * 10, inside(output(i * 10))]);
 
   return (
     <Playground title="Find the responses that are too fast or too slow" source="Calculated in your browser. The response times are invented.">
@@ -38,7 +40,7 @@ export function BendLab() {
           x={{ min: 0, max: 1000, name: "response time, ms" }}
           y={{ min: -400, max: 400, name: "Output. Above the line means: raise an alarm." }}
           lines={[{ points: line, kind: "quiet" }]}
-          dots={requests.map(({ time, bad }) => ({ at: [time, Math.max(-390, Math.min(390, output(time)))], kind: bad ? "orange" : "blue" }))}
+          dots={requests.map(({ time, bad }) => ({ at: [time, inside(output(time))], kind: bad ? "orange" : "blue" }))}
         />
       </div>
       <p className="mt-3">Orange squares should be above the line. Blue circles should be below it.</p>

@@ -38,7 +38,7 @@ Two neurons can. The first one speaks when an answer is too fast, the second whe
 
 - The weights are fixed: −1 for neuron 1 and +1 for neuron 2. Each one gets the response time as its only input.
 - The sliders set the biases. Neuron 1 calculates `faster than − time`, so its bias is the slider value. Neuron 2 calculates `time − slower than`, so its bias is minus the slider value.
-- A third neuron adds the two results and subtracts 20. Above 0 means: raise an alarm.
+- A third neuron adds the two results and subtracts 20. Above 0 means: raise an alarm. The −20 is this neuron’s bias. It keeps normal responses below 0, so a response must be more than 20 ms past a limit before the alarm starts.
 
 Find limits that separate all ten responses. Then switch ReLU off.
 
@@ -46,7 +46,7 @@ Find limits that separate all ten responses. Then switch ReLU off.
 
 With ReLU, the output is high on the left, flat in the middle and high on the right. Each neuron is silent where the other one works.
 
-Without ReLU, the line becomes perfectly flat. The first neuron calculates `faster than − time` and the second `time − slower than`. Added together, the time disappears. They are one sum again, and here that sum does not even depend on the input.
+Without ReLU, the line becomes perfectly flat. If it is too low for the picture, it is drawn at the bottom edge. The first neuron calculates `faster than − time` and the second `time − slower than`. Added together, the time disappears. They are one sum again, and here that sum does not even depend on the input.
 
 With one input, two neurons give two bends, and ten neurons give up to ten. With enough of them, you can follow nearly any curve as closely as you want, in the same way that many short straight lines can draw a circle. That is why networks are so flexible. It does not say that training will *find* the right bends, or that you have enough data. Those are separate problems.
 
@@ -84,7 +84,7 @@ It is the same build as the response times, with two neurons that each watch one
 
 They all do the same job: they are not straight, so layers can build on each other. You rarely need to choose. Use what the kind of network normally uses.
 
-Sigmoid was once the normal choice between layers. It is nearly flat for large and small inputs, and that makes deep networks very slow to train. Lesson 3 explains why. ReLU avoids that for positive sums, and it is very cheap to calculate.
+Sigmoid was once the normal choice between layers. It is nearly flat for large positive and large negative sums, and that makes deep networks very slow to train. Lesson 3 explains why. ReLU avoids that for positive sums, and it is very cheap to calculate.
 
 ## Where ReLU fails
 

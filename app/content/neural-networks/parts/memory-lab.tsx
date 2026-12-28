@@ -26,7 +26,7 @@ export function MemoryLab() {
   const [parameters, setParameters] = useState(7e9);
   const [bits, setBits] = useState(16);
   return (
-    <Playground title="How much memory do the parameters need?" source="Parameters × bits ÷ 8, with 1 GB as 1,000,000,000 bytes. Running a model needs more than this.">
+    <Playground title="How much memory do the parameters need?" source="Parameters × bits ÷ 8, with 1 GB as 1,000,000,000 bytes. Model sizes are rounded, so 7B counts as 7,000,000,000. Running a model needs more than this.">
       <div className="space-y-4">
         <Choice label="Model" options={models} value={parameters} onChange={setParameters} />
         <Choice label="Space for each parameter" options={sizes} value={bits} onChange={setBits} />

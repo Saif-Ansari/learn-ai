@@ -28,7 +28,7 @@ Six questions about understanding, not memory. Each answer explains itself, so o
   options={[
     { text: "It needs more layers", why: "More layers can make this worse. A bigger model can remember its examples even more easily." },
     { text: "It remembered the examples, or real data looks different", right: true, why: "The first is overfitting. The second means the training data was not like real life. A test on separate, realistic data would have shown either one." },
-    { text: "There is a bug in the code that uses it", why: "That is possible and worth checking, but this pattern usually comes from the data and the way the model was tested." },
+    { text: "The model forgot part of its training after it was deployed", why: "A trained model’s numbers do not change while it is used, so it cannot forget. The difference comes from the data and the way the model was tested." },
   ]}
 />
 

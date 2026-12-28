@@ -33,9 +33,11 @@ Try to say what one hidden neuron looks for. Sometimes you can guess: ink on the
 Using the network from input to output is called a **forward pass**. In code it is two lines:
 
 ```ts
-const inside = layer(pixels, hidden).map(relu); // 64 numbers -> 16 numbers
-const scores = layer(inside, output); // 16 numbers -> 10 numbers
+const inside = runLayer(hidden, pixels).map(relu); // 64 numbers -> 16 numbers
+const scores = runLayer(output, inside); // 16 numbers -> 10 numbers
 ```
+
+`runLayer` calculates every neuron of one layer. The topic “In code” shows it in full.
 
 There is no loop that waits for something, and no branch that depends on the input. The same calculation runs for every picture, so it always takes about the same time.
 
@@ -59,7 +61,7 @@ Our network has 16 hidden neurons. That size was chosen before we looked at any 
 
 There is a lot to read in these bars:
 
-- **Too narrow is worse than no hidden layer at all.** With 2 hidden neurons, everything about the picture must fit into two numbers. Information is lost, and the output layer cannot get it back.
+- **Too narrow is worse than no hidden layer at all.** With 2 hidden neurons, everything about the picture must fit into two numbers. Information is lost, and the output layer cannot get it back. In the bars above, even 4 and 8 hidden neurons stay below the network with no hidden layer.
 - **Then each step helps less.** From 16 to 32 neurons, the size doubles for a gain of 0.6 points. From 32 to 64, there is nothing to see.
 - **The simple version is close behind.** For this task, the hidden layer is worth very little.
 

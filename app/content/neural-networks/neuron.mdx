@@ -49,7 +49,7 @@ These ten neurons alone get 1,704 of the 1,797 test digits right, or 94.8%. That
 
 ## What one neuron cannot do
 
-Adding up has one basic limit: each input always pushes in the same direction. More lines always mean more points. A neuron cannot say “very small changes and very large changes need a second look, but medium ones are fine”. That rule is bad at both ends, and a neuron can only lean one way. The next topic starts with exactly this shape.
+Adding up has one basic limit: each input always pushes in the same direction. More lines always mean more points. A neuron cannot say “very small changes and very large changes need a second look, but medium ones are fine”. That rule says yes at both ends and no in the middle. A neuron can only lean one way. The next topic starts with exactly this shape.
 
 Combining inputs has a limit too. Take two inputs, each 0 or 1: “the change edits code” and “the change edits tests”. You want a review when *exactly one* of them is true. Code without tests is risky. Tests without code can mean that someone changed a test to make it pass. Both together, or neither, are fine. No weights and bias can give this. Each input is judged alone, and then everything is added, so “edits code” cannot count as good in one case and bad in the other.
 
