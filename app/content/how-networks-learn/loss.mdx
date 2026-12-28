@@ -7,7 +7,7 @@ To improve, training needs to know **how wrong** the network is, as one number. 
 
 You might expect the number to be simple: the share of wrong answers. It is what you want in the end. But it is useless for training.
 
-Think about one digit. The network says 5 with a score a little above 9, and the writer meant 9. Change one weight a little: the scores move a little, and the answer is still 5. The share of wrong answers did not change, so it gives no direction. Only at one exact point does the answer flip. For almost every small change, the count stays the same.
+Think about one digit. The writer meant 9. The network gives the digit 5 a slightly higher score than the digit 9, so it answers 5. Change one weight a little: the scores move a little, and the answer is still 5. The share of wrong answers did not change, so it gives no direction. Only at one exact point does the answer flip. For almost every small change, the count stays the same.
 
 Training needs a number that changes **smoothly**, a little for every small change in the weights. So we look not only at the answer, but at how sure the network was.
 

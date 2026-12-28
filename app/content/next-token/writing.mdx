@@ -42,7 +42,7 @@ Chat products usually pick by chance, but not freely. Two kinds of setting contr
 - **Temperature** makes the chances sharper or flatter before picking. The network’s scores are divided by the temperature before softmax turns them into chances. A low temperature, such as 0.5, makes the gaps between scores wider, so the chances get sharper: close to always taking the likeliest. A high temperature, such as 1.5, makes the gaps smaller, so the chances get flatter and rare tokens become more likely.
 - **Top-k and top-p** cut off the long tail of unlikely tokens, so that a token with a chance of 0.01% is almost never picked. **Top-k** keeps only the k likeliest tokens, such as the top 50. **Top-p** keeps the smallest set of likeliest tokens whose chances add up to p, such as 90%. Then the model picks by chance among the tokens that are left.
 
-Module 4 has a full lesson on these settings, with a playground. For now, remember two things that matter when you use an API:
+Not every API lets you change these settings. Some providers fix them for their newer models, so check your provider’s documentation. The later lesson “Sampling: temperature, top-k, top-p” covers them in full, with a playground. For now, remember two things that matter when you use an API:
 
 - **The same request can give a different answer.** That is sampling, not a bug. Write tests that accept more than one exact text.
 - **Low randomness does not make answers true.** It makes them more repeatable. A wrong answer can be repeated perfectly.

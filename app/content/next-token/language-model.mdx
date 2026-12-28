@@ -32,9 +32,9 @@ The text before the next token is the **context**. A good language model uses al
 
 In “A job”, everything after the first sentence is the same. Only the job at the start is different, and the chances change completely: “fly” 62.8% for the pilot, “cook” 69.1% for the chef. The model connected a word at the start of the text with the end of it.
 
-In “An evening”, both texts end with “and plays the”, and the first sentence names a different hobby. After the piano text, “piano” gets 47.6%, a clear answer. After the tennis text, the result is much weaker: “game” 9.1%, “piano” 8.8%, and “tennis” only 5.4%. The model noticed that this text is about a sport, but not strongly enough to pick “tennis”. GPT-2 small is a small, old model, and it only partly follows the context here. Larger models use the context much more reliably.
+In “An evening”, both texts end with “and plays the”, and the first sentence names a different hobby. After the piano text, “piano” gets 47.6%, a clear answer. After the tennis text, the result is much weaker: “game” 9.1%, “piano” 8.8%, and “tennis” only 5.4%. The start of the text clearly changed the chances: “game” is now the first choice. Do not read the low number for “tennis” as a failure. English says “plays tennis” and not “plays the tennis”, so “tennis” fits badly after “the”. GPT-2 small is a small, old model. Larger models use the context more reliably.
 
-How much text the model can look at is its **context window**. For GPT-2 it is 1,024 tokens. Current models can use much more: Anthropic lists 1 million tokens for its current Claude models. Module 4 covers what that costs and where it breaks.
+How much text the model can look at is its **context window**. For GPT-2 it is 1,024 tokens. Current models can use much more: Anthropic lists 1 million tokens for most of its current Claude models. The later lesson “Context window and its problems” covers what that costs and where it breaks.
 
 ## The chance of a whole text
 

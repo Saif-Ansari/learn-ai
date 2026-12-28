@@ -10,7 +10,7 @@ import { train, type Epoch, type Settings } from "~/digits/training";
 const options = {
   examples: [30, 100, 300, 1000, 3000].map((n) => ({ value: n, name: n.toLocaleString("en-US") })),
   neurons: [2, 4, 8, 16, 32].map((n) => ({ value: n, name: String(n) })),
-  batch: [1, 16, 128, 3000].map((n) => ({ value: n, name: n === 3000 ? "All 3,000" : String(n) })),
+  batch: [1, 16, 128, 3000].map((n) => ({ value: n, name: n === 3000 ? "All of them" : String(n) })),
   rate: [0.001, 0.01, 0.1, 1, 3].map((n) => ({ value: n, name: String(n) })),
   epochs: [1, 5, 20, 100].map((n) => ({ value: n, name: String(n) })),
 };

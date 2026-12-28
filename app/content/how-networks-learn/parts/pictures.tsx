@@ -8,7 +8,7 @@ const parts = [
 
 /** The three parts of the data and who wrote them. */
 export const Split = () => (
-  <Playground title="Three parts, three jobs">
+  <Playground title="Three parts, three jobs" source="The widths are not to scale.">
     <ul className="space-y-2">
       {parts.map(({ name, count, who, use, style, size }) => (
         <li key={name}>

@@ -11,7 +11,7 @@ const rows = [
 
 export const SeenBars = () => (
   <Playground title="In a new story, how often were the last words already in the book?" source="Our own count: 11 stories counted, tested on the 11,422 tokens of the 12th.">
-    <Bars items={rows.map(({ n, seen }) => ({ name: `Last ${n - 1} ${n === 2 ? "word" : "words"}`, show: `${seen}%`, size: seen / 100, strong: n === 4 }))} />
+    <Bars items={rows.map(({ n, seen }) => ({ name: `Last ${n - 1} ${n === 2 ? "word" : "words"}`, show: `${seen}%`, size: seen / 100, strong: n === 5 }))} />
   </Playground>
 );
 

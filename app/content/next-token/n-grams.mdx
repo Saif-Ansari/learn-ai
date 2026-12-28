@@ -15,7 +15,7 @@ A group of n tokens in a row is called an **n-gram**. A model that looks at the 
 
 ## How many words to look at?
 
-Choose “1 word” for “my dear”, and the model only knows “dear”. Choose “2 words”, and it knows “my dear”, which gives “fellow”, “holmes” and “watson”: the language of the book.
+Choose “1 word” for “there was”, and the model only knows “was”. Its best guess is “a”, with 12%. Choose “2 words”, and it knows “there was”. Now “a” gets 34%, and “no” and “nothing” come next: the way a story really continues.
 
 So more context is better? Try “the build failed”. With 1 word, the model looks at “failed” and finds an answer. With 2 or more, the words were never in the book, and the model has **nothing**. Not a bad guess: no answer at all.
 

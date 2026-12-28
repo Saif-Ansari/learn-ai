@@ -28,7 +28,9 @@ export function Writer({ title, start = { n: 2, mode: "chance" }, choices = ["n"
     const given = tokens.length;
     let stopped = false;
     for (let i = 0; i < 40; i++) {
-      const options = guesses(data.counts(n), tokens, n);
+      // A start shorter than the context uses the words it has, so a two-word start still works with "4 words".
+      const size = Math.min(n, tokens.length + 1);
+      const options = guesses(data.counts(size), tokens, size);
       const next = mode === "top" ? options[0] : pick(options, Math.random());
       if (!next) {
         stopped = true;

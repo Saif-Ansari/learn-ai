@@ -95,12 +95,12 @@ The playgrounds in this lesson use the same idea, in `app/content/next-token/par
 
 The outside is the same: tokens in, chances for the next token out, and a loop that writes. The inside replaces the table of counts with a neural network, which you know from Lesson 2, trained with cross-entropy loss and gradient descent, which you know from Lesson 3. The training data is text, as here, and the targets come from the text itself, as here.
 
-What you cannot do with counting, the network can: give a sensible chance to “the deploy passed” because “deploy” is used like “build”, and look at the whole text instead of one token. Module 2 builds those two parts: embeddings and attention.
+What you cannot do with counting, the network can: give a sensible chance to “the deploy passed” because “deploy” is used like “build”, and look at the whole text instead of one token. The later lessons “Embeddings” and “Attention: the idea” build those two parts.
 
 ## Try to change it
 
 1. Add the sentence “the deploy passed .” to the text. What are the chances after “the” and after “deploy” now?
-2. Change the code so that it looks at the last **two** tokens. Hint: use `tokens[i - 1] + " " + tokens[i]` as the key. Start the loop at 1, and when writing, look up the last two written tokens.
+2. Change the code so that it looks at the last **two** tokens. Hint: use `tokens[i - 1] + " " + tokens[i]` as the key. Start the loop at 1, and when writing, look up the last two written tokens. Start `written` with two tokens, for example “the” and “build”, so that the first lookup has two tokens to use.
 3. Instead of the likeliest token, pick by chance with `Math.random()` or `random.random()`, as the `pick` function in our playground does. Run it a few times. Does it still loop?
 
 <Sources checked="2026-12-18">

@@ -37,7 +37,7 @@ In 2010, Tomas Mikolov and colleagues built a language model with a **recurrent 
 
 In 2014, Dzmitry Bahdanau and colleagues added **attention** to a translation model. When it wrote each word of the translation, it could look back at every word of the original sentence and learn which ones matter most at that moment, whatever their distance.
 
-In 2017, the paper “Attention is all you need” introduced the **transformer**, a design built entirely on attention, with no recurrent part. For each position, it looks at every earlier token and learns which ones matter for the next one. Attention is the core of Module 2. GPT-2, and the LLMs you use today, are transformers.
+In 2017, the paper “Attention is all you need” introduced the **transformer**, a design built entirely on attention, with no recurrent part. For each position, it looks at every earlier token and learns which ones matter for the next one. Attention has two later lessons of its own. GPT-2, and the LLMs you use today, are transformers.
 
 ## Then: scale
 
@@ -55,9 +55,9 @@ So an LLM is:
 | A neural network with layers, weights and activation functions | Lesson 2 |
 | Trained with cross-entropy, gradient descent and backpropagation | Lesson 3 |
 | Targets taken from the text itself | This lesson |
-| Embeddings, so similar tokens are close | Module 2 |
-| Attention, so all of the context counts | Module 2 |
-| Very large: billions of parameters, trillions of tokens | Module 3 |
+| Embeddings, so similar tokens are close | The lesson “Embeddings” |
+| Attention, so all of the context counts | The lessons on attention |
+| Very large: billions of parameters, trillions of tokens | The lesson “Pretraining” |
 
 ## What stays the same
 

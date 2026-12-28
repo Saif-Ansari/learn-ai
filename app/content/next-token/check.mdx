@@ -46,7 +46,7 @@ Six questions about understanding, not memory. Each answer explains itself, so o
   number={5}
   question="What did learned word vectors (embeddings) add to language models?"
   options={[
-    { text: "Longer context", why: "Bengio’s model still looked at a fixed number of words. Longer context came with attention." },
+    { text: "Longer context", why: "Bengio’s model still looked at a fixed number of words. Longer context came later, with recurrent networks and then attention." },
     { text: "Faster counting", why: "They replace counting, and they are slower to train than counting." },
     { text: "What is learned about one word helps with similar words", right: true, why: "If “deploy” is close to “build”, seeing “the build failed” also helps with “the deploy failed”. So unseen word groups get sensible chances, not just a small leftover one." },
   ]}
@@ -54,7 +54,7 @@ Six questions about understanding, not memory. Each answer explains itself, so o
 
 <Question
   number={6}
-  question="GPT-2 gives “git pull” more chance than “git reset” after a question about undoing a commit. What does it show?"
+  question="GPT-2 gives “git pull” more chance than “git reset” after a sentence about undoing a commit. What does it show?"
   options={[
     { text: "The model has a bug", why: "It works as designed. It predicts what is likely after these words in its training text." },
     { text: "It predicts likely text, not correct answers", right: true, why: "“git pull” is very common in text. Better models are right more often because correct answers became likely text for them, but the method is the same." },
@@ -62,4 +62,4 @@ Six questions about understanding, not memory. Each answer explains itself, so o
   ]}
 />
 
-If one of these surprised you, go back to that topic before you continue. Module 2 builds on tokens, embeddings and the idea of context.
+If one of these surprised you, go back to that topic before you continue. The next lessons, on tokenization, embeddings and attention, build on tokens and the idea of context.

@@ -10,7 +10,7 @@ Gradient descent needs the slope of **every** weight. With one weight, you can w
 
 Think about how the loss depends on a weight in the first layer. That weight changes a hidden value. The hidden value changes the output. The output changes the loss. It is a chain.
 
-The rule for chains is simple: **multiply the effects along the way**. If a weight doubles its hidden value's change, and the hidden value triples the output's change, then the weight changes the output six times as much.
+The rule for chains is simple: **multiply the effects along the way**. Suppose the weight grows by 1, and that makes the hidden value grow by 2. Each 1 of hidden value adds 3 to the output. Then the output grows by 2 × 3 = 6.
 
 So you start at the end, where the effect on the loss is easy to calculate, and walk backward. At every step you multiply by one more effect. Each layer passes the “blame” back to the layer before it. This is the chain rule from the last topic, and backpropagation is the chain rule applied in a clever order.
 

@@ -33,7 +33,7 @@ The playground draws two lines. The blue one is the loss on the training digits,
 
 Now choose 100. The training loss falls to 0.04, and the validation loss stops near 0.54, more than ten times higher. On its own digits the network is perfect, and on new ones it is wrong about one time in six. That is clear overfitting, like 30.
 
-Then choose 1,000, and do not read too much into it. The training result reaches 100%, and the validation result moves up and down between about 93% and 96% from epoch to epoch. But the validation loss stays low: it falls from 0.21 at epoch 10 to about 0.16 by epoch 40, and ends at 0.17. A gap of about 5 points remains, but the validation loss does not climb much. So with 1,000 digits there is only a little overfitting. The clear cases are 30 and 100 digits.
+Then choose 1,000, and do not read too much into it. The training result reaches 100%, and the validation result moves up and down between about 93% and 96% from epoch to epoch. But the validation loss stays low: it falls from 0.21 at epoch 10 to about 0.15 near epoch 38. After that it moves between about 0.16 and 0.22, and ends at 0.17. A gap of about 5 points remains, but the validation loss does not climb much. So with 1,000 digits there is only a little overfitting. The clear cases are 30 and 100 digits.
 
 A useful habit follows: watch the validation loss, not only the share of right answers. The share of right answers on 823 digits jumps around by up to 3 points from one epoch to the next, just from small changes in the weights. The loss is smoother, so it shows the trend more clearly.
 
