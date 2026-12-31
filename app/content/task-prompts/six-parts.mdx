@@ -1,15 +1,133 @@
-<p className="text-quiet">Outline only. The text for this topic is not written yet.</p>
+import { Compare, Improved, Weak } from "~/components/compare";
+import { Prompt } from "~/components/prompt";
+import { Sources } from "~/components/sources";
+
+A **task prompt** is a message that hands one piece of work to an agent. It can have up to six parts. Each part answers a question that the agent would otherwise answer for you.
+
+| Part | The question it answers | In the filter prompt |
+|---|---|---|
+| **Mode** | Should you change things, plan, or only talk? | “Implement this.” |
+| **Goal** | What result do I want, and why? | “Add a ‘Done’ filter, so people can find tasks they finished.” |
+| **Context** | What do you need to know that you would not find yourself? | “The list loads 50 tasks at a time, so the server must filter.” |
+| **Constraints** | What must stay as it is, and what must every solution respect? | “Do not change the ‘Open’ filter.” |
+| **Done** | How do we both know it is finished? | “Choosing ‘Done’ shows only finished tasks, also beyond the first 50.” |
+| **Output** | What should come back to me? | “Then list the files you changed.” |
+
+Many prompts need only some of these. The topic “How much to write, and where this fails” shows how to choose. First, each part on its own.
 
 ## Mode: act, plan or only discuss
 
+A coding agent is built to act. If your message can be read as a request for a change, a change is a likely result. Anthropic’s prompting guide gives the opposite case too: if you write “can you suggest some changes”, Claude will sometimes give suggestions when you wanted the change made. The guide’s advice is to be explicit.
+
+One short sentence does it.
+
+| Mode | Words that say it |
+|---|---|
+| Act | “Implement this.” |
+| Plan | “Plan only. Show me the steps and the files before you edit anything.” |
+| Discuss | “Do not change any code. I want your opinion on this.” |
+| Explain | “Explain how the filters work in this project. No changes.” |
+
+Discuss and explain both mean that nothing changes. They differ in what you get back: an opinion, or a description.
+
+Put the mode first. This is a habit, not a law of how models read: a model reads your whole message before it answers. The habit is practical. A fixed first place is hard to forget, and a missing mode is easy to see.
+
+Many tools also have a mode you switch on, so the words are not the only protection. Claude Code has a plan mode, in which it reads and proposes before it edits. The Codex app has a `/plan` command for work where you want an approach before any edit. Check what your tool’s mode really prevents. The lesson “How language models process instructions and context” notes that a shell command run during planning can still change files.
+
 ## Goal: the result and the reason
+
+Say the result you want, and add one short reason.
+
+<Prompt>Reduce the task form to two fields, title and due date, because people skip the form when it has six.</Prompt>
+
+The reason is the part people leave out. It does work that a bare instruction cannot do. While it builds, the agent makes many small choices that you never wrote down. Should a new field be required? Should the form open by default? An agent that knows people skip long forms is more likely to choose the quick option each time.
+
+Anthropic’s guide says the same: giving the motivation behind an instruction helps the model understand your goal and give a more targeted response.
+
+Say the result, not the steps. OpenAI’s prompting guide for Codex puts it as “start with the result, not a detailed list of steps”. If you list every step, you do the agent’s work, and you also stop it from finding a better route. The exception is a step that you really need, and that is a constraint.
 
 ## Context: what only you know
 
+Do not describe the project. The agent can read the code, and your description may be out of date. Give what the agent would not find by itself, or would find without knowing that it matters.
+
+| Kind | Example |
+|---|---|
+| A decision already made | “We keep filters in the address, not in local state.” |
+| Other people | “The backend team adds a `priority` field next week. Do not compute it in the browser.” |
+| History | “This returned `null` until last week. It now returns an empty list.” |
+| A fact that decides the design | “The list loads 50 tasks at a time, so the server must filter.” |
+| Where to look | “Follow how the ‘Open’ filter works in `src/board/TaskFilters.tsx`.” |
+
+The fourth row is in the code, and the agent might find it. You still say it, because the whole design depends on it and you cannot be sure that the agent will look.
+
+The last row is the cheapest and one of the most useful. Pointing to code that already does something similar tells the agent which files to read and which pattern to follow. The Claude Code documentation uses the same move in its own example: “follow the pattern in” one named file.
+
+If you already have the thing the agent needs, such as an error message, a design or an API response, give it the real thing. Your summary of an error has less in it than the error.
+
+The lesson “Context engineering and token management” goes deeper into what to give and how.
+
 ## Constraints: fences and fixed points
+
+There are two kinds.
+
+- A **fence** says what must not change or be added: a file, a folder, a public API, a library, the git history.
+- A **fixed point** is a requirement that every solution must meet: it must work at 360 px wide, it must be usable with the keyboard alone.
+
+Three habits make constraints work better.
+
+**Say them before you ask for a plan.** A plan made without a constraint is a plan for a different problem. If the feature must not add a library, the agent needs to know that before it designs around one.
+
+**Say what to do, where you can.** “Change files under `src/board` only” is clearer than “do not touch other things”. Anthropic’s guide gives this advice for the format of an answer: tell the model what to do instead of what not to do. The same idea helps with fences. Some fences have no positive form. “Do not change the ‘Open’ filter” is fine as it is.
+
+**Remember what a constraint in a prompt is.** It is a request, and requests are followed most of the time. It is not a lock. For a rule that must never be broken, use something the tool enforces. One is a permission setting, which limits what the tool may do. Another is a **hook**: a script that the tool runs by itself at a set moment, such as before every edit. The lessons “Claude Code, Codex and coding agents” and “Skills, tools, MCP, hooks and subagents” cover those.
 
 ## Done and output
 
+**Done** is the finish line: what must be true when the work is complete. The lesson “How language models process instructions and context” calls this the end state. It usually matters most of the six, because without it the agent chooses its own finish line. The next topic is only about this part.
+
+That earlier lesson named three things that are often missing: a check, a limit and a stop. A limit is a constraint. A check and a stop both belong to done. “Stop before you commit” says where the work ends, as much as any criterion does.
+
+**Output** is what comes back to you. An agent’s report is usually a short summary of what it did. Ask for what you need in order to check the work.
+
+- “List the files you changed.”
+- “Report the commands you ran and their results.”
+- “Tell me what you did not check.”
+
+The last one is worth remembering. A report of what was not checked tells you where to look first.
+
 ## Weak and improved: one React change
 
+<Compare>
+  <Weak
+    prompt="Show the assignee on the task card."
+    why="It leaves open what to show (a name, a picture or both), what happens when a task has no assignee, and whether to build a new avatar or use one that exists."
+  />
+  <Improved
+    prompt={`Implement this.
+Show the assignee’s avatar and name on each task card, so people see who owns a task without opening it.
+Use the Avatar component in src/ui/Avatar.tsx. The API already returns assignee on every task, and it can be null.
+Change files under src/board only.
+It is finished when a card with an assignee shows the avatar and the name, a card without one shows “Unassigned”, and npm test passes.
+Then list the files you changed.`}
+    why="Each open decision now has an answer. The agent knows which component to reuse, what the empty case looks like, and what must be true at the end."
+    limit="It says nothing about a very long name on a narrow card. If that matters, it is one more line under “finished when”. You find such gaps by looking at the result, and no prompt finds them all in advance."
+  />
+</Compare>
+
 ## Where the six parts fail
+
+**They become a form.** If you fill in six labels for every small change, you waste time and you hide the one line that matters among five that do not. The parts are a checklist for your head, not a template to paste.
+
+**They cannot add knowledge you do not have.** In the story, you knew that the list loads 50 tasks at a time. In a codebase you do not know, you cannot write that line. Then use a different mode first. Ask the agent to explore and report, or to make a plan, and write the full prompt after you have read the answer. The Claude Code documentation suggests one more way for larger features: ask the agent to interview you until it could write the specification.
+
+**Parts can disagree.** “Change files under `src/board` only” and “it is finished when the API returns the new field” cannot both hold. An agent may break one of them without telling you. Read your own prompt once for conflicts.
+
+**A complete prompt is still only a prompt.** It makes the result you want more likely. You still read the changes and run the checks.
+
+<Sources checked="2026-12-30">
+
+- [Anthropic: Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices): be explicit when you want action, give the motivation behind an instruction, and tell the model what to do instead of what not to do.
+- [Claude Code: Best practices](https://code.claude.com/docs/en/best-practices): name the file and follow an existing pattern, hand over the real thing instead of describing it, ask to be interviewed for a specification, and move a rule that cannot have exceptions into a hook.
+- [OpenAI Codex: Prompting](https://learn.chatgpt.com/docs/prompting): start with the result and not a list of steps, the `/plan` command, and asking for the commands and results.
+
+</Sources>

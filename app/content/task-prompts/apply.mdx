@@ -1,11 +1,62 @@
-<p className="text-quiet">Outline only. The text for this topic is not written yet.</p>
+import { Sources } from "~/components/sources";
+
+Now use the lesson on real work. You need a project that you can run on your own machine, and any coding agent. It takes about 20 minutes.
+
+Use a project where you are allowed to use an AI tool. If it belongs to your employer, follow their rules about which tools and which code are permitted.
 
 ## The task
 
+Choose one real change that is a little too large for one line. Good examples: a new filter, a form field with validation, an endpoint with one new parameter, or a bug that you can reproduce.
+
+Before you start, commit or stash your current work. You should be able to throw the result away with one command.
+
 ## Write the prompt
+
+Write the prompt in this order. Skip a part only when you can say why this task does not need it.
+
+1. **Mode.** One sentence: implement, plan only, or discuss.
+2. **Goal.** The result, and one reason.
+3. **Context.** One or two things that the agent would not find, or would not know to be important. If something similar already exists in the project, name the file.
+4. **Constraints.** What must stay as it is.
+5. **Done.** Three to six acceptance criteria. Include at least one edge, and one thing that must stay the same.
+6. **Output.** Ask for each criterion with how it was checked, and for what was not checked.
+
+Then test your own criteria. For each one, ask: could two people disagree about whether it is met? If they could, rewrite it.
+
+Read the prompt once more. Remove every line that the agent would find anyway and that decides nothing.
 
 ## Run it once
 
+Start a new session, meaning a fresh conversation with the agent, and send the prompt. Do not correct the agent while it works. You want to see what the prompt alone produces.
+
 ## Judge the result yourself
 
+Nobody else checks this. Go through your own list.
+
+- **Check each criterion yourself.** Run the command, or open the screen. Do not accept the agent’s report as the check.
+- **Read the changes to the tests first.** Was an existing test changed or removed? Was an expected value written straight into the code?
+- **Look outside the fence.** List the changed files. Is any of them outside what you allowed?
+- **Find what your criteria missed.** Is there anything wrong with the result that no criterion covered? Write down the criterion that would have caught it.
+- **Count the follow-ups.** For each one, name the part that was missing: mode, goal, context, constraints, done or output.
+
+The last point is the one that improves your next prompt. After a few rounds you will see which part you tend to forget.
+
+Nothing here is saved or scored.
+
 ## If it went wrong
+
+A wrong result is useful here. Three cases are common.
+
+**The agent met the criteria, and the result is still wrong.** Your criteria described a different thing from what you wanted. This is the most valuable outcome of the exercise. Fix the criteria, not the code.
+
+**The agent missed a criterion that was clearly written.** This happens. Check whether another line in your prompt said the opposite, and whether the prompt was long enough to bury it. If neither is true, run the prompt again in a new session. Results differ between runs, and one miss does not prove that the prompt is bad.
+
+**You could not write the criteria.** Then you did not yet know what you wanted, and that is worth knowing before any code is written. Ask for a plan only, ask which decisions are open, and start again with the answers.
+
+In each case, change the prompt and run it in a new session. Do not stack corrections on top of the failed attempt.
+
+<Sources checked="2026-12-30">
+
+- [Claude Code: Best practices](https://code.claude.com/docs/en/best-practices): start a new session to build from a written definition of done, and give the agent something it can run that comes back pass or fail.
+
+</Sources>

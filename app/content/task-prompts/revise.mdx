@@ -1,13 +1,70 @@
-<p className="text-quiet">Outline only. The text for this topic is not written yet.</p>
+import { Sources } from "~/components/sources";
+
+Come back to this page when you want the lesson again in five minutes.
 
 ## The lesson in one minute
 
+Try to say it aloud first. Then compare with this version.
+
+> A short request leaves decisions open, and the agent makes them for me. It usually builds a common version of the feature, and it stops when the work looks done to it.
+>
+> A task prompt has up to six parts. **Mode**: change code, plan, or only discuss. **Goal**: the result and the reason. **Context**: what the agent would not find by itself. **Constraints**: what must stay as it is, and what every solution must respect. **Done**: how we both know it is finished. **Output**: what comes back to me.
+>
+> The finish line matters most. I write acceptance criteria that I can check with my eyes or a command: the situation, the action, and what I then see. I include an edge, and something that must stay the same. Where I can, I give the agent a check to run, and I ask for proof, not for a claim.
+>
+> How much I write depends on what a mistake costs. A rename gets one line. Anything hard to undo gets all six parts, and I look before it runs.
+>
+> Louder words rarely fix an ignored line, and they can make the agent apply it too widely. More words do not always make a prompt safer. And a complete prompt is still not a guarantee, so I check the result against my own list.
+
 ## Practical takeaways
+
+1. **Say the mode first:** implement, plan only, or discuss. Skip it only when the words can mean nothing else.
+2. **Give the result and one reason.** Leave the steps to the agent.
+3. **Add what the agent would not find by itself,** and point to code that already does something similar.
+4. **Name what must stay as it is.** For a rule with no exceptions, use something the tool enforces.
+5. **Write three to six observable criteria,** with one edge and one thing that must not change.
+6. **Ask how each criterion was checked,** and what was not checked.
+7. **Read the changes to the tests first.**
+8. **When you cannot write the finish line, plan first.**
 
 ## Words you now know
 
+| Word | Meaning |
+|---|---|
+| Task prompt | A message that hands one piece of work to an agent |
+| Mode | Whether the agent should change things, plan, or only discuss or explain |
+| Goal | The result you want, and the reason for it |
+| Context | In a task prompt: what the agent needs to know and would not find by itself |
+| Constraints | What must stay as it is, and what every solution must respect |
+| Fence | A constraint that says what must not change or be added, such as a file, an API or a library |
+| Fixed point | A requirement that every solution must meet, such as “it must work at 360 px wide” |
+| Hook | A script that the tool runs by itself at a set moment, such as before every edit |
+| Done | The finish line: what must be true when the work is complete. The earlier lesson calls it the end state |
+| Output | What the agent should give back, and in what form |
+| Acceptance criteria | Statements that must be true before you accept the work |
+| Observable | Able to be checked with your eyes or a command, with a yes or no answer |
+| Edge case | An input at the limit of what the code must handle, such as an empty list |
+| Instruction file | A file the tool loads at the start of every conversation, such as `CLAUDE.md` or `AGENTS.md` |
+| Regression | A change that breaks something that worked before |
+
+“Context” has a wider meaning in the phrase “context window”, where it is all the text the model has. In this lesson it is one part of a prompt.
+
 ## What comes next
+
+You can now write a prompt that says what you want and how to check it. The next lesson, “Context engineering and token management”, is about everything else the model reads: which files and facts to give, how much, and what to do when a conversation gets long.
+
+You can read the lessons in this path in any order. Two lessons build directly on this one: “Task decomposition and planning”, for work that is too large for one prompt, and “Reviewing AI-generated code”, for what criteria cannot check.
 
 ## Learn more
 
-## Sources
+These are optional. The lesson is complete without them.
+
+- [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices) is a page in the Claude Code documentation. It has more before-and-after prompts, and a list of older advice that no longer holds.
+- [Prompting](https://learn.chatgpt.com/docs/prompting) is OpenAI’s guide for Codex. It shows complete prompts for common jobs, each with a verification step.
+- [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) is Anthropic’s guide for people who write prompts for the Claude API. It is long, and the sections on being explicit and on giving a reason are the ones closest to this lesson.
+
+<Sources checked="2026-12-30">
+
+Each topic of this lesson lists the pages its facts were checked against. This page adds no new facts.
+
+</Sources>

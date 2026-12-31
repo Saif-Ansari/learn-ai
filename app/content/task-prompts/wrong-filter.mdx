@@ -1,9 +1,82 @@
-<p className="text-quiet">Outline only. The text for this topic is not written yet.</p>
+import { Prompt } from "~/components/prompt";
+import { Sources } from "~/components/sources";
+
+You are working on the same task board app. This time you are careful about one thing. You do not think aloud. You ask clearly for a change.
+
+<Prompt>Add a “Done” filter next to “Open” in the task list.</Prompt>
+
+Three minutes later the agent reports that the filter is built and the tests pass. You open the board and try it.
 
 ## A small request, and a result nobody wanted
 
+The filter is there. Four things are wrong with it.
+
+| What you got | What you wanted | Where that was written |
+|---|---|---|
+| “Done” filters the 50 tasks that are already loaded. The project has 5,000 tasks, so most finished tasks never appear. | The server does the filtering, as it does for “Open”. | Nowhere |
+| “Open” and “Done” are now one switch. | “Open” stays exactly as it is. Your team decided that. | Nowhere |
+| The choice is lost when you reload the page. | The choice is kept in the address, like `?status=open` today. | Nowhere |
+| A new test passes. It tests the switch that the agent built. | A test that the list asks the server for finished tasks. | Nowhere |
+
+You send three more messages to correct it. The whole thing takes longer than building the filter yourself.
+
 ## Why the agent was not wrong
+
+Read your sentence again, as the agent had it.
+
+It asks for a filter named “Done”, next to “Open”, in the task list. All of that is true of the result. The agent built a filter that fits the words, saw that its test passed, and stopped.
+
+The Claude Code documentation describes this plainly. Claude stops when the work looks done. If it has nothing to run that tells it whether the work really is done, “looks done” is all it has.
+
+Nothing in your sentence said what “done” looks like for this change. So the agent used its own idea of done.
+
+The lesson [How language models process instructions and context](/lessons/instructions-and-context/why-it-did-that) explains why this happens. A model has only the text it was given, and when words fit several results, you still get one. This lesson is about what to do with that knowledge.
 
 ## What a vague prompt really asks for
 
+A short request leaves most decisions open. Count the ones in this story.
+
+- Where does the filtering happen: in the browser or on the server?
+- What happens to the “Open” filter?
+- Does the choice survive a reload?
+- What proves that the filter works?
+
+You had an answer to each of them. The agent had none of your answers, so it made its own. It usually picks a common way to build the feature. That is a reasonable choice for an average app.
+
+Your app is not an average app. It loads tasks 50 at a time, it has a team decision about “Open”, and it keeps filters in the address. The details that make your project different are the ones a short prompt leaves out.
+
+So a vague prompt does not ask for “what I mean”. In effect it asks for “a usual version of this feature, finished when the agent thinks it is finished”.
+
+## The same request, complete
+
+Here is the request again, with the four open decisions answered. Each line does one job, and the next topic names the jobs.
+
+<Prompt>{`Implement this.
+Add a “Done” filter to the task list, so people can find tasks they finished.
+The list loads 50 tasks at a time, so the server must filter: GET /tasks already accepts ?status=. Follow how the “Open” filter works in src/board/TaskFilters.tsx.
+Do not change the “Open” filter. Change files under src/board only.
+It is finished when: choosing “Done” shows only finished tasks. With more than 50 finished tasks, loading more shows more finished tasks and no open ones. “Open” works as before. The address shows ?status=done, and a reload keeps the filter. A new test checks that the list requests ?status=done, and npm test passes.
+Then list the files you changed.`}</Prompt>
+
+This is six lines, and it takes about two minutes to write. The three corrections took longer.
+
+It is still not a guarantee. An agent can miss a line, and a result can differ from one run to the next. The complete prompt makes the result you want more likely, and it gives you a list to check the result against.
+
 ## What you will be able to do after this lesson
+
+- Name the six parts of a task prompt, and choose the ones a task needs.
+- Say the mode first: change code, make a plan, or only discuss.
+- Write **acceptance criteria**: statements you can check with your eyes or with a command, which must be true before you accept the work.
+- Decide how much to write, from one line to a full prompt, by what a mistake would cost.
+- Know where a careful prompt still fails, and what you check afterward.
+
+It helps to have read “How language models process instructions and context”, but you can follow this lesson without it.
+
+Topics 1 to 5 fit one session of about 40 minutes. “Apply it” and “Check yourself” make a second, shorter session.
+
+<Sources checked="2026-12-30">
+
+- [Claude Code: Best practices](https://code.claude.com/docs/en/best-practices): Claude stops when the work looks done, and without something to run, “looks done” is all it has to go on.
+- [OpenAI Codex: Prompting](https://learn.chatgpt.com/docs/prompting): a useful prompt names the behavior, points to the relevant code, keeps important constraints, and says how to verify the change.
+
+</Sources>

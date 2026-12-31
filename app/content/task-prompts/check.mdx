@@ -1,7 +1,140 @@
-<p className="text-quiet">Outline only. The text for this topic is not written yet.</p>
+import { InterviewQuestion } from "~/components/interview-question";
+import { Prompt } from "~/components/prompt";
+import { Question } from "~/components/question";
 
 ## Check yourself
 
+Six questions about understanding, not memory. Each answer explains itself, so open the wrong ones too. Nothing is scored.
+
+<Question
+  number={1}
+  question="You ask an agent to “add sorting to the task list”. It sorts the 50 loaded tasks in the browser. Your list has 5,000 tasks and loads 50 at a time. Which part of the prompt would most directly have prevented this?"
+  options={[
+    { text: "Context: the list loads 50 tasks at a time, so the server must sort", right: true, why: "This is a fact about your project that decides the design. The agent could not tell from your words that it mattered." },
+    { text: "Output: a list of the changed files", why: "You would have seen sooner which files changed. The sorting would still be in the browser." },
+    { text: "Mode: “Implement this.”", why: "The agent did implement it. The mode was never in doubt." },
+  ]}
+/>
+
+<Question
+  number={2}
+  question="Which of these is an observable acceptance criterion?"
+  options={[
+    { text: "The form is easy to use.", why: "Two people can disagree about “easy”. There is nothing to run and nothing specific to look at." },
+    { text: "The agent ran the tests and reported success.", why: "This describes what the agent did, not what must be true of the result. It does not say which tests, or what they prove." },
+    { text: "With an empty title, “Save” stays disabled and the text “Title is required” is shown.", right: true, why: "It has a situation, and a result that you can see. Two people would agree on whether it is met." },
+  ]}
+/>
+
+<Question
+  number={3}
+  question="Your prompt says: “It is finished when the failing test in task-list.test.tsx passes.” The agent reports success. In the diff, the test’s expected value has been changed. What does this show?"
+  options={[
+    { text: "The agent ignored your criterion", why: "It met the criterion exactly as written. The test passes." },
+    { text: "The criterion could be met in a way you did not want", right: true, why: "Nothing said that the test must stay as it is. Add “do not change the test”, and read test changes first in every review." },
+    { text: "Tests should not be used as acceptance criteria", why: "A test is one of the strongest checks you can give. It needs a guard around it, not removal." },
+  ]}
+/>
+
+<Question
+  number={4}
+  question="An agent keeps editing a config file although your instruction file says not to. What is the best first step?"
+  options={[
+    { text: "Rewrite the line in capital letters and add “IMPORTANT”", why: "It may stop the edits. But Claude Code’s documentation says that added emphasis mostly makes the agent apply a rule too widely, and you still do not know why the line was missed." },
+    { text: "Stop using an instruction file for rules", why: "Instruction files work for most rules. One ignored line is a reason to find out why, not to give up the file." },
+    { text: "Find out why the line is missed, and enforce it in the tool if it has no exceptions", right: true, why: "A plainly worded line that is ignored usually has a cause other than volume: it is buried, or another line says the opposite. A rule that must never be broken belongs in a permission setting or a hook." },
+  ]}
+/>
+
+<Question
+  number={5}
+  question="Which request is fine as one line?"
+  options={[
+    { text: "Run the linter and fix what it can fix automatically.", right: true, why: "It has one meaning, and the result is easy to review and undo." },
+    { text: "Add login to the app.", why: "It is short, but it holds many decisions: the method, the sessions, the screens and the errors." },
+    { text: "Delete the branches we no longer need.", why: "It is short, but hard to undo, and “no longer need” is your knowledge, not the agent’s." },
+  ]}
+/>
+
+<Question
+  number={6}
+  question="You start to write acceptance criteria for a feature and find that you cannot. What is the best next step?"
+  options={[
+    { text: "Send the prompt without criteria and see what comes back", why: "You get a result with the agent’s own finish line, and you still do not know what you wanted." },
+    { text: "Ask the agent to explore and list the open decisions, and edit nothing", right: true, why: "You are missing knowledge, not wording. Get the facts first, decide, and then write the task prompt." },
+    { text: "Write “make it work correctly” as the criterion", why: "That cannot be checked. It only hides the fact that the finish line is unknown." },
+  ]}
+/>
+
+If one of these surprised you, go back to that topic before you move on.
+
 ## Interview questions
 
+In an interview where you may use an AI tool, the interviewer may watch the prompt as closely as the code. A prompt shows how you scope a problem, which risks you see, and how you plan to verify the result.
+
+Answer each question aloud, in about a minute. Then open the notes and compare.
+
+<InterviewQuestion
+  number={1}
+  question="How do you hand a feature to an AI coding agent? Walk me through what you write."
+  covers={[
+    "Says the mode first, and plans before building when the change is large or the code is unfamiliar.",
+    "Gives the result and the reason, not a list of steps.",
+    "Adds only what the agent cannot read: decisions, other teams, history, and a pointer to a similar piece of code.",
+    "Names what must not change.",
+    "Writes acceptance criteria that can be checked, including an edge case and something that must stay the same.",
+    "Scales all of this to the risk. A rename gets one line.",
+  ]}
+  weak="“I describe the feature in as much detail as possible.” More detail is not the aim, and this answer has no finish line and no check."
+/>
+
+<InterviewQuestion
+  number={2}
+  question="What does “done” mean when an AI agent tells you the task is done?"
+  covers={[
+    "The agent’s “done” is a claim. It stops when the work looks done to it.",
+    "So the finish line is written before the work starts, as criteria that a command or a look at the screen can decide.",
+    "Asks for proof: which command ran, and what it returned.",
+    "Checks the criteria personally, and reads test changes first, because a criterion can be met in the wrong way.",
+    "Met criteria are not a code review. Design, security and maintainability still need a person.",
+  ]}
+  weak="“If the tests pass, it is done.” This does not ask who wrote the tests, or whether they were changed."
+/>
+
+<InterviewQuestion
+  number={3}
+  question="An agent keeps ignoring one of your instructions. What do you do?"
+  covers={[
+    "Looks for the cause before changing the wording: a buried line, a conflicting line, an unclear line, or one that was lost in a long conversation.",
+    "Does not add capital letters. Current guidance is that emphasis tends to make the agent apply a rule too widely.",
+    "Rewrites the line plainly, with its reason and its scope.",
+    "Moves a rule that must never be broken into something the tool enforces: permissions, a hook, or a check in CI.",
+    "Tries the changed version more than once, because one run proves little.",
+  ]}
+  weak="“I repeat it more strongly until it listens.” This treats the model as stubborn, and it names no cause."
+/>
+
 ## A practical assessment
+
+Some interviews now give you a ticket, an AI tool and limited time. This exercise practices the first five minutes of that. Use a timer.
+
+Here is the ticket. It is for the task board from this lesson: 5,000 tasks, loaded 50 at a time.
+
+<Prompt>Users cannot find old tasks. Add search to the task board.</Prompt>
+
+**In five minutes, write down:**
+
+1. Three questions you would ask the interviewer, or three assumptions you would say aloud if nobody can answer.
+2. The task prompt you would give the agent, with its acceptance criteria.
+3. What you would check yourself after the agent reports.
+
+Then compare your notes with this list. A strong answer usually has most of these.
+
+- It asks **what is searched** (titles only, or descriptions too) and **where the search runs**. A search in the browser misses every task that is not loaded, and old tasks are the whole point of the ticket.
+- It says its assumptions aloud instead of building on them silently.
+- The prompt has a mode. For a codebase seen for the first time, that is often a plan before any edit.
+- The criteria include an edge: no results, an empty search box, or a search that is still running.
+- The criteria include something that must stay the same, such as the existing filters still working together with search.
+- You check the result yourself: you run the app, try the edge, and read the diff.
+
+A weak answer starts typing “add search to the board” into the tool in the first ten seconds. It may even produce working code. It shows the interviewer nothing about your judgment, and judgment is what the exercise is there to see.

@@ -1,5 +1,25 @@
-<p className="text-quiet">Outline only. The text for this topic is not written yet.</p>
+import { MissingPartLab } from "./parts/missing-part-lab";
+
+Below are six prompts for the task board app. Each one is missing one part. The line above each prompt says what you want or know in that situation, and the agent does not have that line.
+
+Read each prompt as the agent would. Three parts are offered each time, and one of them is the part that this task needs and does not have. Choose it. Every answer explains itself, so try the wrong ones too. Nothing is scored.
 
 ## Find the missing part in six prompts
 
+<MissingPartLab />
+
+## What the six have in common
+
+Every one of these prompts looks reasonable. None of them is lazy, and several are longer than what most people type. A prompt can be long and still lack the one part that the task needed.
+
+Notice also what was **not** missing. No prompt had all six parts, and that was fine. The prompt about the avatar had no constraint and needed none. The question was never “are all six here?”. It was “which decision is still open, and does it matter?”
+
 ## Why this is useful at work
+
+You will use this skill in two directions.
+
+**Before you send.** Read your own prompt and ask which part is missing. With practice this takes a few seconds. The mode and the finish line are often the ones.
+
+**After a wrong result.** Do not start by repeating the request. Ask which part would have prevented this. A change in the wrong place points to a missing constraint. A feature that works only in the easy case points to a missing finish line. A second, new component next to one that already existed points to missing context. Then add that one part.
+
+The same reading helps in code review of a colleague’s prompt, and in an instruction file that a team shares. In both, the missing part is easier to see when you know the six names.

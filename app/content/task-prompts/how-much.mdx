@@ -1,11 +1,107 @@
-<p className="text-quiet">Outline only. The text for this topic is not written yet.</p>
+import { Compare, Improved, Weak } from "~/components/compare";
+import { Prompt } from "~/components/prompt";
+import { Sources } from "~/components/sources";
+
+Six parts for every message would be slow, and it would bury the lines that matter. So how much should you write?
 
 ## Match the prompt to the cost of a mistake
 
+Before you write, ask one question: **if the agent reads this wrongly, what does it cost me?**
+
+| The task | What a wrong result costs | Parts to write |
+|---|---|---|
+| A command with one meaning, such as “run the linter and fix what it can” | Seconds | Goal |
+| A small edit in a known place | A minute, and one undo | Goal and done |
+| A feature or a refactor | An hour of review and corrections | Mode, goal, context, constraints and done |
+| Anything hard to undo: git history, data, a deploy | Lost work, or a problem for other people | All six, and “show me before you do it” |
+
+The last row needs one more thing than words. Ask to see the plan or the exact command before it runs, and read it. This is the same advice as “describe the end state” in the lesson “How language models process instructions and context”.
+
+The table leaves the mode out of the first two rows, because there the words already say it. “Run the linter” can only mean: do it. Where a message could be read as an idea, say the mode, however small the task is.
+
+Cost is not the same as size. A one-line change to a database migration belongs in the last row. A new page with ten components may belong in the third.
+
 ## When one line is enough
+
+<Prompt>Rename tmp in this function to something clearer.</Prompt>
+
+This has a goal and nothing else, and it is complete. Any sensible name is acceptable, and a bad one takes seconds to change.
+
+Short is also right when you are exploring. The Claude Code documentation says that a vague prompt such as “what would you improve in this file?” is fine when you are exploring and not fixing something specific. You want to see what the agent notices, and a detailed prompt would only return your own ideas.
+
+Two cases look small and are not.
+
+- **A short request for a large thing.** “Add login” is two words and a week of decisions.
+- **A short request in a place where mistakes are expensive.** “Clean up the old branches” is one line, and it deletes things.
 
 ## Order and layout
 
-## Why shouting does not help
+For a short prompt, plain sentences in a steady order work well: mode, goal, context, constraints, done, output.
+
+For a long prompt, give each part its own line or a short label. This helps you more than the model. With one part on each line, you can see which one is missing.
+
+When a prompt mixes kinds of text, mark where each kind starts and ends. Suppose you paste a review comment, an error log and an instruction. Anthropic’s guide recommends wrapping each kind in its own tag, such as `<error_log>`, so that the parts are not mixed up. Any clear marker does the same job. The lesson “How language models process instructions and context” shows why this matters: a model can read pasted text as a request.
+
+Put long material first and your question last. Anthropic’s guide says this for very long inputs: documents near the top, the question at the end. In its own tests, that order improved answers by up to 30 percent with long, complex inputs. For a prompt of a few lines the order matters much less.
+
+## Why shouting is rarely the fix
+
+When an agent ignores a line, the natural reaction is to make the line louder.
+
+<Compare>
+  <Weak
+    prompt="IMPORTANT!!! NEVER EVER change the API client. THIS IS CRITICAL."
+    why="It gives no reason and no scope. It may stop the edits. It may also be applied too widely: the agent may refuse to touch any file that imports the client, or leave a broken call in place."
+  />
+  <Improved
+    prompt="Do not change src/api/client.ts. The mobile app uses the same file, and its release is frozen this week."
+    why="It names the file and gives the reason. With the reason, the agent can also handle a case you did not write, such as a new helper that belongs in a different file."
+    limit="It is still a request. If a change to that file would be a real problem, protect the file with a permission setting."
+  />
+</Compare>
+
+Two things changed between these prompts. The capitals went, and a file name and a reason came. The file name and the reason do the work.
+
+This is not only a matter of style. The Claude Code documentation lists “add IMPORTANT or ALL CAPS” under advice that is out of date. It says that current models follow a plainly worded line, and that adding more emphasis mostly makes Claude apply the rule too widely. Anthropic’s prompting guide says something similar about some of its recent models: instructions written forcefully for older models can now cause too much of the behavior, and the fix is to soften the wording.
+
+Other models may react differently, and this may change again. The part that lasts is the diagnosis. If a plainly worded line is ignored, loudness is rarely what is missing. Look for one of these.
+
+- The line is buried in a long message, or in a long **instruction file**. That is a file the tool loads at the start of every conversation, such as `CLAUDE.md` or `AGENTS.md`.
+- Another line, in the prompt or in an instruction file, says the opposite.
+- The line is unclear, or it has no reason.
+
+If the rule has no exceptions, words are the wrong tool in any case. It belongs in something the tool enforces.
 
 ## When a longer prompt makes things worse
+
+More words are not always safer. A longer prompt can fail in five ways.
+
+**You describe the code, and you are wrong.** “The filters are in `TaskList.tsx`” may have been true last month. An agent tends to trust what you say, and it may build on your mistake. State a fact about the code only when the design depends on it. For the rest, point to where to look, and let the agent read.
+
+**You write the steps instead of the result.** With ten steps, the agent tends to follow ten steps, even when step 3 turns out to be a bad idea. Give the result and the constraints, and keep steps for the few that are real requirements.
+
+**Wishes sit next to requirements.** “It would be nice if it also remembered the last filter” will probably be built. OpenAI’s guide for Codex gives the rule: separate required work from optional improvements. If something is optional, say so, or leave it out.
+
+**Two lines disagree.** The longer the prompt, the more likely this is. The agent picks one, and it may not tell you which.
+
+**The key line gets lost.** One fence among thirty lines of background is easy to miss, for the model and for the colleague who reads your prompt later.
+
+A good prompt is short for what it has to carry. After writing one, read it once. Remove every line that the agent would find anyway and that decides nothing.
+
+## When you cannot write the prompt yet
+
+Sometimes you sit down to write the done line and find that you do not know it. That is useful to learn before any code exists.
+
+Do not fill the gap with a guess. Change the mode.
+
+<Prompt>Plan only. I want cursor pagination on GET /tasks/:id/comments. Read the endpoint and its callers. Tell me which decisions I need to make before you can build it. Do not edit anything.</Prompt>
+
+Read the answer, make the decisions, and then write the full prompt. Often the second prompt goes into a new session, meaning a fresh conversation with the agent. Then the build starts with the decisions written down, and without the long exploration before them.
+
+<Sources checked="2026-12-30">
+
+- [Claude Code: Best practices](https://code.claude.com/docs/en/best-practices): a vague prompt is fine when exploring, emphasis and capital letters are listed as out-of-date advice, and a line that keeps being missed may be buried or may belong in a hook.
+- [Anthropic: Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices): tags to separate instructions from pasted content, long documents first and the question last with the “up to 30 percent” result, and softening forceful wording for some recent models.
+- [OpenAI Codex: Prompting](https://learn.chatgpt.com/docs/prompting): start with the result, and separate required work from optional improvements.
+
+</Sources>

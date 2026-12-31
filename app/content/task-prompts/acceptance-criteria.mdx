@@ -1,13 +1,131 @@
-<p className="text-quiet">Outline only. The text for this topic is not written yet.</p>
+import { Compare, Improved, Weak } from "~/components/compare";
+import { Prompt } from "~/components/prompt";
+import { Sources } from "~/components/sources";
 
-## An agent stops when your words are met
+You ask an agent to make the board work on phones. It reports that the board is now responsive. You open it on your phone. The columns stack, and the task cards are still wider than the screen.
+
+Was the work done? The agent thought so. You did not. Neither of you had a way to settle it.
+
+## An agent stops when the work looks done
+
+An agent works until it believes the task is complete, and then it reports. What it believes depends on what it can check.
+
+The Claude Code documentation says this directly. If Claude has nothing to run that tells it whether the work really is done, then “looks done” is all it has to go on. The same page gives the fix: give it something it can run that comes back pass or fail.
+
+**Acceptance criteria** are that fix, written in words. They are statements that must be true before you accept the work. The term comes from how teams write tickets, and you have probably written them for people. They are not the same as a team’s “definition of done”. That is the list of checks for every task, such as “tests and lint pass”, and it belongs in the instruction file that your tool loads at the start of each conversation. Acceptance criteria are for this one task. For an agent they do two jobs:
+
+1. They tell the agent **where to stop**, and what to check before it reports.
+2. They give you **a list to check the result against**, so that review is not a general look around.
 
 ## What makes a criterion observable
 
+A criterion is **observable** when you can check it with your eyes or with a command, and the answer is yes or no.
+
+A quick test: could two people disagree about whether it is met? If they could, it is not observable yet.
+
+| Not observable | Observable |
+|---|---|
+| Make it responsive. | At 360 px wide there is no sideways scroll, and the three columns become one. |
+| Make the list faster. | With 5,000 tasks, the median of 10 calls to `GET /tasks?status=open` on my machine is under 300 ms. |
+| Handle errors properly. | When the request fails, the list shows “Could not load tasks” and a “Try again” button. |
+| Add tests. | There is a test for an empty list, a failed request and a list of 50 tasks, and `npm test` passes. |
+
+A useful criterion has three pieces: **the situation**, **the action** and **what you then see**. Take one criterion from the filter story. “With more than 50 finished tasks” is the situation. “Loading more” is the action. “Shows more finished tasks and no open ones” is what you see. Teams often write this as Given, When, Then. Leave out the situation, and the agent may check only the easy case.
+
+Good criteria also cover two things that are easy to forget.
+
+- **The edges.** An **edge case** is an input at the limit of what the code must handle. Nothing in the list. One item. Very many. A failed request. A value that is `null`.
+- **What must stay the same.** “‘Open’ works as before.” A change that breaks something that worked is called a **regression**, and a criterion like this is your guard against it.
+
 ## Weak and improved: a frontend change
+
+<Compare>
+  <Weak
+    prompt="Make the board work well on phones."
+    why="“Work well” has no test. The agent decides what it means, and it may check one screen size, or none."
+  />
+  <Improved
+    prompt={`Implement this.
+Make the board usable on phones, because half of our visits come from phones.
+Take a screenshot of the board at 1280 px wide before you start.
+It is finished when, at 360 px wide: there is no sideways scroll, and no card is cut off. The three columns become one. Every button is at least 44 px high and wide, and can be reached and used with the keyboard. At 1280 px the board looks the same as in your first screenshot.
+Check both sizes in the browser before you report.`}
+    why="Each line can be checked in a browser in a minute, by you or by an agent that can open one. “No card is cut off” closes an easy way out: hiding whatever does not fit. The last criterion protects the desktop layout, and the first screenshot gives it something to compare with."
+    limit="It lists what you thought of. A menu that opens off the screen is not covered. Criteria make the review faster. They do not replace it."
+  />
+</Compare>
 
 ## Weak and improved: an API change
 
-## Criteria for work that has no test
+<Compare>
+  <Weak
+    prompt="Add pagination to the comments endpoint."
+    why="It leaves open the page size, the kind of pagination, the order, what a bad value returns, and what happens to callers that send no parameters."
+  />
+  <Improved
+    prompt={`Implement this.
+Add cursor pagination to GET /tasks/:id/comments. It returns every comment today, and some tasks have hundreds.
+It is finished when:
+- GET /tasks/1/comments?limit=20 returns 20 comments, oldest first, and a nextCursor.
+- Following nextCursor until it is null returns every comment exactly once.
+- limit=0, limit=101 and an unknown cursor return status 400, with the same error shape as our other endpoints.
+- A call with no parameters returns the first 50 comments.
+- The existing tests pass. Change an existing test only where it expects all comments from a call with no parameters, and list each such change.
+Write the new tests first and show me that they fail. Then implement.`}
+    why="Most lines are one request and one expected answer, so each can become a test. The second line checks what pagination is for: nothing is skipped and nothing comes twice. Asking for failing tests first means the check exists before the code does."
+    limit="The fourth line is a breaking change: today’s callers get 50 comments where they got all of them. The prompt decides that, but it does not ask the agent to find those callers and update them. A decision like this is yours. Make it on purpose, and do not let it happen as a side effect."
+  />
+</Compare>
+
+## Give the agent the check, not only the words
+
+Criteria in words are good. A check that the agent can run is better, because the agent can then find its own mistakes before you see them.
+
+In rising order of strength:
+
+1. **Words.** “No sideways scroll at 360 px.”
+2. **Words and an instruction to check.** “Check it in the browser at 360 px before you report.”
+3. **A command.** “`npm test` and `npm run typecheck` pass.”
+4. **A failing test written first.** “Write a test that fails for this bug. Show me that it fails. Then fix the bug.”
+
+Number 4 is the strongest for bugs. The failing test shows that the bug is real, and the passing test shows that this change fixed that case. Both the Claude Code documentation and OpenAI’s guide for Codex recommend a form of it: reproduce the problem first, fix it, then run the check again.
+
+Whatever level you use, ask for proof, not for a claim.
+
+<Prompt>When you are finished, report each criterion with how you checked it. If you could not check one, say so.</Prompt>
+
+“All criteria are met” is a claim. “I ran `npm test`: 42 passed” is something you can repeat.
+
+## Criteria for work where a new test does not fit
+
+For some work you would not write a new test. It can still have a finish line.
+
+| Work | A finish line you can check |
+|---|---|
+| A refactor | The existing tests pass, and no test file was changed. The exported names are the same. Only files under `src/board` changed. |
+| An investigation | The report names the cause, shows the file and line or the log entry that proves it, and lists what was not checked. |
+| A README | Every command in it exists in `package.json`. A new developer can start the app by following it and nothing else. |
+| A visual change | At 360 px and at 1280 px, in both themes, nothing overlaps and no text is cut off. The agent attaches a screenshot of each, and you look at them. |
+| A plan | Each step names its files. The risky step is marked. Nothing is edited. |
+
+The pattern is the same each time. Ask what you would look at to decide, and write that down.
 
 ## Where acceptance criteria fail
+
+**A criterion can be met in the wrong way.** “Make the failing test pass” can be met by changing the test. A check can be met by hard-coding the expected value. This can happen, mostly when the correct fix is hard. Two guards help: say what must not change (“no existing test was changed”), and read the changes to the tests before you read anything else.
+
+**The criteria can be wrong.** If you write “returns the first 50 tasks” and the product needed 20, a perfect agent gives you the wrong thing. Criteria move the thinking to you. That is the point of them, and also their cost.
+
+**A list is never complete.** You get what you wrote, plus the agent’s choices for the rest. Three to six criteria for the things that matter usually work better than twenty. With twenty, the important ones are hard to see, and some will conflict.
+
+**Some qualities have no check.** Whether a screen feels calm, whether a name is good, whether an error message is kind. Say what you can, give an example of what you like, and judge the rest yourself.
+
+**Met criteria are not a review.** They tell you that the result does what you listed. They do not tell you that the code is sound, safe or easy to maintain. The lesson “Reviewing AI-generated code” covers that part.
+
+<Sources checked="2026-12-30">
+
+- [Claude Code: Best practices](https://code.claude.com/docs/en/best-practices): “looks done” without a check, giving Claude something to run that comes back pass or fail, writing a failing test that reproduces a bug, and a written definition of done.
+- [OpenAI Codex: Prompting](https://learn.chatgpt.com/docs/prompting): say how to verify the change, reproduce a bug before the fix and run the steps again after it, and report the commands and results.
+- [Anthropic: Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices): asking the model to verify its answer against stated criteria before it finishes. The guide adds that for one of its newer models this instruction is no longer needed.
+
+</Sources>
