@@ -5,7 +5,7 @@
 A free, interactive web app that teaches developers how AI works and how to use it in real apps.
 You learn by playing with things. Basic programming is enough to start.
 
-**Status (2026-12-28):** Home, the two path pages and the lesson pages are built. In the first path, Module 1 (lessons 1 to 4) is written. In the second path, AI-assisted engineering, lesson 1 is written.
+**Status (2026-12-30):** Home, the two path pages and the lesson pages are built. In the first path, Module 1 (lessons 1 to 4) is written. In the second path, AI-assisted engineering, lessons 1 and 2 are written.
 
 | Doc | What is in it |
 |---|---|

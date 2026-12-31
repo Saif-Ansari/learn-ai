@@ -157,7 +157,18 @@ Use the checklist in [lesson-format.md](lesson-format.md).
 8. Check yourself and interview questions
 9. Revise in five minutes
 
-Lesson 2 has its topic names only. The topics of each later lesson are agreed before it is written.
+#### Topics in lesson 2
+
+1. The prompt that built the wrong filter
+2. The six parts of a task prompt
+3. Acceptance criteria: an observable finish line
+4. How much to write, and where this fails
+5. Try it: find the missing part
+6. Apply it: one real change in your project
+7. Check yourself and interview questions
+8. Revise in five minutes
+
+The topics of each later lesson are agreed before it is written.
 
 ### Module 2: Coding agents
 

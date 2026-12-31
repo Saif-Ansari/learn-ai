@@ -28,4 +28,5 @@ One step at a time. Each step ends with something to look at and a yes before th
   - [x] Home as a chooser, and one page for each path.
   - [x] Lesson 1, all 9 topics.
   - [x] Lesson 1 reviewed once by a separate reviewer (2026-12-28). Tool claims were checked again against the official pages on the same day.
-  - [ ] Lessons 2 to 18, one at a time.
+  - [x] Lesson 2, all 8 topics. Reviewed once by a separate reviewer (2026-12-30), and tool claims were checked against the official pages on the same day.
+  - [ ] Lessons 3 to 18, one at a time.
