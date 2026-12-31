@@ -168,6 +168,18 @@ Use the checklist in [lesson-format.md](lesson-format.md).
 7. Check yourself and interview questions
 8. Revise in five minutes
 
+#### Topics in lesson 3
+
+1. The session that got worse after two hours
+2. Point, paste or tell
+3. What to give and what to leave out
+4. Tokens: what fills the window and what it costs
+5. Keeping a long session useful
+6. Try it: point, paste, tell or leave out
+7. Apply it: one long task with a handoff
+8. Check yourself and interview questions
+9. Revise in five minutes
+
 The topics of each later lesson are agreed before it is written.
 
 ### Module 2: Coding agents
