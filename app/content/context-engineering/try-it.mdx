@@ -1,0 +1,38 @@
+import { Prompt } from "~/components/prompt";
+import { SortLab } from "./parts/sort-lab";
+
+Here is the situation. On the task board, the “Done” filter works when you click it. After a reload, the address still says `?status=done`, but the list shows open tasks. You are about to ask a coding agent to find the cause.
+
+Before you write the prompt, you collect what you know. Below are eight facts. For each one, choose how it should reach the agent: **point** to it, **paste** it, **tell** it in your own words, or **leave it out**. Every answer explains itself. Nothing is scored.
+
+## Sort eight facts for one task
+
+<SortLab />
+
+## The prompt that comes out of it
+
+Put the five facts that stayed into one message.
+
+<Prompt>{`Do not change code yet. Find the cause and report it.
+
+After a reload with ?status=done in the address, the task list shows open tasks. The filter buttons are in src/board/TaskFilters.tsx. I think the cause is near there, but I am not sure. Our rule is that the address is right when the address and the list disagree. I have seen this only since yesterday’s merge of the pagination branch.
+
+<console_error>
+(the exact text from the browser console)
+</console_error>
+
+<server_log note="20 lines from a longer log">
+(the twenty lines)
+</server_log>`}</Prompt>
+
+Replace the two lines in brackets with the real text.
+
+The prompt has a mode, one path, one rule, one observation and two labeled pastes. Three facts are not in it, and the prompt is better without them.
+
+## Why this is useful at work
+
+Sorting takes about a minute, and it changes two things.
+
+**You notice what you do not have.** Often the sorting shows a gap: you have no error text, or you do not know which file is involved. Then your first step is to get that, or to ask the agent to find it, before you ask for a fix.
+
+**You stop pasting without thinking.** The common habit is to paste everything that is on the screen. After a few rounds of sorting, you will ask of each block whether the agent can read it by itself, and whether it decides anything.

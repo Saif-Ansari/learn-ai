@@ -1,0 +1,132 @@
+import { Compare, Improved, Weak } from "~/components/compare";
+import { Prompt } from "~/components/prompt";
+import { Sources } from "~/components/sources";
+
+Go back to eleven o’clock in the story. The conversation is long, and the agent has just broken a rule from the morning. What should you do now?
+
+You have four moves. They differ in what they keep and what they throw away. The end of this topic comes back to the story with an answer.
+
+| Move | What it keeps | When it fits |
+|---|---|---|
+| **Continue** | Everything | The same task, and the conversation is still helping |
+| **Compact** | A summary of the conversation | The same task, but the page is full of steps you no longer need |
+| **Start fresh** | Nothing, except what your tool loads at the start | A new, unrelated task |
+| **Hand off** | A note that you control | The same task, but the page is confused, or the work continues tomorrow |
+
+## Signs that the page has stopped helping
+
+You do not read the whole page while you work, but you can see its effects.
+
+- The agent breaks a rule that it followed earlier.
+- It suggests something you already rejected.
+- It repeats a mistake that was fixed.
+- You have corrected the same thing twice.
+- You are starting work that has nothing to do with the last hour.
+
+The fourth sign has a clear rule in the Claude Code documentation: after two failed corrections, clear the conversation and write a better prompt, not a third correction. Each correction adds to the page, and the failed attempts stay there beside it.
+
+Some tools can also take a failed attempt off the page. In Claude Code, `/rewind` opens a menu that can restore the conversation, the code or both to an earlier point. Its documentation lists limits: for example, a file that only a shell command changed is not restored. So keep using version control for anything that matters.
+
+## Compact: keep the task, drop the steps
+
+**Compaction** replaces the conversation with a summary. Tools do it by themselves when the window is nearly full. You can also ask for it, and that is the better way, because you can say what to keep.
+
+Take ten o’clock in the story. You are still looking for the cause of the slow request. The agent has opened thirty files, and most of them turned out not to matter. The task is the same, and the page is full of steps you no longer need.
+
+<Compare>
+  <Weak
+    prompt="/compact"
+    why="The tool decides what matters. Details from early in the conversation, such as a rule you gave once, may be left out."
+  />
+  <Improved
+    prompt="/compact keep the rule that src/api/client.ts must not change, the two causes we ruled out, and the test commands"
+    why="You name what must survive. The rest can be shortened."
+    limit="It is still a summary written by a model, and you may not see what it dropped. A rule that must hold for the whole project belongs in the instruction file, not only in a summary."
+  />
+</Compare>
+
+This is the Claude Code form, and its documentation shows it with a focus written after the command. The Codex app has a `/compact` command too.
+
+What survives compaction differs between tools. For Claude Code, the documentation says that the project’s root instruction file and saved notes are loaded again from disk afterward, while instructions that were only in the conversation are summarized with everything else. That is one more reason to put lasting rules in the instruction file. The lesson “Repository instructions and persistent context” covers how.
+
+## Start fresh between unrelated tasks
+
+When the next job has nothing to do with the last one, the old conversation only adds cost. The Claude Code documentation says this plainly: clear between unrelated tasks, so that the next task does not keep paying for the history of the previous one.
+
+In Claude Code that is `/clear`. In the Codex app, `/new` starts a blank chat. Many people avoid this because the conversation “knows the project”. Look at what it knows: the instruction file loads again in the new session, and the code is still in the repository. What you lose is the discussion, and for an unrelated task you do not need it.
+
+You do not lose the old conversation either. Claude Code can name a session and reopen it later: `/rename` gives it a name, `claude --resume` lists earlier sessions, and `claude --continue` reopens the most recent one. So starting fresh is cheap to undo.
+
+A small tool for a small case: in Claude Code, `/btw` answers a quick side question without adding it to the history. It keeps “what does this flag do?” out of the page of a long task.
+
+## Hand off: a note that you control
+
+Sometimes the task is not finished, but the page has to go. It is confused, or it is the end of your day. Then you carry the work to a new session in a **handoff note**: a short file that says where the work stands.
+
+Ask the agent to write it, and say what it must contain.
+
+<Prompt>{`Write a handoff note to notes/handoff.md for a new session that knows nothing about this one. Include:
+- The goal, in one sentence.
+- The branch, and whether there are changes that are not committed.
+- What is finished, with the files that changed.
+- Decisions we made, each with its reason.
+- What we tried that did not work, and why.
+- Rules that still apply.
+- The next step, and the command that checks it.`}</Prompt>
+
+Then do three things.
+
+1. **Read the note.** It is a summary written by a model. Check it against what you remember, and fix what is wrong or missing. This is the step people skip.
+2. **Start a new session and point to it.** “Read `notes/handoff.md` and continue with the next step.”
+3. **Delete or update the note when the task is done.** An old note that an agent finds later is wrong context. Take care that it is not committed by accident.
+
+Why is this better than compaction? You can read the note, correct it and keep it. The line about what did not work is often the most valuable. Without it, a new session may try the same failed idea again.
+
+Anthropic’s engineers describe the same technique for agents that work for hours: notes written outside the context window, and read back in later. The Claude Code documentation uses it for larger features. It suggests having the specification written to a file, and then starting a fresh session to build from it.
+
+## Subagents: reading that stays off your page
+
+A subagent does one job on its own page and returns a summary. Topic 4 showed the effect in numbers, and gave the two reasons that still hold: a page with less unrelated text is used better, and that text is not sent again with every later request.
+
+The Claude Code documentation names the kind of work this suits: long output such as a full test run or a wide search, which would otherwise stay in your conversation for the rest of the session.
+
+<Prompt>Use a subagent to find every place where the task status is compared to a string. Report the file and line of each. Do not change anything.</Prompt>
+
+It has costs, and they are easy to overlook.
+
+- **It starts without your conversation.** The subagent knows only what the main agent tells it. A decision from an hour ago does not travel unless it is passed on.
+- **You get a summary, not the material.** If the summary misses a place, you will not see that from the summary. For a list like the one above, check a few entries against the code.
+- **It is not free.** The documentation says that a subagent’s requests count toward the same usage limits as your main conversation. It moves reading off your page. It does not remove the reading.
+
+So use one for wide searches and noisy output in the middle of a long task. Do not use one for a question that needs the context of your conversation, and do not use one only out of fear that the window will fill.
+
+## Back to the story
+
+It is eleven. The agent has broken the rule about `src/api/client.ts`, and you have just asked for a label on the task card. Here is one good way through.
+
+1. **Undo the edit to the API client,** with version control or your tool’s rewind.
+2. **Start a new session for the label.** It is unrelated to the slow request, so the morning’s page only gets in the way.
+3. **Move the rule into the project’s instruction file.** A rule that must hold in every session should not depend on one conversation. If breaking it would be serious, also protect the file with a permission setting.
+4. **If the slow request is not finished, have a handoff note written first,** and read it. Then that work can continue later, in its own session.
+
+None of these steps needs a better prompt. The prompts were fine. The page was the problem.
+
+## Where this fails
+
+**A summary can drop the one thing that mattered.** This is true of compaction, of a subagent’s report and of a handoff note. The note is the easiest to check, and only if you read it.
+
+**Starting fresh too often is also a cost.** A new session has to read the files again. For three small steps of one task, stay where you are.
+
+**None of this repairs an unclear task.** If the agent keeps going wrong in a new session as well, the page was not the problem. Go back to the prompt.
+
+<Sources checked="2026-12-31">
+
+- [Claude Code: Best practices](https://code.claude.com/docs/en/best-practices): clearing between unrelated tasks, `/compact` with a focus, clearing after two failed corrections, `/btw`, naming and resuming sessions, building from a specification in a fresh session, and the list of advice that is out of date.
+- [Claude Code: Explore the context window](https://code.claude.com/docs/en/context-window): what is loaded again after compaction, and what is summarized.
+- [Claude Code: Checkpointing](https://code.claude.com/docs/en/checkpointing): what `/rewind` restores, and what it does not.
+- [Claude Code: Create custom subagents](https://code.claude.com/docs/en/sub-agents): each subagent has its own context window, and its requests count toward the same usage limits.
+- [Claude Code: Common workflows](https://code.claude.com/docs/en/common-workflows): `claude --continue` and `claude --resume`.
+- [Anthropic: Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents): compaction, note-taking outside the context window, and subagents that return a condensed summary.
+- [OpenAI Codex: Slash commands](https://learn.chatgpt.com/codex/reference/slash-commands): `/compact` and `/new` in the desktop app.
+
+</Sources>

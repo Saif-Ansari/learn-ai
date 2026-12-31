@@ -1,0 +1,63 @@
+import { Sources } from "~/components/sources";
+
+Now use the lesson on real work. You need a project that you can run on your own machine, and a coding agent that can show its context usage. It takes about 25 minutes.
+
+Use a project where you are allowed to use an AI tool. If it belongs to your employer, follow their rules about which tools and which code are permitted.
+
+## The task
+
+Choose a task with two parts: first find something out, then change something. Good examples: find why a page is slow and fix the largest cause, or find where a value is validated and add one rule.
+
+Commit or stash your current work first, so that you can throw the result away.
+
+## Step 1: sort before you write
+
+List what you know about the task. Mark each fact: point, paste, tell or leave out. Check that no secret is in the list.
+
+Write the prompt for the first part only, the finding out. Ask for a report and no changes.
+
+## Step 2: look at the page
+
+Start a new session. Before you send anything, run your tool’s command for context usage and write down the number. In Claude Code the command is `/context`. In the Codex app it is `/status`.
+
+Send the prompt and let the agent work. When it reports, run the command again.
+
+## Step 3: hand off
+
+Do not continue in the same session. This is for practice: in real work you would often just continue. Ask the agent to write a handoff note to a file, with these parts: the goal, the branch and any changes that are not committed, what was found, decisions with reasons, what was tried and did not work, rules that apply, the next step and the command that checks it.
+
+**Read the note and correct it.** Then start a new session and write:
+
+> Read the handoff note in [your file] and do the next step.
+
+## Judge the result yourself
+
+Nobody else checks this. Answer these questions honestly.
+
+- **What grew the page most in step 2?** Was it file reading, command output or your own paste? Could one sentence in your prompt have made it smaller?
+- **What was wrong or missing in the handoff note** before you corrected it? This shows what a summary tends to lose in your kind of work.
+- **Did the new session ask for something, or guess something, that the note should have contained?** Add that line to your own list of what a note needs.
+- **Did the second session do the change correctly with only the note?** If so, you have seen that a short note can replace the conversation that produced it.
+- **Compare the context usage** at the start of the second session with the end of the first.
+
+Nothing here is saved or scored.
+
+## If it went wrong
+
+**The agent read far more than it needed.** Look at your prompt. A task with no path and no function name invites a wide search. Add one pointer and compare.
+
+**The new session repeated an idea that had already failed.** The note had no “what did not work” line, or the line was too vague. This is a common gap in a handoff note.
+
+**The note was long.** A note that is as long as the conversation saves nothing. Ask for one screen, and cut it yourself.
+
+**Your tool has no command for context usage.** Skip the numbers. The handoff part works in any tool, including a chat assistant.
+
+When the task is finished, delete the note or move its lasting parts into your project’s instruction file.
+
+<Sources checked="2026-12-31">
+
+- [Claude Code: Manage costs effectively](https://code.claude.com/docs/en/costs): `/context` shows what is using room.
+- [OpenAI Codex: Slash commands](https://learn.chatgpt.com/codex/reference/slash-commands): `/status` shows context usage in the desktop app.
+- [Claude Code: Best practices](https://code.claude.com/docs/en/best-practices): writing a specification to a file and starting a fresh session from it.
+
+</Sources>

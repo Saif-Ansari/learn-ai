@@ -1,0 +1,127 @@
+import { Compare, Improved, Weak } from "~/components/compare";
+import { Prompt } from "~/components/prompt";
+import { Sources } from "~/components/sources";
+
+You now know three ways to put a fact on the page. The harder question is which facts belong there.
+
+## One test for every fact
+
+Ask this about each thing you are about to add:
+
+> Would a capable new colleague get this task wrong without it?
+
+If yes, give it. If no, leave it out.
+
+| Give | Example |
+|---|---|
+| A decision and its reason | “No form library. Our forms are simple, and we do not want the dependency.” |
+| The source of truth | “The design is right. The current page is wrong.” |
+| What changed recently | “I merged the main branch an hour ago. Some review comments may already be handled.” |
+| A fact about your setup | “The app runs in a container. Start it with `npm run dev:docker`.” |
+| The reader, for any text | “The summary is for a product manager, not for an engineer.” |
+
+| Leave out | Why |
+|---|---|
+| What the code already shows | The agent reads it, and your version may be out of date. |
+| Background that changes nothing | It takes room and decides nothing. |
+| Opinions with no requirement in them | “This file is a mess” gives the agent nothing to do, or invites a cleanup that you did not ask for. |
+| Everything, “to be safe” | Text that does not help the task can still be acted on. |
+
+One more check on the “give” table. If you find that you give the same fact in every session, such as how to start the app, it belongs in the project’s instruction file and not in each prompt. The lesson “Repository instructions and persistent context” covers that file.
+
+The last row is the one that surprises people. More context is not automatically better. The lesson “How language models process instructions and context” explained that everything on the page counts. An old note about a different feature, pasted along with the useful part, may be treated as part of the task.
+
+## Keep your words and the material apart
+
+When you paste something, the agent must be able to tell where your request ends and the material begins. The lesson “How language models process instructions and context” showed the basic move: put a label around the pasted text.
+
+Labels matter more as the amount of material grows. Here are two review comments, with a note about one of them.
+
+<Compare>
+  <Weak
+    prompt="Fix these. 1) Rename fetchTasks to loadTasks everywhere 2) The margin override breaks utility classes. Without important it did not work."
+    why="Which comment does the last sentence belong to? Is it the reviewer’s or yours? The agent has to guess."
+  />
+  <Improved
+    prompt={`Handle the two review comments below. For each one, first check whether it still applies to the current code.
+
+<comment_1>
+Rename fetchTasks to loadTasks everywhere.
+</comment_1>
+
+<comment_2>
+The margin override breaks utility classes.
+</comment_2>
+
+<my_note_on_comment_2>
+I added !important because the margin did not apply without it. Find out why before you remove it.
+</my_note_on_comment_2>`}
+    why="Each block has a name. Your note is attached to the right comment, and your request stands outside all of them."
+    limit="The labels separate the text. They do not check the comments for you. If a comment is wrong, the agent may still follow it."
+  />
+</Compare>
+
+The names are not special. Any clear and consistent label works.
+
+## A bare paste has no verb
+
+Suppose you paste a stack trace and nothing else. What should the agent do with it? Explain it, fix it, or find out which change caused it? All three are fair readings.
+
+In the middle of a task this is fine. If the agent has just asked you for the output, the paste answers a question. At the start of a conversation, or after a change of subject, add one line: what this is, and what you want done with it.
+
+<Prompt>{`This is the error from the browser console when I open a task that has no assignee. Find the cause. Do not change code yet.
+
+<console_error>
+TypeError: Cannot read properties of null (reading 'name')
+    at TaskCard (TaskCard.tsx:41)
+</console_error>`}</Prompt>
+
+## A screenshot shows what is, not what you want
+
+A picture of a broken layout does not say which part is broken, or what the right one looks like. Give three things with it.
+
+1. **Which element** you mean.
+2. **What is wrong** with it.
+3. **What right looks like**, or something that is already right to compare with.
+
+<Compare>
+  <Weak
+    prompt="[screenshot of the board] This looks off, please fix."
+    why="The agent has to guess what you dislike. It may change something that was fine."
+  />
+  <Improved
+    prompt="[screenshot of the board] In the “Done” column, the task count sits below the column title. It should be on the same line, right-aligned, as in the “Open” column. Change only the column header."
+    why="It names the element, the problem and a reference that is already right. It also limits the change."
+    limit="The agent sees a still image. A problem that appears only on hover, or at another width, is not in it."
+  />
+</Compare>
+
+When you have both, two labeled images work best: “current” and “design”.
+
+## What never goes on the page
+
+Passwords, API keys, access tokens and connection strings do not belong in a prompt.
+
+The agent usually does not need the value. It needs to know that the value exists, and where the program reads it.
+
+<Prompt>The database address is in .env as DATABASE_URL. Do not print it. The app fails to connect at startup: find out why.</Prompt>
+
+Two reasons make this a firm habit. What you type is sent to the model’s provider, and your tool may keep it in its history. And once a secret is on the page, it can end up in places you did not plan: a command the agent writes, a log line, a commit message.
+
+This covers what you type. It does not stop an agent from opening a file that contains a secret. That needs a setting of your tool, and the lesson “Security, privacy, permissions and prompt injection” covers it. If you work with code that belongs to an employer, their rules about tools and data come first.
+
+## Where this fails
+
+**You cannot always know what matters.** The test at the top needs you to predict the agent’s mistake. Sometimes you learn what was missing only from a wrong result. That is normal. Add the fact and run it again.
+
+**Leaving out too much is also a mistake.** If you remove the one decision that shapes the design, you get the “usual version” from the lesson “Effective prompts and acceptance criteria”. When you are unsure about a fact that decides something, keep it.
+
+**Labels and cuts are your choices.** If you cut a log to twenty lines and the cause was on line 21, the agent will reason well about the wrong part. Say what you cut: “This is the last 20 lines of a longer log.”
+
+<Sources checked="2026-12-31">
+
+- [Anthropic: Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices): tags that separate instructions, context and input.
+- [Claude Code: Best practices](https://code.claude.com/docs/en/best-practices): giving the agent the real thing, such as a screenshot of a design or an error.
+- [Claude Code: Common workflows](https://code.claude.com/docs/en/common-workflows): giving an image by paste, by drag and drop, or by path.
+
+</Sources>

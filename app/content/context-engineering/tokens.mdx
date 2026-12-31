@@ -1,0 +1,98 @@
+import { Prompt } from "~/components/prompt";
+import { Sources } from "~/components/sources";
+import { WindowBars } from "./parts/pictures";
+
+You do not need to count tokens. You do need a rough sense of what is large and what is small, because the large things are rarely the ones you typed.
+
+## What takes room
+
+The Claude Code documentation walks through an example session and gives a token count for each part. The numbers below are from that page.
+
+<WindowBars />
+
+Notice three things.
+
+**The page is not empty when you start.** In this example, 7,850 tokens are there before the first message. The first bar adds up these seven parts.
+
+| On the page before you type | Tokens in the example |
+|---|---|
+| The tool’s own instructions | 4,200 |
+| The project’s instruction file | 1,800 |
+| Saved notes from earlier sessions | 680 |
+| Short descriptions of skills, which are sets of instructions the agent can load when a task needs them | 450 |
+| Your personal instruction file | 320 |
+| Details about your machine and the project folder | 280 |
+| Names of connected tools | 120 |
+
+**Reading is much larger than writing.** One file is 2,400 tokens in this example. A prompt of five careful lines is far smaller than that. The forty files from the story in topic 1 would be far more than everything you typed that morning.
+
+**Where the reading happens matters.** A **subagent** is a second agent that the first one starts for one job. It has its own page. In the example, a subagent used 9,890 tokens to research a question, and only a summary of 420 tokens came back to the main conversation.
+
+People first used subagents to save room, so that the window would not fill. With a window of a million tokens, that reason is mostly gone, and the Claude Code documentation now lists it as out-of-date advice. Two reasons remain. A page with less unrelated text is used better. And text that never enters your page is not sent again with every later request. Topic 5 shows when a subagent fits.
+
+## See it in your own tool
+
+Do not rely on a feeling. Your tool can show you.
+
+| Tool | Command | What it shows |
+|---|---|---|
+| Claude Code | `/context` | What is using room in the window |
+| Claude Code | `/usage` | Token usage for the current session |
+| Codex app | `/status` | Context usage and usage limits |
+
+Run it once at the start of a session and once after an hour of work. The second look usually teaches more than this page does. Commands change between versions, so check the documentation of your tool.
+
+## Why a long conversation costs more
+
+The lesson [How language models process instructions and context](/lessons/instructions-and-context/context-window) explains the mechanism: the tool sends the conversation again with each request, and an agent makes many requests for one message from you. So text that enters the page at nine is paid for again and again until the conversation ends or is shortened.
+
+Three details matter for cost.
+
+**Repeated text is cheaper, not free.** With **prompt caching**, a provider stores the start of a request for a short time. If the next request begins with the same text, that part is charged at a lower rate. On the day we checked, Anthropic’s price list gave a cached read as 0.025 to 0.1 times the normal input price, depending on the model. Claude Code uses caching automatically.
+
+**What the model writes costs more than what it reads.** On the same price list, output tokens cost more than input tokens for every current model. One example row was 2 US dollars for a million input tokens and 10 for a million output tokens. A long answer that you did not need is the expensive kind of waste.
+
+**The scale, for one tool.** The Claude Code documentation gives a figure for companies: around 13 US dollars for each developer on an active day, and under 30 dollars for 90% of users. That was the figure on the day we checked, and it is an average across many kinds of work. Your own number depends on the model, the plan and how you work. On a subscription you may see a usage limit and no bill.
+
+## Where the tokens go without you noticing
+
+| Source | Why it grows | What helps |
+|---|---|---|
+| Command output | A full test run or a build prints hundreds of lines, and all of them land on the page | Ask for the smallest run: one test file, not the suite |
+| Wide searching | A vague task makes the agent open many files | Name the file and the function |
+| Pasted material | It stays for the whole conversation | Cut it first, and say that you cut it |
+| A long instruction file | It loads in every session, for every task | Keep it short. The Claude Code documentation suggests under 200 lines |
+| Many connected tools | Each tool adds at least its name to every request | Turn off the ones you do not use |
+| The conversation itself | Every earlier turn is sent with the next one | Start fresh for unrelated work |
+
+The first row is often the largest saving, and it is one sentence.
+
+<Prompt>Run only the tests in src/board/TaskFilters.test.tsx, not the whole suite.</Prompt>
+
+Be careful with one thing here. What a command prints lands on the page, whatever the agent then shows you. “Show me only the failing line” makes the reply shorter. It does not make the page smaller. The saving comes from a smaller run.
+
+A detail about connected tools. Many agents can use tools from outside servers, through a standard called MCP. The Claude Code documentation says that for these, only the names are loaded at first, and a tool’s full description is loaded when the tool is used. So the cost is smaller than it used to be. It is not zero, and other agents may load every description at the start. The same page notes that a command-line program the agent can call adds no listing at all. The lesson “Skills, tools, MCP, hooks and subagents” covers these parts.
+
+## The model is a choice too
+
+Not every task needs the most capable model. The Claude Code documentation suggests a cheaper model for light and well-scoped work, and the more capable one for hard problems. A rename and an architecture decision do not need the same model.
+
+The trade-off is real. A cheaper model that gets a task wrong twice can cost more than a stronger one that gets it right once. Start with the default of your tool, and switch down for work that you could describe in one sentence.
+
+## What not to do
+
+**Do not give the agent too little, to save tokens.** A missing fact often costs more than the tokens it would have used: a wrong result, a correction, and a second attempt that carries the first one along. Leaving out the file that matters saves nothing.
+
+**Do not manage the window all day.** With a window of a million tokens, and a tool that shortens a long conversation by itself, you rarely run out. Look when something feels wrong: slow replies, a forgotten rule, a usage meter that moved too fast.
+
+**Do not trust a number from an article, including this one.** Token counts depend on the model, and prices and limits change. For a decision that involves money, read the current pricing page of your provider.
+
+<Sources checked="2026-12-31">
+
+- [Claude Code: Explore the context window](https://code.claude.com/docs/en/context-window): the example token counts, what loads before you type, and what a subagent returns. The page calls its counts illustrative.
+- [Claude Code: Manage costs effectively](https://code.claude.com/docs/en/costs): `/context` and `/usage`, prompt caching, the average cost figures, tool definitions loaded on demand, the 200-line advice for `CLAUDE.md`, and choosing a model.
+- [Claude Code: Best practices](https://code.claude.com/docs/en/best-practices): the one-million-token window, automatic compaction, and the list of advice that is out of date.
+- [Anthropic: Pricing](https://platform.claude.com/docs/en/about-claude/pricing): input and output prices for each model, and the price of a cached read.
+- [OpenAI Codex: Slash commands](https://learn.chatgpt.com/codex/reference/slash-commands): `/status` in the desktop app.
+
+</Sources>

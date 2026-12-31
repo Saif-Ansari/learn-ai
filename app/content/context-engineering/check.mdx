@@ -1,0 +1,113 @@
+import { InterviewQuestion } from "~/components/interview-question";
+import { Question } from "~/components/question";
+
+## Check yourself
+
+Six questions about understanding, not memory. Each answer explains itself, so open the wrong ones too. Nothing is scored.
+
+<Question
+  number={1}
+  question="A request fails in your browser with an error response. The agent cannot open your browser. What is the best way to give it the error?"
+  options={[
+    { text: "Describe it: “the tasks request returns an error”", why: "A description leaves out the request, the status and the response body. Those details often hold the cause." },
+    { text: "Paste the exact request and response, with a label around each", right: true, why: "The agent cannot reach the browser, so pointing does not work. The original text keeps every detail, and the labels keep it apart from your request." },
+    { text: "Point to the file that makes the request", why: "That gives the code, which is useful, but not what happened. The error exists only on your screen." },
+  ]}
+/>
+
+<Question
+  number={2}
+  question="You want to ask about one line in a 600-line log. The log is in a file inside the repository. What do you do?"
+  options={[
+    { text: "Paste all 600 lines, so that nothing is missing", why: "All 600 lines stay on the page for the rest of the conversation, and most of them do not help." },
+    { text: "Describe the line from memory", why: "Your memory of a log line is less exact than the line. The agent can read the real one." },
+    { text: "Point to the file and the line, and ask the agent to read around it", right: true, why: "The file is reachable, so a pointer is enough. The agent reads the real text, and a narrow pointer keeps the reading small." },
+  ]}
+/>
+
+<Question
+  number={3}
+  question="After a morning of work on one bug, you want to start an unrelated feature. What is the best move?"
+  options={[
+    { text: "Start a new session", right: true, why: "The old conversation is unrelated, so it only adds weight and cost. The instruction file loads again, and the code is still in the repository." },
+    { text: "Stay in the conversation, because it knows the project", why: "What it “knows” is mostly the morning’s bug. That text travels with every request of the new task." },
+    { text: "Compact the conversation and continue", why: "A summary of the morning’s bug is still about the wrong task. Compaction fits when the task stays the same." },
+  ]}
+/>
+
+<Question
+  number={4}
+  question="You ask the agent to compact a long conversation. Which statement about the result is the most accurate?"
+  options={[
+    { text: "Everything is kept, in a shorter form", why: "A summary leaves things out. That is how it gets shorter." },
+    { text: "The agent starts again with an empty page", why: "That describes clearing. After compaction, a summary of the conversation is still there." },
+    { text: "A summary replaces the conversation, and a detail you gave once may be missing from it", right: true, why: "You do not see what was dropped. Name what must survive when you compact, and keep lasting rules in the instruction file." },
+  ]}
+/>
+
+<Question
+  number={5}
+  question="The agent needs to find every place where a function is called, across a large repository. You are in the middle of a long task. Why might a subagent be a good fit?"
+  options={[
+    { text: "A subagent’s work is free", why: "Its requests use tokens and count toward your usage like any others." },
+    { text: "The wide search happens on the subagent’s own page, and only a summary returns to yours", right: true, why: "The many files it reads do not stay in your conversation. The cost is that you get a summary and not the material." },
+    { text: "A subagent knows everything from your conversation", why: "It starts without your conversation. It knows only what it is told when it is started." },
+  ]}
+/>
+
+<Question
+  number={6}
+  question="Your app cannot connect to its database, and you want the agent to help. How do you handle the connection string, which contains a password?"
+  options={[
+    { text: "Paste it, so that the agent can test the connection", why: "The value is sent to the provider and may be kept in the tool’s history. It can also end up in a command or a log." },
+    { text: "Ask the agent to open the .env file and read the value itself", why: "The value then lands on the page anyway, as the content of a file the agent read." },
+    { text: "Say which variable holds it and where it is read, without the value", right: true, why: "The agent needs to know that the value exists and how the program gets it. It does not need the value itself." },
+  ]}
+/>
+
+If one of these surprised you, go back to that topic before you move on.
+
+## Interview questions
+
+Questions about context show whether you understand how these tools work, or only how to type into them. An interviewer listens for cost, for risk, and for what you verify.
+
+Answer each question aloud, in about a minute. Then open the notes and compare.
+
+<InterviewQuestion
+  number={1}
+  question="How do you decide what context to give an AI coding agent for a task?"
+  covers={[
+    "Starts from what the agent would get wrong without it: decisions, recent changes, the source of truth.",
+    "Points to files and lets the agent read, instead of describing code from memory.",
+    "Pastes only what the agent cannot reach, cut to the relevant part and labeled.",
+    "Leaves out what the code already shows, and anything that decides nothing.",
+    "Never puts secrets on the page, and follows the rules of the company about code and data.",
+  ]}
+  weak="“I give it as much context as possible, so that it has everything.” More is not better: unrelated text costs tokens and can be acted on."
+/>
+
+<InterviewQuestion
+  number={2}
+  question="An agent was doing well, and after two hours its answers got worse. What do you think happened, and what do you do?"
+  covers={[
+    "Names likely causes: an early instruction was lost in a summary, failed attempts are still on the page, or unrelated work has mixed in.",
+    "Says these are likely causes, and checks: looks at the context usage, and at whether the conversation was compacted.",
+    "Does not keep correcting. After two failed corrections, starts again with a better prompt.",
+    "Carries the work over with a handoff note that includes decisions and what did not work, and reads the note before using it.",
+    "Moves rules that must last into the instruction file.",
+  ]}
+  weak="“The model got tired, so I restart it.” A model does not get tired. The action may be right, but the answer shows no understanding of the cause."
+/>
+
+<InterviewQuestion
+  number={3}
+  question="Your team’s usage of an AI coding tool is higher than expected. Where do you look first?"
+  covers={[
+    "Explains the mechanism: the conversation is sent again with each request, so long sessions cost more for each step. Output costs more than input.",
+    "Looks for the large sources: full test output, wide searches from vague tasks, large pastes, long instruction files, many connected tools.",
+    "Suggests habits before limits: a new session for unrelated work, the smallest test run, specific prompts, a cheaper model for simple tasks.",
+    "Measures with the tool’s own usage view before and after, instead of guessing.",
+    "Weighs cost against results: a missing fact that causes a wrong change costs more than the tokens it saved.",
+  ]}
+  weak="“We should tell people to write shorter prompts.” The typed prompt is usually the smallest part of the page."
+/>

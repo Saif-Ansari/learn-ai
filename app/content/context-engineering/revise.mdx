@@ -1,0 +1,64 @@
+import { Sources } from "~/components/sources";
+
+Come back to this page when you want the lesson again in five minutes.
+
+## The lesson in one minute
+
+Try to say it aloud first. Then compare with this version.
+
+> My prompt is a small part of what the model reads. Files, command output and old messages take far more room. Context engineering is choosing what goes on the page and keeping it useful.
+>
+> To put a fact there, I point to a file or a command when the agent can reach it, paste when it cannot, and tell what only I know. I give what a new colleague would get wrong without it, and leave out the rest. I label what I paste, I add a verb, and I never paste a secret.
+>
+> The whole conversation is sent again with each request. So a long conversation costs more for each step, and it can lose an early rule or mix up tasks. Running out of room is rarely the problem now. Lost details, a confused page and cost are.
+>
+> For the same task I continue, or I compact and say what to keep. For an unrelated task I start a new session. When the page is confused or the day ends, I have a handoff note written, I read it, and I continue from it in a new session.
+>
+> None of this is a guarantee. A summary can drop what mattered, so I check the note, and I keep lasting rules in the instruction file.
+
+## Practical takeaways
+
+1. **Point, paste, tell, in that order.** Use the original when there is one.
+2. **Ask of each fact: would a new colleague get the task wrong without it?**
+3. **Cut what you paste, label it, and say what you cut.**
+4. **Never put a secret on the page.** Name the variable.
+5. **Ask for the smallest run:** one test file, not the suite. A shorter reply does not make the page smaller.
+6. **Start a new session for unrelated work.**
+7. **After two failed corrections, stop correcting.** Write a better prompt in a new session.
+8. **Hand off with a note that includes what did not work,** and read it before you use it.
+9. **Look at your tool’s context usage when something feels wrong,** not all day.
+
+## Words you now know
+
+| Word | Meaning |
+|---|---|
+| Context engineering | Choosing and maintaining what is in the context window |
+| High-signal | Said of text that helps with the task at hand |
+| Point | Give the agent the place where the material is, such as a path |
+| Paste | Put the original text or image into your message |
+| Tell | Say in your own words what is in no file |
+| Just in time | Loading material only when the work needs it, from a reference such as a path |
+| Subagent | A second agent, started for one job, with its own context window |
+| Handoff note | A short file that says where the work stands, for a new session to continue from |
+
+These words come from the lesson “How language models process instructions and context” and are used here again: token, context window, the page, session, instruction file, context rot, prompt caching and compaction.
+
+## What comes next
+
+You can now choose what goes on the page and keep a long task healthy. The next lesson, “Structured outputs and examples”, is about the other direction: how to get answers in a shape that you or a program can use, and when an example works better than a description.
+
+You can read the lessons in this path in any order. Two lessons build directly on this one: “Repository instructions and persistent context”, for what every session should load, and “Evaluation, reliability, cost and performance”, for measuring cost properly.
+
+## Learn more
+
+These are optional. The lesson is complete without them.
+
+- [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) is an article by Anthropic’s engineers. It is written for people who build agents, and its sections on long tasks explain compaction, notes and subagents in more depth.
+- [Explore the context window](https://code.claude.com/docs/en/context-window) is a page in the Claude Code documentation. It walks through one session and shows what each step adds.
+- [Manage costs effectively](https://code.claude.com/docs/en/costs) is the Claude Code page on usage and cost. It lists the habits that reduce tokens, with the commands for each.
+
+<Sources checked="2026-12-31">
+
+Each topic of this lesson lists the pages its facts were checked against. This page adds no new facts.
+
+</Sources>

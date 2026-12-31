@@ -1,0 +1,110 @@
+import { Compare, Improved, Weak } from "~/components/compare";
+import { Prompt } from "~/components/prompt";
+import { Sources } from "~/components/sources";
+
+The agent needs a fact for your task. There are three ways to put it on the page, and they are not equally good.
+
+| Way | Use it when | What it costs |
+|---|---|---|
+| **Point** | The material is in a file the agent can read, or a command can show it | Almost nothing for you. The agent reads the real source. What it reads stays on the page, so point narrowly. |
+| **Paste** | The agent cannot reach it: an error in your browser, a message from a colleague, a log on another machine | Exact, but everything you paste stays on the page. |
+| **Tell** | It exists only in your head: a decision, some history, a preference | Only you can do it. It is your summary, so it can be wrong or incomplete. |
+
+A simple order follows. **Point when you can. Paste when you must. Tell what only you know.** Each step away from the original can lose something.
+
+## Point to a file
+
+Pointing means naming the place, as exactly as you can.
+
+<Compare>
+  <Weak
+    prompt="The date formatting is wrong somewhere in the board."
+    why="The agent has to search. It may open ten files to find one function, and all ten stay on the page."
+  />
+  <Improved
+    prompt="Due dates on the task card show the wrong month. The card is src/board/TaskCard.tsx, and it uses formatDate from lib/dates.ts. I think the bug is in one of these two."
+    why="Two paths replace a search. The agent reads what matters and little else."
+    limit="You have to be right about the paths. If the bug is in a third file, you have pointed the agent away from it. That is why the last sentence says “I think”."
+  />
+</Compare>
+
+Tools also have a short way to do this. In Claude Code, typing `@` and a path puts the content of that file into your message, so the agent does not have to open it first. The documentation gives two limits that are worth knowing. A very large file is not included this way, and a reference to a directory gives a list of its files, not their contents. Other tools have their own syntax. In any tool, a path written in plain words works.
+
+Pointing is also how you give a pattern to follow. “Build the new filter like the one in `src/board/TaskFilters.tsx`” is one line. It carries your naming, your structure and your style, and you described none of them.
+
+## Point to a command
+
+Pointing has a second form. You name a command, and the agent runs it and reads the result.
+
+<Prompt>Three tests fail in src/board. Run only those tests and read the output. Tell me whether the tests or the code are wrong. Do not change anything yet.</Prompt>
+
+You did not paste the failures. The agent runs the tests and gets the current output, not the one from ten minutes ago. The same works for the git history, for a type check, or for an issue that a command-line program can show.
+
+Anthropic’s engineers call this loading context **just in time**. The page holds a light reference, such as a path or a command, and the content is loaded when the work needs it.
+
+## Where pointing fails
+
+**The pointer is too wide.** A pointer to a huge file puts the whole file on the page for one function. Name the function too. A command that prints a thousand lines does the same, so ask for the smallest run.
+
+**The agent cannot reach the place.** A private dashboard, a design tool or a page behind a login does not help as a pointer.
+
+**The task is vague.** Then the agent decides what to read, and it may read far too much. The Claude Code documentation notes that a request like “improve this codebase” leads to broad scanning. A specific request keeps the reading narrow.
+
+## Paste: give the real thing
+
+When the agent cannot reach the material, give it the original, not your description of it.
+
+<Compare>
+  <Weak
+    prompt="The tasks page is getting a 404."
+    why="This is your summary of an error. It leaves out which request failed, what was sent, and what came back."
+  />
+  <Improved
+    prompt={`The tasks page fails to load. This is from the browser’s network tab. Find the cause. Do not change code yet.
+
+<request>
+GET /tasks?status=done&cursor=abc123
+</request>
+
+<response>
+404 {"error":"cursor_not_found"}
+</response>`}
+    why="The agent sees the exact request and the exact answer. The word “cursor” in the error is a clue that your summary would have dropped."
+    limit="It shows one failed request. If the bug needs two steps to appear, the agent still needs to know what you did before."
+  />
+</Compare>
+
+The same goes for pictures. The Claude Code documentation suggests pasting a screenshot of a design or of an error into the prompt, so that the agent has the real thing. The next topic says what to write next to a screenshot.
+
+**Where pasting fails.** Pasted text stays on the page for the rest of the conversation. A 600-line log pasted for one line is mostly noise, and it is sent again with every later request. Cut before you paste: the error and about twenty lines around it are usually enough. If you are not sure which lines matter, say so, and paste a little more.
+
+## Tell: give what only you know
+
+Some facts are in no file and on no screen.
+
+- A decision: “When the address and the list disagree, the address is right.”
+- History: “This worked until yesterday’s merge of the pagination branch.”
+- Other people: “The backend team owns this endpoint. Do not change its response.”
+- Your environment: “I test in the staging build, not on my machine.”
+
+Telling is the only way for these, and it is often the line that matters most. It is also the least reliable of the three, because it passes through your memory. If you tell the agent that the filters live in `TaskList.tsx` and they moved last month, the agent will usually believe you.
+
+So tell decisions and history, which only you have. For anything that is in the code, point.
+
+## Choosing quickly
+
+| The fact is | Do this |
+|---|---|
+| In a file the agent can read | Point, with the path and the function |
+| Something a command can show | Point to the command, and ask for the smallest run |
+| On your screen only | Paste it, cut to the part that matters |
+| In your head only | Say it, briefly, with the reason |
+
+<Sources checked="2026-12-31">
+
+- [Claude Code: Common workflows](https://code.claude.com/docs/en/common-workflows): the `@` reference for files and directories, and its size limits.
+- [Claude Code: Best practices](https://code.claude.com/docs/en/best-practices): pasting a screenshot of a design or an error.
+- [Claude Code: Manage costs effectively](https://code.claude.com/docs/en/costs): vague requests trigger broad scanning.
+- [Anthropic: Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents): keeping light references and loading data when it is needed.
+
+</Sources>

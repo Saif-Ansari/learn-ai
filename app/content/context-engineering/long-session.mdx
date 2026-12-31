@@ -1,0 +1,80 @@
+import { Prompt } from "~/components/prompt";
+import { Sources } from "~/components/sources";
+
+It is nine in the morning. You open a coding agent in the task board repository and write a good prompt. It has a mode, a goal and a clear finish line.
+
+<Prompt>Do not change any code yet. GET /tasks takes about 2 seconds with 5,000 tasks. Find the cause and report it. One rule for this whole session: do not change src/api/client.ts, because the mobile app uses it too.</Prompt>
+
+The agent does good work. It finds a slow query, and you fix it together. Then you stay in the same conversation, because it is open and it “knows the project”.
+
+## Two hours later
+
+By eleven, this has happened in that one conversation.
+
+- The agent opened about forty files while it looked for the cause.
+- It ran the full test suite three times. Each run printed several hundred lines.
+- You pasted a 600-line server log, to ask about one line in it.
+- You tried two ideas that did not work, and corrected the agent each time.
+- You asked for three small changes that had nothing to do with the slow request.
+
+Then you ask for a fourth small change: a new label on the task card. Three things go wrong.
+
+1. The agent edits `src/api/client.ts`. Your rule from nine o’clock is not followed.
+2. It suggests an approach that you rejected an hour ago.
+3. Each reply seems slower than in the morning, and your usage meter has moved a lot for a morning of small changes.
+
+Your prompts did not get worse. The fourth request was as clear as the first.
+
+## What changed was the page
+
+The lesson [How language models process instructions and context](/lessons/instructions-and-context/context-window) calls the text a model has **the page**. The technical name is the **context window**. A model has only that text, and the tool sends it again with each request.
+
+At nine the page held the tool’s own instructions, your project’s **instruction file** and one clear message. An instruction file is a file the tool loads at the start of every session, such as `CLAUDE.md` or `AGENTS.md`. At eleven it also held forty files, three test runs, a long log, two failed attempts and four unrelated jobs.
+
+That explains all three problems.
+
+| What you saw | A likely cause |
+|---|---|
+| The early rule was not followed | The rule is one line among a very large amount of text, and a model uses a full page less well than a short one. This is called **context rot**. With a smaller window, the tool may also have replaced the old conversation with a summary that left the rule out. |
+| A rejected idea came back | The failed attempts are still on the page, next to the corrections. The model has several versions of the plan in front of it. |
+| Slower replies and higher usage | The whole conversation is sent with each request. A one-line question now travels with everything from the morning. |
+
+These are likely causes, not certain ones. You cannot open the model and see why it did something. But all three get more likely as a conversation grows, and you can act on all three.
+
+## Context engineering
+
+A prompt is what you write. The page is everything the model reads, and most of it is not written by you. Files, command output, tool results and old messages usually take far more room than your words.
+
+Anthropic’s engineers use the name **context engineering** for the work of choosing and maintaining what is on the page. Their article gives the aim in one line: find the smallest set of high-signal tokens that makes the result you want most likely. A **token** is a piece of text, and it is the unit in which size and price are counted. **High-signal** means that the text helps with this task.
+
+In daily work it means three questions.
+
+1. **What should go on the page, and how?** Topics 2 and 3.
+2. **What is filling the page, and what does it cost?** Topic 4.
+3. **When is it time to shrink the page or start a new one?** Topic 5.
+
+## Do not overdo it
+
+One warning before you start. A few years ago, people had to manage this constantly, because the page was small. That has changed. The Claude Code documentation says that most current models have a window of one million tokens, that the tool shortens a long conversation to a summary by itself before the window fills, and that you will rarely run out.
+
+So this lesson does not ask you to count tokens all day. Running out of room is rarely the problem now. The three problems in the story are different: lost details, a confused page and cost. A few habits handle them, and most of the time you can forget about the window.
+
+## What you will be able to do after this lesson
+
+- Choose between pointing to a file, pasting text and saying something in your own words.
+- Decide what a task needs on the page, and what to leave out.
+- See what is filling the window in your tool, and know what makes a session expensive.
+- Decide when to continue, when to have the conversation summarized, and when to start a new session.
+- Write a handoff note, so that a new session can continue the work.
+
+It helps to have read the two earlier lessons in this path, but you can follow this one without them.
+
+Topics 1 to 6 fit one session of about 40 minutes. “Apply it” and “Check yourself” make a second, shorter session.
+
+<Sources checked="2026-12-31">
+
+- [Anthropic: Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents), published 2025-09-29: the definition of context engineering, context as a limited resource, and the “smallest set of high-signal tokens” principle.
+- [Claude Code: Best practices](https://code.claude.com/docs/en/best-practices): the one-million-token window on most current models, automatic compaction, and the list of advice that is out of date.
+- [Claude Code: Manage costs effectively](https://code.claude.com/docs/en/costs): the conversation history is read again with each request.
+
+</Sources>
