@@ -1,0 +1,120 @@
+import { Compare, Improved, Weak } from "~/components/compare";
+import { Prompt } from "~/components/prompt";
+import { Sources } from "~/components/sources";
+
+When you say nothing about the shape, the model picks one. It usually picks what is common for that kind of request: a full, polite text with an introduction and a summary. That is a fair guess for a stranger. It is rarely what a busy engineer wants.
+
+You can change this with a few plain words. Five things are worth naming.
+
+| Control | What you say | Example |
+|---|---|---|
+| **Order** | What comes first | “Start with the verdict in one line.” |
+| **Parts** | Which sections, with which names | “Then: Blocking, Should fix, Notes.” |
+| **Length** | A number, not a feeling | “At most five findings, two lines each.” |
+| **Format** | List, table, prose, code | “One table, one row for each option.” |
+| **What to leave out** | The parts you do not need | “No summary of the change. No rewritten files.” |
+
+You rarely need all five. Name the ones that the last answer got wrong.
+
+## The review, asked for properly
+
+<Compare>
+  <Weak
+    prompt="Review the changes on this branch. Be concise."
+    why="“Concise” has no size. The model may shorten every paragraph a little, and the answer is still an essay with the bug in the middle."
+  />
+  <Improved
+    prompt={`Review the changes on this branch against main. Do not change any code.
+
+Answer in this shape:
+1. Verdict in one line: "merge", "merge after fixes" or "do not merge".
+2. Blocking: problems that would break behavior for users.
+3. Should fix: real problems that can wait for a later change.
+4. Notes: at most three small remarks.
+
+For each finding give the file and line, the problem in one sentence, and how you know.
+If a section has nothing in it, write "None".
+If you could not check something, add a line that starts with "Not checked:".
+Do not describe what the change does, and do not rewrite files.`}
+    why="The verdict comes first, so you can stop reading early. Each finding has a place, so you can jump to it. “None” and “Not checked” are allowed, so the agent does not have to fill a section or hide a gap."
+    limit="The shape is now right, but the content is not checked. A finding can name the wrong line, and “how you know” can be a guess. Topic 5 covers this."
+  />
+</Compare>
+
+Three details in the improved prompt are worth a closer look.
+
+## Verdict first, for a reader in a hurry
+
+The verdict comes first because you read from the top. There is a cost to know about. A model writes its answer from start to end, so a verdict in line one is written before the findings below it.
+
+For an agent that has already read the code and thought about it, this usually matters little. If the verdict and the findings ever disagree, ask for the findings first and the verdict last, and read from the bottom.
+
+## Give a number, not a feeling
+
+“Short”, “brief” and “concise” mean different things to different readers, and a model has no way to know your meaning. A number is clear: “one line”, “at most five”, “under 150 words”.
+
+Treat the number as a target. A model does not count words exactly, and it may go a little over. If a hard limit matters, for example a commit title of at most 72 characters, check it yourself or in code.
+
+## Say what you want, not only what you do not want
+
+Anthropic’s prompting guide makes this point with an example. In place of “Do not use markdown in your response”, it suggests “Your response should be composed of smoothly flowing prose paragraphs.”
+
+A “do not” tells the model what to avoid, but not what to do in its place. Something has to fill the gap, and the model chooses. A positive instruction names the replacement.
+
+The improved prompt above has two “do not” lines, and they are fine. They sit next to a full description of what is wanted, so little is left to guess. A “do not” is weak when it stands alone.
+
+## Leave a way out
+
+Suppose your shape says “List three risks.” The change has one real risk. What will the model write?
+
+Often it writes three. The shape asked for three, so two weaker points are raised to the same level, or made up. A fixed shape puts pressure on the content, and the model tends to satisfy the shape.
+
+So every part needs a way out.
+
+- “If a section has nothing in it, write ‘None’.”
+- “**At most** five findings”, not “five findings”.
+- “If you could not check something, add a line that starts with ‘Not checked:’.”
+
+The last line matters most in daily work. Without it, the shape has no place for doubt, and doubt gets left out.
+
+## The style of your prompt leaks into the answer
+
+Anthropic’s guide notes that the formatting of a prompt can influence the formatting of the reply. Its example: removing Markdown from your prompt can reduce the Markdown in the output.
+
+This helps when a model keeps giving you headings and bold text for a simple question. Write your request as plain sentences, and say “answer in two or three plain sentences”. It does not always work, but it costs nothing to try.
+
+## Name the reader
+
+A shape depends on who reads the answer and where. One sentence does a lot of work here.
+
+<Prompt>Write the description for this pull request. The readers are two backend engineers who do not know the board code. They will read it in the GitHub review page. Three parts: what changes for users, what to look at closely, how I tested it.</Prompt>
+
+The model now knows the level of detail, the place and the purpose. You did not have to describe each of these as a rule.
+
+## The report at the end of a long task
+
+When an agent works alone for twenty minutes, the last message is all you read at first. Its shape decides whether you can trust the work quickly. Ask for it in the first prompt, before the work starts.
+
+<Prompt>{`When you are done, report in this shape:
+- Changed: each file, with one line on what changed.
+- Checked: each command you ran, and its result.
+- Not checked: anything you could not verify.
+- Needs my decision: open questions, or "None".`}</Prompt>
+
+“Not checked” is the line that pays off. An agent that has a place to say “I did not run the browser tests” is more likely to say it.
+
+## Where a shape fails
+
+**The shape is too strict for the content.** Anthropic’s guide warns that a very strict formatting instruction can suppress structure that the content needs. If you forbid all lists, a set of six steps arrives as one hard paragraph. Ask for the shape that fits the content.
+
+**The shape breaks the reasoning.** An explanation of why a bug happens is a chain: this causes that, and so the list is empty. A table or a list of short bullets cuts the links of the chain. For reasoning, ask for prose.
+
+**The shape hides thin content.** A neat table looks complete, and three tidy rows can be three guesses. Topic 5 is about checking them.
+
+**The shape drifts.** In a long session, the agent may follow your shape for an hour and then return to its habits. If you want a shape every time, put it in your project’s instruction file, which the tool loads in every session.
+
+<Sources checked="2027-01-01">
+
+- [Anthropic: Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices): saying what to do in place of what not to do, the influence of the prompt’s style on the output, and the warning that a very strict format instruction can suppress needed structure. Checked against the first sections of this long page.
+
+</Sources>

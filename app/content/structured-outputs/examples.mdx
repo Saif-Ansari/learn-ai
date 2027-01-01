@@ -1,0 +1,113 @@
+import { Compare, Improved, Weak } from "~/components/compare";
+import { Prompt } from "~/components/prompt";
+import { Sources } from "~/components/sources";
+
+Some shapes are hard to describe. Try to write the rules for a good commit message in your team: the tense, the length, what the first line says, when a second paragraph is needed, how a ticket is named. You will need ten sentences, and you will still miss something.
+
+Now show three real commit messages. The reader sees all of it at once.
+
+That is what an example does. It carries tone, length, format and level of detail together, without a rule for any of them. Giving examples in a prompt is called **few-shot prompting**. Anthropic’s guide says that a few well-made examples improve accuracy and consistency.
+
+## When an example helps most
+
+- **Style and voice.** Error messages for users, commit messages, comments in code.
+- **A format with many small rules.** Test names, changelog entries, file headers.
+- **A decision with a blurry line.** Which review comment is “blocking” and which is only a note. A few labeled cases show where the line is. Give each label about the same number of examples, because a model may favor the label it has seen most.
+
+When a rule is simple and exact, say the rule. “Use ISO dates” needs no example.
+
+## One example gets copied
+
+<Compare>
+  <Weak
+    prompt={`Write the error message for a failed file upload. The cause: the file is larger than 10 MB. Follow this example.
+
+Example: "We could not save your task. Check your connection and try again."`}
+    why="With one example, the model cannot tell which features matter. You may get “We could not upload your file. Check your connection and try again.” The cause was in the prompt, but the example pulled harder."
+  />
+  <Improved
+    prompt={`Write the error message for a failed file upload. The cause: the file is larger than 10 MB.
+Follow the style of these examples, not their content.
+
+<examples>
+<example>We could not save your task. Check your connection and try again.</example>
+<example>This link has expired. Ask the board owner for a new one.</example>
+<example>You cannot delete a board that still has tasks. Move or delete the tasks first.</example>
+</examples>`}
+    why="Three examples with different causes show what stays the same: say what happened in plain words, then say what the user can do. The tags keep the examples apart from the request."
+    limit="The examples are all two sentences long, so every new message will tend to have two sentences. Whatever your examples share, the output is likely to share."
+  />
+</Compare>
+
+A model looks very closely at examples. It can copy more than you meant: the length, the opening words, even the subject. With one example, you often get that example again with a few words changed.
+
+## How many, and how different
+
+Anthropic’s guide suggests three to five examples for the best results, and names three qualities.
+
+- **Relevant.** They look like your real case.
+- **Diverse.** They cover edge cases, and they differ enough that the model does not pick up a pattern you did not intend.
+- **Structured.** Each one is wrapped in `<example>` tags, and the group in `<examples>` tags, so the model can tell them from your instructions.
+
+“Diverse” is the one that people skip. Before you send examples, ask what they all have in common. If all three test names start with “renders”, the new ones probably will too. If that is not what you want, change one example.
+
+Include the difficult case. If one of your examples shows an empty list, or a name with an apostrophe, the model has seen how you want the awkward input handled.
+
+## In a codebase, the best example is a file
+
+A coding agent can read your repository. So you rarely need to paste examples. Point to them.
+
+<Prompt>Add tests for the new “Done” filter. Follow the structure and naming of src/board/TaskFilters.test.tsx. Do not copy its test cases: the new filter has different rules.</Prompt>
+
+One path carries your test library, your naming, your setup code and your style. This is the “point” from the lesson [Context engineering and token management](/lessons/context-engineering/point-paste-tell), used for shape.
+
+The second sentence matters. “Follow the structure, not the cases” tells the agent which part is the pattern.
+
+**Where it fails.** The agent copies the file’s bad habits too. If the example file has a skipped test or an old pattern that your team is moving away from, expect to see it again. Choose the example file as carefully as you would choose one for a new colleague.
+
+## Show the output, not only the input
+
+For a shape, the strongest example is a filled-in answer.
+
+<Prompt>{`Report each finding in this form:
+
+<example>
+src/settings/ProfileForm.tsx:12 [note]
+The save button stays active while the form is being sent, so a second click sends it twice.
+How I know: line 12 renders the button without a disabled state.
+</example>
+
+The example shows the form only. Do not report this finding unless you find it yourself.`}</Prompt>
+
+The example is about a settings form, which is not part of the change under review. That is on purpose. An example finding is a tempting thing to repeat, and a model may report it as if it had found it in your code. So use an example that could not be true of the code in question, and say that it shows the form only.
+
+## Examples of what not to do
+
+Sometimes you want to show a bad answer. This is useful, and it has a risk: the bad example is on the page too, and the model may copy from it.
+
+Two habits reduce the risk.
+
+1. **Always pair it with a good one,** and label both clearly: `<bad_example>` and `<good_example>`.
+2. **Say what is wrong with the bad one** in a few words. The reason is what the model should learn.
+
+If you have room for only one example, show the good one.
+
+## When examples and rules disagree
+
+Suppose your prompt says “keep it under ten words”, and your example has twenty words. You cannot know which one the model will follow, and it may differ between runs.
+
+Read your examples against your rules before you send them. This is a common cause of output that “ignores” an instruction: the instruction lost against an example that said the opposite.
+
+## Where examples fail
+
+**The task needs thinking, not a pattern.** An example of a good review teaches the form of a review. It does not make the next review correct.
+
+**The examples are out of date.** An example bank grows old. If your team changed its commit style last month, the old examples teach the old style.
+
+**The examples are too many.** Each example takes room on the page and is sent with every request. Start with three to five. Add more only when you can name the problem that the next one fixes.
+
+<Sources checked="2027-01-01">
+
+- [Anthropic: Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices): examples improve accuracy and consistency, three to five examples, the qualities relevant, diverse and structured, and the `<example>` tags. Checked against the first sections of this long page.
+
+</Sources>

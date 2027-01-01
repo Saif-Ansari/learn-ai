@@ -1,0 +1,47 @@
+import { Prompt } from "~/components/prompt";
+import { ShapeLab } from "./parts/shape-lab";
+
+Before you choose a shape, ask two questions. **Who reads the answer: a person or a program? And will it be read through, or scanned?**
+
+Below are six requests from a normal week on the task board. For each one, choose the shape that fits best. Every answer explains itself. Nothing is scored.
+
+## Choose the shape for six requests
+
+<ShapeLab />
+
+## What the six have in common
+
+Two things decided the shape each time: who reads the answer, and what kind of content it is.
+
+| The reader | A shape that usually fits |
+|---|---|
+| A person who reads once | Short prose, answer first |
+| A person who wants to understand a cause | Prose, because reasons are a chain |
+| A person who scans and decides | Fixed sections, verdict first |
+| A person who compares options | A table, with a recommendation below it |
+| A program | JSON with a schema, validated in code |
+
+## Now write one
+
+Take request 4, the comparison. A prompt for it could look like this.
+
+<Prompt>{`Do not change code. Compare three places to keep the board's filters: the address, component state, and a store.
+
+Answer with one table. One row for each option. Columns: survives a reload, can be shared as a link, amount of code to change, main risk.
+Keep each cell under ten words. If you are not sure about a cell, write "not sure" in it.
+Below the table, give your recommendation in two sentences.`}</Prompt>
+
+Look at what each line does.
+
+- **“One row for each option”** and the named columns fix the grid, so every option answers the same questions.
+- **“Under ten words”** keeps the cells from turning into paragraphs.
+- **“Not sure”** is the way out. Without it, every cell gets a confident answer.
+- **The recommendation below the table** is prose, because a reason does not fit in a cell.
+
+## Why this is useful at work
+
+**You read faster.** Reading an agent’s answers takes a large part of your time with it. A shape that puts the verdict first shortens each of them.
+
+**You compare more easily.** When every review has the same four sections, you see at once what is different this time.
+
+**You notice what is missing.** An empty “Checked” section is easy to see. In an essay, the same gap is easy to miss.

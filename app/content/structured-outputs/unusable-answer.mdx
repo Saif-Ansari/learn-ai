@@ -1,0 +1,79 @@
+import { Prompt } from "~/components/prompt";
+import { Sources } from "~/components/sources";
+
+A colleague has added a “Done” filter to the task board. The change touches four files and about 300 lines. Before you review it yourself, you ask a coding agent for a first look.
+
+<Prompt>Review the changes on this branch.</Prompt>
+
+The prompt has a clear job. The agent can read the branch, so it has the context too. A minute later you get the answer.
+
+## What came back
+
+The answer is about 700 words long. This is how it is built.
+
+1. Two paragraphs that describe the change back to you. You already know what the change does.
+2. A paragraph of praise: clean structure, good naming.
+3. Six paragraphs of comments. In paragraph four, in the middle of a sentence, it says that the board forgets the filter after a reload and shows open tasks again. That is a real bug. A remark about a variable name follows directly, in the same tone.
+4. No file names and no line numbers. You have to search for each place yourself.
+5. At the end, a complete new version of `TaskFilters.tsx` that you did not ask for.
+
+The content may be good. The agent may have found everything that matters. But you cannot tell in ten seconds whether the change can be merged, and that was your question.
+
+## The next day
+
+Your team likes the idea, and wants this first look to run on every change before a person reviews it. A small script should start the agent, read its answer, and stop the merge when there is a blocking problem.
+
+Now a program reads the answer. A program cannot find a bug in paragraph four. It needs to know exactly where the list of problems is, and which of them block the merge. With the 700 words, the script has nothing to hold on to.
+
+## Two readers
+
+The same answer failed twice, for two different readers.
+
+| Reader | What it needs | What the essay gave |
+|---|---|---|
+| **You** | The verdict first, then each problem with its place and how serious it is | A text to read from top to bottom, with the verdict left for you to work out |
+| **A program** | The same fields in the same places every time, in a format it can parse | Free text that is different on every run |
+
+**To parse** means to read text by fixed rules and turn it into data that a program can use.
+
+Nothing was wrong with the model here. You did not say what the answer should look like, so the model chose. For a request like “review this”, a long and friendly text is a common choice. The shape of an answer is part of the task, and you left that part out.
+
+## What “shape” means in this lesson
+
+The **shape** of an answer is everything about it except the content: the order, the parts, the length, the format, and what is left out.
+
+There are three ways to control it, from the lightest to the strictest.
+
+1. **Describe the shape** in your prompt. Topic 2.
+2. **Show an example** of the shape. Topic 3.
+3. **Give an exact description of the fields** that the tool enforces, when a program reads the answer. Topic 4.
+
+Then comes the part that is easy to forget. An answer in the right shape can still be wrong. A table can hold a wrong line number, and a program will read it without complaint. Topic 5 is about that, and it finishes the story of the script.
+
+## Do not overdo it
+
+Most of your requests need none of this. If you ask a short question and read the answer once, the model’s own choice of shape is usually fine.
+
+A shape is worth the effort in three cases.
+
+- You will **scan** the answer, not read it: a review, a report, a comparison.
+- You will ask for the same kind of answer **again and again**, and want to compare the results.
+- **A program** will read the answer.
+
+## What you will be able to do after this lesson
+
+- Ask for an answer in a shape that you can use at once.
+- Decide when an example works better than a description, and avoid the ways an example misleads.
+- Get output that a program can read, from an API and from a coding agent.
+- Say what a schema guarantees and what it does not.
+- Check a structured answer in two steps: first the shape, then the content.
+
+It helps to have read the earlier lessons in this path, but you can follow this one without them.
+
+Topics 1 to 6 fit one session of about 45 minutes. “Apply it” and “Check yourself” make a second, shorter session.
+
+<Sources checked="2027-01-01">
+
+This page tells a story and adds no facts from outside. Each later topic lists the pages its facts were checked against.
+
+</Sources>

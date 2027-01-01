@@ -1,0 +1,65 @@
+import { Sources } from "~/components/sources";
+
+Come back to this page when you want the lesson again in five minutes.
+
+## The lesson in one minute
+
+Try to say it aloud first. Then compare with this version.
+
+> The shape of an answer is part of the task. If I do not name it, the model chooses, and it often chooses a long text. So I ask who reads the answer, a person or a program, and whether it will be read through or scanned.
+>
+> For a person, I describe the shape: what comes first, which parts, how long, and what to leave out. I give numbers, I say what I want and not only what I do not want, and I leave a way out, such as “None” and “Not checked”.
+>
+> When a shape is hard to describe, I show examples. I give a few that differ, because a model copies what the examples share. In a codebase, I point to a file and say which part is the pattern.
+>
+> For a program, I give a schema and let the tool enforce it. That makes a wrong shape rare. It does not make the content true.
+>
+> So I check in order: the shape in code, then the facts in code where I can, then the judgment myself. A failed check stops loudly. An empty list of findings proves nothing.
+
+## Practical takeaways
+
+1. **Name the reader first:** a person or a program, reading or scanning.
+2. **Ask for the verdict first,** then the details.
+3. **Give a number,** not “short”. Treat it as a target.
+4. **Leave a way out:** “None”, “at most”, “Not checked”, “not sure”.
+5. **Give three to five examples that differ,** and say what the pattern is.
+6. **Point to a file as the example** when the agent can read your code.
+7. **Use an enforced schema when a program reads the answer,** with enums for closed sets, null for unknown values and a status for incomplete work.
+8. **Validate every response in code,** even with a schema.
+9. **Never turn a failed answer into an empty result.**
+10. **Ask for evidence that code can check,** such as an exact quote, and still judge the claim yourself.
+
+## Words you now know
+
+| Word | Meaning |
+|---|---|
+| Shape | Everything about an answer except its content: order, parts, length, format and what is left out |
+| Few-shot prompting | Giving a few examples of the wanted output in the prompt |
+| Parse | Read text by fixed rules and turn it into data that a program can use |
+| JSON | A text format for data with named fields, lists and values |
+| Schema | An exact description of the fields and values an answer must have |
+| JSON Schema | The standard format for writing such a description for JSON |
+| Enum | A field that allows only a fixed list of values |
+| Structured outputs | A feature of an API or a tool that holds the model’s answer to a schema |
+| JSON mode | An older setting that gives valid JSON but does not keep to a schema |
+| Validate | Check in code that data has the form you expect |
+
+## What comes next
+
+You can now get an answer in a shape you can use, and you know what the shape does not prove. The next lesson, “Task decomposition and planning”, is about tasks that are too large for one prompt: how to split them, and how to make a plan that you can check before the work starts.
+
+You can read the lessons in this path in any order. Two later lessons build directly on this one: “Skills, tools, MCP, hooks and subagents”, where a model fills in the inputs of a tool by a schema, and “Evaluation, reliability, cost and performance”, for measuring how often an output is right.
+
+## Learn more
+
+These are optional. The lesson is complete without them.
+
+- [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) is Anthropic’s guide. Its sections on examples and on the format of responses are short and practical.
+- [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) is the page in the Claude API documentation. Read its schema rules before you design a schema of your own.
+- [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs) is the matching page in the OpenAI API documentation, with examples in several languages.
+
+<Sources checked="2027-01-01">
+
+Each topic of this lesson lists the pages its facts were checked against. This page adds no new facts.
+
+</Sources>

@@ -1,0 +1,185 @@
+import { Compare, Improved, Weak } from "~/components/compare";
+import { Sources } from "~/components/sources";
+
+Back to the script from the first topic. It should start the agent on each change, read the findings, and stop the merge when one of them is blocking.
+
+A program needs data, not sentences. The usual format is **JSON**: text that holds named fields, lists and values, which every programming language can read.
+
+There are two levels of strictness. On the first, you ask for JSON. On the second, the tool enforces it.
+
+## Level 1: ask for JSON in the prompt
+
+<Compare>
+  <Weak
+    prompt="Review the change and return the findings as JSON."
+    why="The model has to invent the field names. One run may give “issues”, and the next may give “findings”. It may also put a friendly sentence before the JSON, and then the parser fails on the first word."
+  />
+  <Improved
+    prompt={`Review the change. Return only JSON, with no text before or after it, in this form:
+
+{"findings": [{"file": "path", "line": 1, "problem": "one sentence", "severity": "blocking"}]}
+
+"severity" is one of: "blocking", "should-fix", "note".
+If there are no findings, return {"findings": []}.`}
+    why="The field names and the allowed values are fixed, and the empty case has a form of its own."
+    limit="This is still only a request. Now and then you may get a sentence before the JSON, a Markdown code block around it, a missing field or a fourth severity. Your code has to expect that."
+  />
+</Compare>
+
+Level 1 is fine when you read the JSON yourself, or for a quick script that you watch. For something that runs unattended, go to level 2. For that you need a way to describe the fields exactly.
+
+## Describe the fields exactly
+
+A **schema** is an exact description of the fields an answer must have. You know the idea from TypeScript.
+
+```ts
+type Review = {
+  findings: {
+    file: string;
+    line: number; // in the new version of the file
+    quote: string; // the line of code the finding is about, copied exactly
+    problem: string;
+    severity: "blocking" | "should-fix" | "note";
+  }[];
+  not_checked: string[]; // parts of the change that could not be reviewed
+  status: "reviewed" | "partly-reviewed" | "could-not-review";
+};
+```
+
+**JSON Schema** is the standard way to write such a description for JSON. This is the same type, saved as `review.schema.json`.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "file": { "type": "string" },
+          "line": { "type": "integer", "description": "Line number in the new version of the file" },
+          "quote": { "type": "string", "description": "One line of code, copied exactly from the file" },
+          "problem": { "type": "string" },
+          "severity": { "type": "string", "enum": ["blocking", "should-fix", "note"] }
+        },
+        "required": ["file", "line", "quote", "problem", "severity"],
+        "additionalProperties": false
+      }
+    },
+    "not_checked": { "type": "array", "items": { "type": "string" } },
+    "status": { "type": "string", "enum": ["reviewed", "partly-reviewed", "could-not-review"] }
+  },
+  "required": ["findings", "not_checked", "status"],
+  "additionalProperties": false
+}
+```
+
+An **enum** is a field that allows only a fixed list of values. `"additionalProperties": false` means that no fields other than the listed ones are allowed.
+
+You do not have to write this by hand. An agent can write a JSON Schema from a TypeScript type. Read what it wrote.
+
+## Level 2: let the tool enforce the schema
+
+On level 1, the form is advice that the model reads. With **structured outputs**, you hand the schema to the provider’s API as a separate setting. An **API** is the interface that a program uses to send a request to a model. The service then holds the answer to the schema.
+
+- **Claude API.** The setting is `output_config.format` with the type `json_schema`. Anthropic’s documentation says that structured outputs make the response follow a specific schema, so that your code can parse it. It also says that the API compiles the schema into a grammar before the model runs.
+- **OpenAI API.** The feature is called Structured Outputs. Its documentation compares it with the older **JSON mode**: both give valid JSON, but only Structured Outputs keeps to your schema.
+
+In a request to the Claude API, the setting looks like this.
+
+```text
+"output_config": {
+  "format": { "type": "json_schema", "schema": { the schema from above } }
+}
+```
+
+Coding agents have a similar option on the command line, for use in scripts.
+
+```bash
+# Claude Code: the answer is in the "structured_output" field
+git diff main...HEAD | claude -p "$(cat review-prompt.txt)" \
+  --output-format json \
+  --json-schema "$(cat review.schema.json)" \
+  | jq -e '.structured_output' > review.json
+
+# Codex: the answer is the final message, also written to a file
+git diff main...HEAD | codex exec "$(cat review-prompt.txt)" \
+  --output-schema ./review.schema.json \
+  -o ./review.json
+```
+
+Some notes on these commands.
+
+- `git diff main...HEAD` shows what your branch changed since it left `main`.
+- In Claude Code, `-p` runs one prompt without the interactive screen. `--output-format json` returns a JSON object with the result and some data about the run, such as the session and the cost. In Codex, `codex exec` does the same job.
+- `jq` is a small program that reads JSON on the command line. With `-e` it ends with an error when the field is missing. Without `-e`, a failed run would quietly write `null` to the file.
+
+With level 2, the two common failures of level 1 are handled for you: text around the JSON, and fields that do not match.
+
+## The prompt still matters
+
+The schema fixes the form. It does not say what the fields mean. The file `review-prompt.txt` does that.
+
+```text
+Review the diff that is piped in. Do not change any files.
+"line" is the line number in the new version of the file.
+"quote" is one added or changed line, copied exactly.
+"blocking" means that behavior breaks for users. Use "should-fix" for a real
+problem that can wait, and "note" for everything else.
+If you could not review a part of the change, name it in "not_checked" and set
+"status" to "partly-reviewed" or "could-not-review".
+```
+
+Without these lines, “blocking” means whatever the model thinks it means, and a line number may count from the start of the diff.
+
+## Design the schema for honest answers
+
+A schema is a form to fill in. A form with a required field gets a value in that field, whether the model knows one or not. Anthropic’s troubleshooting page says that when a value is missing from the input, the model might make one up, unless the schema gives it another choice.
+
+So design the way out into the form, as you did for the prose shape in topic 2.
+
+| Situation | What to put in the schema |
+|---|---|
+| There may be nothing to report | A list that may be empty, not a single required object |
+| The work may be incomplete | A status field and a list such as `not_checked` |
+| A value may be unknown | Allow `null` for that field, and say in its description when to use it |
+| The answer is one of a few choices | An enum, with a choice such as `"unclear"` if that can happen |
+| A field has a meaning that the name does not show | A `description` on the field |
+
+Look at `status` and `not_checked` in the schema above. Without them, an empty diff, a change that was too large to read and a clean review would all give the same answer: an empty list.
+
+In the Claude API, a field that may be `null` is written as `"type": ["string", "null"]`. Other providers may want another form.
+
+Use an enum wherever the set of values is closed. A free text field for severity can give you “high”, “High”, “critical” and “major” in one week.
+
+**The order of the fields can matter too.** A model writes its answer from start to end. In the schema above, `quote` and `problem` come before `severity`, so the evidence is written before the label. This costs nothing and may help. Anthropic’s documentation says that required fields keep the order of your schema.
+
+## What a schema cannot express
+
+Not everything from JSON Schema is supported, and the providers differ. These points come from their documentation.
+
+- **Claude API.** Limits on numbers, such as `minimum` and `maximum`, are rejected with an error. Limits on the length of a string are accepted but not enforced, and the documentation says to check those values in your code. Schemas that refer to themselves are not supported. For `additionalProperties`, the only accepted value is `false`.
+- **OpenAI API.** The examples in its documentation set `strict` to `true`, list every field as required, and set `additionalProperties` to `false`.
+
+These rules change. Read the current page for your provider before you build on a detail.
+
+One consequence is practical. “The line number is between 1 and the length of the file” cannot be said in a schema. Your code has to check it.
+
+## Where this fails
+
+**You do not need it.** If a person reads the answer, a JSON object is harder to read than four short sections. Use a schema when a program is the reader.
+
+**The schema is too rich.** A form with twenty fields gets twenty values, and many may be filler. Ask for the fields your program uses.
+
+**The shape is trusted as truth.** `"line": 41` is a valid integer whether or not line 41 has anything to do with the problem. The next topic is about that.
+
+<Sources checked="2027-01-01">
+
+- [Claude API: Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs): the `output_config.format` setting, what the feature does, the compiled grammar, and the order of required fields.
+- [Claude API: Structured outputs, schema rules](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules) and [troubleshooting](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting): unsupported and unenforced keywords, the form for `null`, and the note that the model might make up a missing value.
+- [OpenAI API: Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs): the comparison with JSON mode, and the settings in its examples. Checked against the first sections of this long page.
+- [Claude Code: Run Claude Code programmatically](https://code.claude.com/docs/en/headless): `-p`, `--output-format json`, `--json-schema` and the `structured_output` field.
+- [OpenAI Codex: Non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode): `codex exec`, `--output-schema` and `-o`.
+
+</Sources>

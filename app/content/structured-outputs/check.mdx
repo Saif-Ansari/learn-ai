@@ -1,0 +1,113 @@
+import { InterviewQuestion } from "~/components/interview-question";
+import { Question } from "~/components/question";
+
+## Check yourself
+
+Six questions about understanding, not memory. Each answer explains itself, so open the wrong ones too. Nothing is scored.
+
+<Question
+  number={1}
+  question="An agent’s review of your change is long, and you cannot see quickly whether the change can be merged. What is the most useful thing to add to the prompt?"
+  options={[
+    { text: "“Be concise.”", why: "“Concise” has no size. You may get a slightly shorter essay with the verdict still in the middle." },
+    { text: "The shape: a verdict line first, then findings in named sections, each with a file and a line", right: true, why: "It fixes the order and the parts, so you can stop reading early and jump to each place." },
+    { text: "Ask for the whole review as JSON, so that it has a fixed structure", why: "JSON is for a program. For a person who wants to scan, it is harder to read than a few named sections." },
+  ]}
+/>
+
+<Question
+  number={2}
+  question="Your prompt says “List three risks of this change.” The change has one real risk. Which danger does this wording create?"
+  options={[
+    { text: "None. The model reports only what it finds", why: "It may do that. But the shape asked for three, and a model tends to satisfy the shape it was given." },
+    { text: "The model may stop with an error, because it cannot find three", why: "Nothing checks the number. The model simply writes an answer." },
+    { text: "The model may add two weak or made-up risks to reach three", right: true, why: "A fixed number puts pressure on the content. “At most three, or None” removes that pressure." },
+  ]}
+/>
+
+<Question
+  number={3}
+  question="You give one example of an error message, and every new message comes back almost the same as it, even when the cause is different. What is the best fix?"
+  options={[
+    { text: "Give three examples with different causes, and say that the style is the pattern, not the content", right: true, why: "Different examples show what stays the same and what changes. With one example, the model cannot tell them apart." },
+    { text: "Write “be more creative”", why: "It does not say which features of the example to keep and which to change." },
+    { text: "Remove the example and describe the style in ten rules", why: "It may work, but a style is hard to describe fully. Better examples are usually the shorter way." },
+  ]}
+/>
+
+<Question
+  number={4}
+  question="You use structured outputs with a schema. Which statement is the most accurate?"
+  options={[
+    { text: "The values in the answer are correct", why: "A schema is about form. A line number can be a valid integer and still point to the wrong line." },
+    { text: "The answer will always match the schema, so validation in your code is not needed", why: "The documentation names cases where it may not match, such as a cut-off answer or a refusal. Your code still validates." },
+    { text: "The answer will nearly always match the schema, and the values can still be wrong", right: true, why: "The feature makes a wrong shape rare. It says nothing about whether the content is true." },
+  ]}
+/>
+
+<Question
+  number={5}
+  question="Your script cannot parse the agent’s answer. What should it do?"
+  options={[
+    { text: "Treat the result as “no findings” and let the change through", why: "A failed review then looks the same as a clean one. This is the most dangerous choice." },
+    { text: "Try once more, and if it fails again, stop and report the failure to a person", right: true, why: "One retry handles a rare bad answer. A clear failure keeps a broken review from passing as a clean one." },
+    { text: "Retry until it works", why: "A loop without a limit can run for a long time and cost a lot. If the cause is the input, it will not fix itself." },
+  ]}
+/>
+
+<Question
+  number={6}
+  question="Why does the review schema in this lesson ask for the exact line of code with each finding?"
+  options={[
+    { text: "A quote makes the finding longer and so more convincing", why: "Length is not proof. The point is that the quote can be checked." },
+    { text: "Structured outputs need at least one free text field in every object", why: "There is no such rule. The field is there because of what your code can do with it." },
+    { text: "A program can search the file for the quote, so a made-up place is caught without a person", right: true, why: "It is evidence in a form that code can verify. It shows that the place is real, not that the problem is." },
+  ]}
+/>
+
+If one of these surprised you, go back to that topic before you move on.
+
+## Interview questions
+
+Questions about output show whether you have built something real with a model, or only talked to one. An interviewer listens for what you validate, and for what happens when it fails.
+
+Answer each question aloud, in about a minute. Then open the notes and compare.
+
+<InterviewQuestion
+  number={1}
+  question="You need a model’s output to be read by another program. How do you make that reliable?"
+  covers={[
+    "Uses the provider’s structured output feature with a schema, not only a request for JSON in the prompt.",
+    "Designs the schema for honest answers: closed sets as enums, lists that may be empty, null for unknown values.",
+    "Still validates every response in code, and handles a cut-off answer and a refusal. Gives the form a place for incomplete work, such as a status field.",
+    "Decides the failure path in advance: one retry, then a clear error. A failure never becomes an empty result.",
+    "Separates shape from truth: checks facts in code where possible, and keeps a person on decisions that matter.",
+  ]}
+  weak="“I tell it to return JSON and parse it.” This works in a demo. It has no answer for the day the output is not JSON."
+/>
+
+<InterviewQuestion
+  number={2}
+  question="When do you give a model examples, and what can go wrong with them?"
+  covers={[
+    "Uses examples for things that are hard to describe: style, a format with many small rules, a blurry line between two labels.",
+    "Gives a few that differ from each other, and marks them clearly as examples.",
+    "Knows the main risk: the model copies what the examples share, including things that were not meant.",
+    "In a codebase, points to an existing file as the example, and says which part is the pattern.",
+    "Checks that the examples and the written rules agree.",
+  ]}
+  weak="“More examples are always better.” Each one costs room, and many similar examples teach a narrow pattern."
+/>
+
+<InterviewQuestion
+  number={3}
+  question="An AI review step in your pipeline reported no problems, and a bug reached production. What do you change?"
+  covers={[
+    "First finds out what happened: did the review run, was its answer parsed, or was a failure turned into “no findings”?",
+    "States that an empty result is not proof. Output varies between runs, and a model can miss things.",
+    "Keeps the AI step as an early look, not as the gate. Human review and tests stay in place.",
+    "Adds a test for the bug itself, since that check does not vary.",
+    "Measures the step by findings that people confirmed, not by how many it reports.",
+  ]}
+  weak="“We need a better model.” It may help a little. It does not address a pipeline that trusted an empty list."
+/>

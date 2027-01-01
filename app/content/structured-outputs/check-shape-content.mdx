@@ -1,0 +1,150 @@
+import { Sources } from "~/components/sources";
+
+Your script now gets JSON that matches the schema. It is tempting to stop here: read the findings, block the merge when one says “blocking”, and move on.
+
+Look at one finding first.
+
+```json
+{
+  "file": "src/board/TaskFilters.tsx",
+  "line": 41,
+  "quote": "const [status, setStatus] = useState(\"open\");",
+  "problem": "The status filter is read from state, so it is lost on reload.",
+  "severity": "blocking"
+}
+```
+
+Every field has the right type. Now ask five questions that the schema cannot answer.
+
+1. Does this file exist?
+2. Is the quoted line in the file at all?
+3. Is it at line 41?
+4. Is the problem real?
+5. Is it really blocking?
+
+A model can be wrong about each of these, and the JSON looks the same either way. So checking has three steps, in this order: **the shape, then the facts, then the judgment.**
+
+## Step 1: check the shape, even with a schema
+
+Structured outputs make a wrong shape rare. They do not make it impossible, and both providers say so.
+
+- Anthropic’s documentation says that in rare cases a response might not match your schema. It names two cases. The answer was cut off, because it reached the limit that the request set for the length of the output. Or the model **refused**: it declined to answer, for example for a safety reason, and wrote a short message in place of the JSON. The advice is to parse the JSON only when the response says that it ended normally. In the Claude API, that is a `stop_reason` of `end_turn`.
+- OpenAI’s documentation says that the feature constrains complete answers that are not refusals, and that your application still has to handle refusals, incomplete responses and API errors.
+- The Claude Code documentation says that when a run ends without valid output, the response has no `structured_output` field at all.
+
+So your code **validates** what it receives, every time. To validate means to check in code that data has the form you expect. In TypeScript, a schema library such as Zod does this in a few lines.
+
+```ts
+import { z } from "zod";
+
+const Finding = z.object({
+  file: z.string().min(1),
+  line: z.number().int().positive(),
+  quote: z.string().min(1),
+  problem: z.string().min(1),
+  severity: z.enum(["blocking", "should-fix", "note"]),
+});
+const Review = z.object({
+  findings: z.array(Finding),
+  not_checked: z.array(z.string()),
+  status: z.enum(["reviewed", "partly-reviewed", "could-not-review"]),
+});
+
+// "raw" is the text that the command printed
+const output = JSON.parse(raw);
+const result = Review.safeParse(output.structured_output);
+if (!result.success) {
+  throw new Error("The review did not match the schema.");
+}
+```
+
+Notice the rules that the API schema could not hold: the line is positive, and the strings are not empty. Your own validation can be stricter than the schema you sent.
+
+That is also a reason to keep the two apart. The schema for the API is loose, because the API accepts only a part of JSON Schema. The validation in your code is strict. If you let a library produce the API schema from your validation code, read what it produced before you send it.
+
+## When the shape is wrong, fail loudly
+
+Decide in advance what happens when validation fails. There is one very bad choice, and it is the easy one.
+
+```ts
+// Looks harmless. It turns "the review did not run" into "the review found nothing".
+const findings = result.success ? result.data.findings : [];
+```
+
+With this line, a cut-off answer lets every change through. A failed review must never look like a clean review. The same goes for a `status` of `could-not-review`: it is a failure, not an empty result.
+
+A safer plan is short: try once more, and if it fails again, stop and tell a person. Do not retry in a loop without a limit, because each try costs tokens. And a retry does not help in every case. For a cut-off answer, raise the limit or send a smaller change. A refusal will probably be refused again.
+
+## Step 2: check the facts with code
+
+Some facts in a finding can be checked by a program, with no model involved. These checks are cheap.
+
+| Claim in the finding | A check in code |
+|---|---|
+| The file exists | Look for the path in the repository |
+| The line exists | Compare with the number of lines in the file |
+| The quote is real | Search the file for the quoted text |
+| The quote is at that line | Compare the quote with the text of that line |
+| The file is part of this change | Compare with the list of changed files |
+
+This is why the schema has a `quote` field. In topic 2, the review for a person asked “how you know”, and you judged the reason yourself. A program cannot judge a reason. It can check a quote: the text is in the file or it is not. Asking for evidence in a form that code can verify is one of the most useful habits in this lesson.
+
+These checks are rough, and they will sometimes fail for a finding that is right.
+
+- A model often drops the spaces at the start of a line. Remove them on both sides before you compare.
+- A very short quote, such as `return null;`, is in many places. It proves little.
+- A finding about a line that was removed has no quote in the new file.
+- A real problem can be in a file that did not change, such as a caller that the change breaks. Treat “not in the changed files” as a warning only.
+
+So a finding that fails a check is not thrown away. Keep it and mark it as “not verified”. Throwing it away silently would hide a real problem, or hide the fact that the model was wrong about something.
+
+A quote that passes the check proves only that the line exists. It does not prove that the line has a bug.
+
+## Step 3: check the judgment yourself
+
+Two fields in the finding are opinions: `problem` and `severity`. No code can confirm that a filter “is lost on reload” or that this blocks a merge. Here the old rules of review apply.
+
+- **Reproduce it.** Reload the page with the filter set. One minute settles it.
+- **Ask for a test.** A failing test that shows the problem is better proof than a sentence.
+- **Read the code at that line.** The finding has given you the place.
+
+Severity is the weakest field. Two runs on the same change can give the same finding a different label. That is why the prompt in topic 4 says what “blocking” means. One or two labeled examples, as in topic 3, make the line clearer still.
+
+## An empty list proves nothing
+
+An empty list of findings is a valid answer. It means that this run reported no problems. It does not mean that the change has none.
+
+A model does not give the same output every time. A second run on the same change may find something that the first one missed, or miss something that the first one found.
+
+For the same reason, be careful with numbers such as “the AI review found 12 problems this month”. Count only findings that a person confirmed.
+
+## Back to the story
+
+The team wanted a script that stops the merge when the review finds a blocking problem. With the three steps, the rule can now be written down.
+
+| What the script sees | What it does |
+|---|---|
+| No valid answer after one retry, or a status of `could-not-review` | The step fails, with a clear message. It never passes quietly. |
+| A blocking finding that passed the checks in code | The merge stops until a person has looked at it. |
+| A blocking finding that failed a check | It is shown to the reviewer as “not verified”. It does not stop the merge. |
+| Other findings, or none | They are shown to the reviewer. The human review happens as before. |
+
+The automatic review is a first look that sometimes catches a real problem early. It is not a gate that replaces the human review, and a person can always overrule it.
+
+The same order works without any script. When an agent gives you a table or a report, first see that every part you asked for is there. Then check the facts you can look up. Then use your own judgment on the rest.
+
+## Where this fails
+
+**The checks become the goal.** Ten checks in code can give a feeling of safety. They cover the facts that are easy to check, and the hard part is still the judgment.
+
+**The checker is another model.** You can ask a second model whether a finding is real. That can help, but it is another opinion, and it can be wrong in the same way. Use code for facts and a person for the decision that matters.
+
+**Nobody reads the failures.** If the script reports “review failed” and everyone has learned to ignore it, the loud failure has become a quiet one.
+
+<Sources checked="2027-01-01">
+
+- [Claude API: Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) and its [troubleshooting page](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting): in rare cases a response might not match the schema, the cases of the output limit and a refusal, and parsing only when `stop_reason` is `end_turn`.
+- [OpenAI API: Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs): the feature constrains completed, non-refusal output, and the application handles refusals, incomplete responses and errors. Checked against the first sections of this long page.
+- [Claude Code: Run Claude Code programmatically](https://code.claude.com/docs/en/headless): a run without valid output has no `structured_output` field.
+
+</Sources>

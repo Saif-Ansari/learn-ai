@@ -1,0 +1,92 @@
+import { Sources } from "~/components/sources";
+
+Now use the lesson on real work. You need a project with a recent change of your own: a branch, or a few commits that are not merged yet. It takes about 25 minutes.
+
+Use a project where you are allowed to use an AI tool. If it belongs to your employer, follow their rules about which tools and which code are permitted.
+
+Parts 1 and 2 work in any tool. In a chat assistant, paste the output of `git diff main...HEAD` under the prompt. Part 3 needs a coding agent that can run from the command line.
+
+## Part 1: the default shape
+
+Ask for a review with no shape at all.
+
+> Review the changes on this branch against main. Do not change any code.
+
+Read the answer with a timer. How long did it take until you knew whether the change is fine? Write the number down.
+
+## Part 2: your shape
+
+Start a new session, so that the first answer does not influence the second. Ask again, with a shape.
+
+> Review the changes on this branch against main. Do not change any code.
+>
+> Answer in this shape:
+> 1. Verdict in one line.
+> 2. Blocking: problems that would break behavior for users.
+> 3. Should fix.
+> 4. Notes: at most three.
+>
+> For each finding: the file and line, the problem in one sentence, and the exact line of code it is about.
+> If a section has nothing in it, write “None”. If you could not check something, add a line that starts with “Not checked:”.
+
+Time yourself again. Then pick three findings and check each one by hand.
+
+- Does the file exist, and is the quoted line at that line number?
+- Is the problem real? Try it in the running app, or read the code.
+- Do you agree with the section it was put in?
+
+## Part 3: the same review for a program
+
+From the topic “Output a program can read”, save the schema as `review.schema.json` and the prompt as `review-prompt.txt`. Then run one of these in your repository.
+
+```bash
+# Claude Code
+git diff main...HEAD | claude -p "$(cat review-prompt.txt)" \
+  --output-format json \
+  --json-schema "$(cat review.schema.json)" \
+  | jq -e '.structured_output' > review.json
+
+# Codex
+git diff main...HEAD | codex exec "$(cat review-prompt.txt)" \
+  --output-schema ./review.schema.json \
+  -o ./review.json
+```
+
+If you do not have the `jq` program, leave out that line and look for the `structured_output` field in the result yourself.
+
+Each run uses tokens and counts toward your usage, like a normal session.
+
+Open `review.json`. Look at `status` and `not_checked` first. Then, for each finding, search the file for the text in `quote`. Count how many quotes are in the file exactly, and how many of those are at the stated line.
+
+If you want to go one step further, write the check as a small script: read `review.json`, open each file, and print “verified” or “not verified” next to each finding. Ten to twenty lines are enough.
+
+## Judge the result yourself
+
+Nobody else checks this. Answer these questions honestly.
+
+- **How much faster was the second review to read** than the first? Was anything useful in the first that the shape removed?
+- **Did the shaped review contain filler?** A “Should fix” that is really a matter of taste, or three notes because three were allowed.
+- **Of the three findings you checked, how many were right** in the place, in the problem and in the severity? These are three different numbers.
+- **In part 3, did every quote exist in the file?** If one did not, you have seen a finding with a perfect shape and wrong content.
+- **Run the command of part 3 a second time and compare the two files.** Are the findings the same, with the same severity? If not, you have seen that two runs on the same change can differ.
+
+Nothing here is saved or scored.
+
+## If it went wrong
+
+**The answer ignored part of the shape.** Look for a conflict in your prompt first: an example that disagrees with a rule, or a shape that does not fit the content. Then say the missing part again, as a positive instruction.
+
+**Every section was full.** Check that your prompt allows “None” and says “at most”.
+
+**The command printed an error about the schema.** Tools accept only a part of JSON Schema. Start from the schema in the lesson, and add one field at a time.
+
+**`review.json` contains `null`.** The run ended without a valid answer, so there was no `structured_output` field. Run the command without the `jq` line to see the reason, and try again once.
+
+**The change is too large.** A very long diff gives a long and shallow review. Try a single commit.
+
+<Sources checked="2027-01-01">
+
+- [Claude Code: Run Claude Code programmatically](https://code.claude.com/docs/en/headless): piping input to `claude -p`, `--json-schema`, and the `structured_output` field.
+- [OpenAI Codex: Non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode): piping input to `codex exec`, `--output-schema` and `-o`.
+
+</Sources>
