@@ -30,4 +30,5 @@ One step at a time. Each step ends with something to look at and a yes before th
   - [x] Lesson 1 reviewed once by a separate reviewer (2026-12-28). Tool claims were checked again against the official pages on the same day.
   - [x] Lesson 2, all 8 topics. Reviewed once by a separate reviewer (2026-12-30), and tool claims were checked against the official pages on the same day.
   - [x] Lesson 3, all 9 topics. Reviewed once by a separate reviewer (2026-12-31), and tool claims were checked against the official pages on the same day.
-  - [ ] Lessons 4 to 18, one at a time.
+  - [x] Lesson 4, all 9 topics. Reviewed once by a separate reviewer (2027-01-01), and tool claims were checked against the official pages on the same day.
+  - [ ] Lessons 5 to 18, one at a time.

@@ -180,6 +180,18 @@ Use the checklist in [lesson-format.md](lesson-format.md).
 8. Check yourself and interview questions
 9. Revise in five minutes
 
+#### Topics in lesson 4
+
+1. The answer you could not use
+2. Ask for a shape
+3. Examples: show, do not describe
+4. Output a program can read
+5. Check the shape, then check the content
+6. Try it: choose the shape for six requests
+7. Apply it: one review, for you and for a program
+8. Check yourself and interview questions
+9. Revise in five minutes
+
 The topics of each later lesson are agreed before it is written.
 
 ### Module 2: Coding agents
